@@ -15,6 +15,7 @@ from __future__ import annotations
 import argparse
 import json
 import re
+import subprocess
 import sys
 import urllib.request
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
@@ -102,6 +103,28 @@ def headline_numbers(root: Path = ROOT, api_url: str = API_OPENAPI) -> dict[str,
     }
 
 
+def progress(root: Path = ROOT, limit: int = 30) -> list[dict]:
+    """The latest commits (date and message) from the project's git history, newest first."""
+    try:
+        out = subprocess.run(["git", "log", f"-{limit}", "--date=short", "--format=%ad|%s"], cwd=root,
+                             capture_output=True, text=True, encoding="utf-8", timeout=10).stdout
+    except (OSError, subprocess.SubprocessError):
+        return []
+    rows = [line.split("|", 1) for line in out.splitlines() if "|" in line]
+    return [{"date": d, "subject": s} for d, s in rows]
+
+
+def roadmap(root: Path = ROOT) -> list[str]:
+    """The bullet points under "## Next" in docs/roadmap.md."""
+    try:
+        text = (root / "docs" / "roadmap.md").read_text(encoding="utf-8")
+    except OSError:
+        return []
+    section = text.split("## Next", 1)[1] if "## Next" in text else ""
+    section = section.split("\n## ", 1)[0]
+    return [line[2:].strip() for line in section.splitlines() if line.startswith("- ")]
+
+
 PAGE = """<!doctype html>
 <html lang="en">
 <head>
@@ -130,6 +153,10 @@ PAGE = """<!doctype html>
   dd.missing { font-weight: normal; color: #9a9a9a; font-size: 18px; }
   a.button { align-self: flex-start; font-size: 18px; padding: 10px 18px; border-radius: 6px; text-decoration: none;
              background: #1f4e8c; color: #fff; font-weight: bold; margin-top: auto; }
+  .two { display: grid; grid-template-columns: repeat(auto-fit, minmax(380px, 1fr)); gap: 24px; margin-top: 30px; }
+  .day { font-weight: bold; margin: 12px 0 2px; }
+  .timeline ul, .next ul { margin: 0; padding-left: 22px; }
+  .timeline li, .next li { margin: 2px 0; }
   footer { margin-top: 32px; padding-top: 12px; border-top: 1px solid #ccc; color: #555; font-size: 17px; }
 </style>
 </head>
@@ -139,6 +166,11 @@ PAGE = """<!doctype html>
   <p class="small">The tools of this internship project. Everything runs on this computer.</p>
   <ul id="strip" class="strip" aria-label="Use cases"></ul>
   <div id="cards" class="cards"></div>
+  <div class="two">
+    <section class="timeline"><h2>Progress</h2><p class="small">From the project's commit history, newest first.</p>
+      <div id="timeline"></div></section>
+    <section class="next"><h2>Next steps</h2><p class="small">From docs/roadmap.md.</p><ul id="next"></ul></section>
+  </div>
   <footer>Numbers are read from the project's results files each time this page loads. "Optimistic" means the
     set was seen before; the only real number for the extractor is its first held-out run. A grey dot means the
     tool is not running.</footer>
@@ -147,6 +179,8 @@ PAGE = """<!doctype html>
 const USE_CASES = __USE_CASES__;
 const CARDS = __CARDS__;
 const NUMBERS = __NUMBERS__;
+const PROGRESS = __PROGRESS__;
+const ROADMAP = __ROADMAP__;
 
 function el(tag, text, cls) {
   const node = document.createElement(tag);
@@ -213,6 +247,22 @@ async function refresh() {
     c.state.textContent = up ? "running" : "not running";
   }
 }
+const timeline = document.getElementById("timeline");
+let lastDay = null, list = null;
+for (const c of PROGRESS) {
+  if (c.date !== lastDay) {
+    timeline.appendChild(el("div", c.date, "day"));
+    list = el("ul");
+    timeline.appendChild(list);
+    lastDay = c.date;
+  }
+  list.appendChild(el("li", c.subject));
+}
+if (!PROGRESS.length) timeline.appendChild(el("p", "not available", "small"));
+const next = document.getElementById("next");
+for (const item of ROADMAP) next.appendChild(el("li", item));
+if (!ROADMAP.length) next.appendChild(el("li", "not available"));
+
 refresh();
 setInterval(refresh, 15000);
 </script>
@@ -226,8 +276,10 @@ def _script_json(data) -> str:
     return json.dumps(data, ensure_ascii=False).replace("</", "<\\/")
 
 
-def render_page(numbers: dict) -> bytes:
+def render_page(numbers: dict, commits: list | None = None, steps: list | None = None) -> bytes:
     page = PAGE.replace("__USE_CASES__", _script_json(USE_CASES))
+    page = page.replace("__PROGRESS__", _script_json(commits or []))
+    page = page.replace("__ROADMAP__", _script_json(steps or []))
     page = page.replace("__CARDS__", _script_json(CARDS))
     page = page.replace("__NUMBERS__", _script_json(numbers))
     return page.encode("utf-8")
@@ -236,7 +288,7 @@ def render_page(numbers: dict) -> bytes:
 class Handler(BaseHTTPRequestHandler):
     def do_GET(self) -> None:
         if self.path in ("/", "/index.html"):
-            body, status, kind = render_page(headline_numbers()), 200, "text/html; charset=utf-8"
+            body, status, kind = render_page(headline_numbers(), progress(), roadmap()), 200, "text/html; charset=utf-8"
         else:
             body, status, kind = b'{"error": "not found"}', 404, "application/json"
         self.send_response(status)

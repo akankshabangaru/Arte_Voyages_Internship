@@ -41,3 +41,15 @@ def test_home_numbers_come_from_the_results_files_and_missing_files_say_so(tmp_p
     assert "innerHTML" not in page and "document.write" not in page
     assert all(f'"port": {c["port"]}' in page for c in home.CARDS)
     assert '"C2"' in page and "planned" in page and 'mode: "no-cors"' in page
+
+
+def test_progress_and_roadmap_come_from_git_and_the_roadmap_file(tmp_path):
+    (tmp_path / "docs").mkdir()
+    (tmp_path / "docs" / "roadmap.md").write_text("# Roadmap\n\n## Next\n\n- First step\n- Second step\n\n## Later\n\n- Not this\n",
+                                                encoding="utf-8")
+    assert home.roadmap(tmp_path) == ["First step", "Second step"]
+    assert home.roadmap(tmp_path / "missing") == []
+    commits = home.progress(ROOT, limit=3)
+    assert len(commits) == 3 and all(c["date"] and c["subject"] for c in commits)
+    page = home.render_page({}, commits, ["First step"]).decode("utf-8")
+    assert "First step" in page and commits[0]["subject"] in page and "innerHTML" not in page
