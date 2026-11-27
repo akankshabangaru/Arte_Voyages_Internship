@@ -29,7 +29,7 @@ USE_CASES = [
     {"name": "UC 2.2 Inquiry Extractor (EN / FR / DE)", "status": "built"},
     {"name": "UC 2.1 Hotel Rate Prediction (first version)", "status": "first version"},
     {"name": "Common Use Case: Special Occasion Journey Planner (C2)",
-     "status": "about half built (4 of 8 steps); command line only so far"},
+     "status": "about half built (5 of 8 steps): planner, review page and API endpoint"},
 ]
 CARDS = [
     {"key": "extractor", "title": "2.2 Inquiry Extractor", "port": 8000, "open": "/", "check": "/",
@@ -38,8 +38,10 @@ CARDS = [
      "description": "Shows the enquiry with every extracted value highlighted in the colour of its field."},
     {"key": "rates", "title": "Hotel Rate Prediction", "port": 8003, "open": "/", "check": "/",
      "description": "Estimates a reference nightly rate and a price range for a hotel booking."},
+    {"key": "occasion", "title": "Special Occasion Planner (C2)", "port": 8005, "open": "/", "check": "/",
+     "description": "Finds the occasion in an enquiry and drafts experiences for the travel manager to review."},
     {"key": "api", "title": "API docs", "port": 8001, "open": "/docs", "check": "/health",
-     "description": "The local API for both use cases, with interactive documentation."},
+     "description": "The local API for all three use cases, with interactive documentation."},
 ]
 
 
@@ -77,6 +79,22 @@ def _endpoint_count(url: str):
     return str(sum(len(methods) for methods in spec.get("paths", {}).values()))
 
 
+def _count_lines(path: Path):
+    try:
+        with open(path, encoding="utf-8") as f:
+            return str(sum(1 for line in f if line.strip()))
+    except OSError:
+        return None
+
+
+def _catalogue_size(root: Path):
+    try:
+        text = (root / "src" / "common_occasion" / "catalogue.toml").read_text(encoding="utf-8")
+    except OSError:
+        return None
+    return str(len(re.findall(r"^\[\[experience\]\]", text, re.M))) or None
+
+
 def headline_numbers(root: Path = ROOT, api_url: str = API_OPENAPI) -> dict[str, list[dict]]:
     comparison = _json(root / "models" / "uc2_crf" / "comparison_v2.json")
     tagger = _json(root / "models" / "uc2_crf" / "crf_tagger.json")
@@ -97,6 +115,11 @@ def headline_numbers(root: Path = ROOT, api_url: str = API_OPENAPI) -> dict[str,
                     lambda: f"{rates['overall']['gradient_boosting']['mae']:.2f} / {rates['overall']['baseline']['mae']:.2f} EUR"),
             _number("Calibrated 10-90% range held (target 80%)",
                     lambda: f"{calibrated['overall']['coverage'] * 100:.1f}%"),
+        ],
+        "occasion": [
+            _number("Experiences in the placeholder list (not checked by Kenexoft)", lambda: _catalogue_size(root)),
+            _number("Reviews saved on this computer",
+                    lambda: _count_lines(root / "data" / "common_occasion" / "reviews.jsonl")),
         ],
         "api": [
             _number("Endpoints, read from the running API", lambda: _endpoint_count(api_url)),

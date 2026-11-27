@@ -1,4 +1,4 @@
-"""Small local API for the travel enquiry extractor and the hotel rate model.
+"""Small local API for the travel enquiry extractor, the hotel rate model and the occasion planner.
 
 Run from the project root:
     python app/uc2_api.py                 (then open http://127.0.0.1:8001/docs)
@@ -9,6 +9,7 @@ Endpoints:
     POST /extract/batch   {"texts": ["...", "..."], "mode": ...}   at most 50 texts
     POST /rates/predict   one hotel booking -> reference nightly rate (EUR) and a 10-90% range
     GET  /rates/options   allowed values and defaults for /rates/predict
+    POST /occasion/plan   {"text": "..."} -> draft special-occasion suggestions (common use case)
     GET  /health          whether the model files, the trained taggers and the rate model are loaded
 
 Privacy: the API never logs or echoes enquiry text. Error messages describe
@@ -30,6 +31,7 @@ from fastapi.exceptions import RequestValidationError  # noqa: E402
 from fastapi.responses import JSONResponse  # noqa: E402
 from pydantic import BaseModel, ConfigDict, Field, field_validator  # noqa: E402
 
+from src.common_occasion.planner import OccasionPlan, plan as occasion_plan  # noqa: E402
 from src.uc21_rates import predict as rates  # noqa: E402
 from src.uc2_extractor import semantic, tagger  # noqa: E402
 from src.uc2_extractor.extract import extract_profile  # noqa: E402
@@ -51,6 +53,24 @@ class ExtractRequest(BaseModel):
 
     text: str = Field(description="The enquiry, in English, French or German.", max_length=MAX_CHARS)
     mode: Mode = Field(default="rules", description=MODE_HELP)
+
+    @field_validator("text")
+    @classmethod
+    def _not_blank(cls, v: str) -> str:
+        if not v.strip():
+            raise ValueError("text is empty")
+        return v
+
+
+class OccasionRequest(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+    text: str = Field(description="The enquiry, in English, French or German.", max_length=MAX_CHARS)
+    occasions: Optional[list[str]] = Field(default=None, max_length=10,
+                                           description="Set the occasion by hand, e.g. ['anniversary']. "
+                                                       "Leave empty to use the occasions found in the enquiry.")
+    destinations: Optional[list[str]] = Field(default=None, max_length=20,
+                                              description="Set the destinations by hand, e.g. ['Udaipur'].")
 
     @field_validator("text")
     @classmethod
@@ -227,7 +247,7 @@ def create_app(load_model: bool = True, embedder: Optional[Callable] = None, loa
         yield
 
     app = FastAPI(
-        title="Travel Enquiry Extractor API",
+        title="Kenexoft AI/ML API: Inquiry Extractor, Hotel Rates, Occasion Planner",
         version="1.0",
         description="Turns a free-text travel enquiry (English, French or German) into a validated client "
                     "profile. Rules only by default; a trained tagger or an optional model layer can fill "
@@ -303,6 +323,16 @@ def create_app(load_model: bool = True, embedder: Optional[Callable] = None, loa
         if not state["rates"]:
             return JSONResponse(status_code=503, content={"errors": ["the rate model is not available"]})
         return {"allowed": rates.allowed_values(), "defaults": rates.defaults(), "limits": rates.numeric_limits()}
+
+    @app.post("/occasion/plan", response_model=OccasionPlan)
+    def plan_occasion(req: OccasionRequest):
+        """Common use case (Special Occasion Journey Planner): draft experiences for the occasion in an
+        enquiry, with reasons and flags. Always a draft for a travel manager; the experience list is a
+        placeholder. No text is logged or echoed in errors."""
+        try:
+            return occasion_plan(req.text, occasions=req.occasions, destinations=req.destinations)
+        except ValueError:
+            return JSONResponse(status_code=422, content={"errors": ["unknown occasion or destination"]})
 
     @app.post("/extract/batch", response_model=BatchResponse)
     def extract_batch(req: BatchRequest) -> BatchResponse:
