@@ -29,7 +29,7 @@ USE_CASES = [
     {"name": "UC 2.2 Inquiry Extractor (EN / FR / DE)", "status": "built"},
     {"name": "UC 2.1 Hotel Rate Prediction (first version)", "status": "first version"},
     {"name": "Common Use Case: Special Occasion Journey Planner (C2)",
-     "status": "about half built (5 of 8 steps): planner, review page and API endpoint"},
+     "status": "6 of 8 steps: planner, review page, API endpoint, first test results"},
 ]
 CARDS = [
     {"key": "extractor", "title": "2.2 Inquiry Extractor", "port": 8000, "open": "/", "check": "/",
@@ -102,6 +102,7 @@ def headline_numbers(root: Path = ROOT, api_url: str = API_OPENAPI) -> dict[str,
     tagger = _json(root / "models" / "uc2_crf" / "crf_tagger.json")
     rates = _json(root / "models" / "uc21_rates" / "metrics.json")
     calibrated = _json(root / "models" / "uc21_rates" / "calibration_metrics.json")
+    occasion = _json(root / "data" / "common_occasion" / "testset" / "results.json")
     return {
         "extractor": [
             _number("Held-out set 1, rules only, first run (the real number), F1", lambda: _fair_number(root)),
@@ -119,6 +120,8 @@ def headline_numbers(root: Path = ROOT, api_url: str = API_OPENAPI) -> dict[str,
                     lambda: f"{calibrated['overall']['coverage'] * 100:.1f}%"),
         ],
         "occasion": [
+            _number("Synthetic test set, scored once (not blind): occasion found P / R / F1",
+                    lambda: "{precision:.2f} / {recall:.2f} / {f1:.2f}".format(**occasion["occasion_found"]["all"])),
             _number("Experiences in the list", lambda: _catalogue_size(root)),
             _number("Reviews saved on this computer",
                     lambda: _count_lines(root / "data" / "common_occasion" / "reviews.jsonl")),

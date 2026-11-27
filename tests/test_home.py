@@ -36,14 +36,19 @@ def test_home_numbers_come_from_the_results_files_and_missing_files_say_so(tmp_p
     assert values["highlighter"] == ["en 0.50 / fr 0.25 / de 0.12"]
     assert values["rates"] == ["12.35 / 20.00 EUR", "not available"]  # calibration file still missing
     assert values["api"] == ["not available"]  # no API running at that address
-    assert values["occasion"] == ["not available", "0"]  # no catalogue in tmp_path, no reviews saved
-    real = home.headline_numbers(ROOT, NO_API)["occasion"][0]["value"]
+    assert values["occasion"] == ["not available", "not available", "0"]  # nothing scored, no catalogue, no reviews
+    tset = tmp_path / "data" / "common_occasion" / "testset"
+    tset.mkdir(parents=True)
+    (tset / "results.json").write_text(json.dumps({"occasion_found": {"all": {"precision": 1.0, "recall": 0.5,
+                                                                             "f1": 0.6667}}}), encoding="utf-8")
+    assert home.headline_numbers(tmp_path, NO_API)["occasion"][0]["value"] == "1.00 / 0.50 / 0.67"
+    real = home.headline_numbers(ROOT, NO_API)["occasion"][1]["value"]
     assert real.isdigit() and int(real) >= 20
 
     page = home.render_page(numbers).decode("utf-8")
     assert "innerHTML" not in page and "document.write" not in page
     assert all(f'"port": {c["port"]}' in page for c in home.CARDS)
-    assert "Common Use Case: Special Occasion Journey Planner (C2)" in page and "half built" in page
+    assert "Common Use Case: Special Occasion Journey Planner (C2)" in page and "6 of 8 steps" in page
     assert 'mode: "no-cors"' in page
 
 

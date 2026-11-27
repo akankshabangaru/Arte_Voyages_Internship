@@ -66,6 +66,19 @@ def test_page_is_safe_and_lists_samples_and_progress(tmp_path):
     assert "</script>" not in page.split("const STATE = ", 1)[1].split(";\n", 1)[0]
 
 
+def test_results_table_reads_the_single_scoring_and_says_when_there_is_none(tmp_path):
+    assert demo.test_results(tmp_path / "missing.json") is None
+    f = tmp_path / "results.json"
+    f.write_text(json.dumps({"enquiries": 3, "occasion_found": {"all": {"precision": 1.0, "recall": 0.5, "f1": 0.667}},
+                             "details_on_correct_occasions": {"timing": {"accuracy": 0.25}}}), encoding="utf-8")
+    rows = demo.test_results(f)
+    assert rows[0][1].startswith("3 synthetic enquiries") and "not blind" in rows[0][1]
+    assert ["Occasion found (all)", "P 1.00 / R 0.50 / F1 0.67"] in rows
+    assert ["During / outside the trip", "accuracy 0.25"] in rows
+    page = demo.render_page(tmp_path / "none.jsonl", f).decode("utf-8")
+    assert "P 1.00 / R 0.50 / F1 0.67" in page
+
+
 def test_samples_are_not_from_the_test_sets():
     # the samples were written for the demo; none may be (or be close to) a gold, held-out or corrections text
     from src.uc2_extractor.training.dedupe import build_index

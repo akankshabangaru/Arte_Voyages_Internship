@@ -29,6 +29,7 @@ sys.path.insert(0, str(ROOT / "app"))
 
 from uc2_info import INFO_CSS, INFO_JS  # noqa: E402
 
+from src.common_occasion import evaluate as EV  # noqa: E402
 from src.common_occasion import review as R  # noqa: E402
 from src.common_occasion.catalogue import default_catalogue  # noqa: E402
 from src.common_occasion.planner import plan  # noqa: E402
@@ -63,12 +64,15 @@ PROGRESS = [
     ("3. Experience list: ideas for every destination and occasion", "done"),
     ("4. Matching and ranking with reasons", "done"),
     ("5. Review screen (this page) and API endpoint", "done"),
-    ("6. Evaluation on a synthetic test set, scored once", "not started"),
+    ("6. Evaluation on a synthetic test set, scored once", "done"),
     ("7. Price indication from UC 2.1", "not started"),
     ("8. Final docs and hand-over", "not started"),
 ]
 
 INFO = {
+    "results": "Read from the single scoring of 36 synthetic enquiries written after the planner was built (not "
+               "blind). The set is frozen and is never scored again. Timing is the weakest part: the planner only "
+               "says 'during the trip' when it finds a date inside the trip dates.",
     "understood": "Read by the UC 2.2 Inquiry Extractor (rules only), then the planner works out the milestone, "
                   "who the occasion is for, its date and whether it falls during the trip. Nothing is guessed: "
                   "what is not written stays empty.",
@@ -174,6 +178,9 @@ __INFO_CSS__
     <textarea id="draft" placeholder="Approve suggestions to build a draft"></textarea>
   </div>
 
+  <h2>Test results<span data-info-slot="results"></span></h2>
+  <table id="results"><tbody></tbody></table>
+
   <h2>Progress of this use case</h2>
   <ul class="progress" id="progress"></ul>
   <p class="small">Reviews saved on this computer: <strong id="review-count"></strong>.
@@ -208,6 +215,14 @@ for (const [step, status] of STATE.progress) {
 $("review-count").textContent = STATE.review_count;
 $("catalogue-size").textContent = STATE.catalogue_size;
 $("catalogue-tag").textContent = "Experience list: " + STATE.catalogue_size + " ideas";
+const resultsBody = document.querySelector("#results tbody");
+if (!STATE.results) {
+  const tr = el("tr"); tr.appendChild(el("td", "Not scored yet.")); resultsBody.appendChild(tr);
+} else {
+  for (const [what, value] of STATE.results) {
+    const tr = el("tr"); tr.appendChild(el("td", what)); tr.appendChild(el("td", value)); resultsBody.appendChild(tr);
+  }
+}
 
 function prettyDate(pd) {
   if (!pd) return "";
@@ -385,13 +400,29 @@ def _script_json(data) -> str:
     return json.dumps(data, ensure_ascii=False).replace("</", "<\\/")
 
 
-def page_state(reviews_path: Path = R.REVIEWS_FILE) -> dict:
+def test_results(path: Path = EV.RESULTS) -> list[list[str]] | None:
+    """Rows for the results table, read from the single scoring (results.json); None if not scored."""
+    try:
+        r = json.loads(path.read_text(encoding="utf-8"))
+        rows = [[f"Occasion found ({lang})", f"P {m['precision']:.2f} / R {m['recall']:.2f} / F1 {m['f1']:.2f}"]
+                for lang, m in r["occasion_found"].items()]
+        names = {"milestone": "Milestone", "who": "Who it is for", "date": "Occasion date",
+                 "timing": "During / outside the trip", "trip_day": "Trip day"}
+        rows += [[names[k], f"accuracy {v['accuracy']:.2f}"] for k, v in r["details_on_correct_occasions"].items()]
+        rows.insert(0, ["Test set", f"{r['enquiries']} synthetic enquiries (EN / FR / DE), scored once, not blind"])
+        return rows
+    except (OSError, ValueError, KeyError, TypeError):
+        return None
+
+
+def page_state(reviews_path: Path = R.REVIEWS_FILE, results_path: Path = EV.RESULTS) -> dict:
     return {"samples": SAMPLES, "occasions": list(lx.OCCASIONS), "progress": PROGRESS,
-            "review_count": R.count_reviews(reviews_path), "catalogue_size": len(default_catalogue().experience)}
+            "review_count": R.count_reviews(reviews_path), "catalogue_size": len(default_catalogue().experience),
+            "results": test_results(results_path)}
 
 
-def render_page(reviews_path: Path = R.REVIEWS_FILE) -> bytes:
-    page = PAGE.replace("__STATE__", _script_json(page_state(reviews_path)))
+def render_page(reviews_path: Path = R.REVIEWS_FILE, results_path: Path = EV.RESULTS) -> bytes:
+    page = PAGE.replace("__STATE__", _script_json(page_state(reviews_path, results_path)))
     page = page.replace("__INFO_CSS__", INFO_CSS).replace("__INFO_JS__", INFO_JS.replace("__INFO__", _script_json(INFO)))
     return page.encode("utf-8")
 
