@@ -1,4 +1,4 @@
-"""Draw docs/diagrams/shared_platform_diagram.png: what both use cases share.
+"""Draw docs/diagrams/shared_platform_diagram.png: what the use cases share.
 
 Run from the project root:
     python docs/diagrams/make_shared_platform.py
@@ -24,7 +24,8 @@ BASE = [
                      "runs on one laptop"], BLUE),
 ]
 CORE = ("Shared Python code", ["src/uc2_extractor  (rules + trained taggers)",
-                               "src/uc21_rates  (rate models + what-if)"], GREEN)
+                               "src/uc21_rates  (rate models + what-if)",
+                               "src/common_occasion  (occasion planner, uses UC 2.2)"], GREEN)
 APPS = [
     ("Local API  (8001)", ["/extract, /extract/batch", "/rates/predict, /rates/options"]),
     ("Extractor demo  (8000)", ["modes, review & correct", "comparison, CSV/JSON"]),
@@ -49,7 +50,7 @@ fig, ax = plt.subplots(figsize=(19, 10.5))
 ax.set_xlim(0, 19)
 ax.set_ylim(0, 10.5)
 ax.axis("off")
-ax.text(9.5, 10.1, "Shared platform used by both use cases", ha="center", fontsize=19, weight="bold")
+ax.text(9.5, 10.1, "Shared platform used by the use cases", ha="center", fontsize=19, weight="bold")
 
 for i, (title, lines, color) in enumerate(BASE):
     x = 0.4 + i * 6.4
@@ -63,7 +64,7 @@ for i, (title, lines) in enumerate(APPS):
     arrow(ax, 9.5, 3.95, x + 2.1, 2.95)
 
 box(ax, 13.6, 4.0, 5.0, 1.8, HOME[0], HOME[1], "#ffffff")
-ax.text(9.5, 0.35, "The API and the demo pages all run the same code, so both use cases behave the same everywhere.",
+ax.text(9.5, 0.35, "The API and the demo pages all run the same code, so each use case behaves the same everywhere.",
         ha="center", fontsize=11, color="#555")
 fig.savefig(OUT, dpi=150, bbox_inches="tight", facecolor="white")
 print(f"saved {OUT}")

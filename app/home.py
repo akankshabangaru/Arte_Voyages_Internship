@@ -26,9 +26,10 @@ API_OPENAPI = "http://127.0.0.1:8001/openapi.json"
 NOT_AVAILABLE = "not available"
 
 USE_CASES = [
-    {"name": "UC 2.2 Inquiry Extractor", "status": "built"},
-    {"name": "UC 2.1 Hotel Rate Prediction", "status": "first version"},
-    {"name": "C2", "status": "planned"},
+    {"name": "UC 2.2 Inquiry Extractor (EN / FR / DE)", "status": "built"},
+    {"name": "UC 2.1 Hotel Rate Prediction (first version)", "status": "first version"},
+    {"name": "Common Use Case: Special Occasion Journey Planner (C2)",
+     "status": "about half built (4 of 8 steps); command line only so far"},
 ]
 CARDS = [
     {"key": "extractor", "title": "2.2 Inquiry Extractor", "port": 8000, "open": "/", "check": "/",

@@ -1,8 +1,14 @@
 # Kenexoft AI/ML Internship Project
 
-This repository holds two separate AI/ML use cases built during an internship at Kenexoft, a luxury South Asia travel company.
+This repository holds three AI/ML use cases built during an internship at Kenexoft, a luxury South Asia travel company: two specific use cases, kept separate, and one common use case built on top of them.
 
-## Use Case 1: Hotel Rate Prediction and Demand Analysis
+| Use case | Status |
+|---|---|
+| UC 2.1 Hotel Rate Prediction (first version) | first version |
+| UC 2.2 Inquiry Extractor (EN / FR / DE) | built |
+| Common Use Case: Special Occasion Journey Planner (C2) | about half built |
+
+## UC 2.1 Hotel Rate Prediction (first version)
 
 Builds a reference hotel nightly rate from historical booking data and tests whether booking-demand signals make that reference rate more accurate. It uses the public Hotel Booking Demand dataset, which covers two hotels in Portugal from 2015 to 2017.
 
@@ -17,7 +23,7 @@ python app/uc21_rate_demo.py            (then open http://localhost:8003)
 
 The API below also serves the rate model at `POST /rates/predict`.
 
-## Use Case 2: Multilingual Travel Inquiry Information Extractor
+## UC 2.2 Inquiry Extractor (EN / FR / DE)
 
 Pulls key details out of travel inquiries written in English, French or German: destination, dates or duration, travellers, budget, accommodation preferences, flight requirements and special requests. It shows the text that supports each value and flags information that is missing or unclear.
 
@@ -70,7 +76,7 @@ python app/uc2_api.py
 - `GET /health` says whether the optional model and the trained tagger are loaded.
 - `POST /extract` takes `{"text": "...", "mode": "rules"}`, `"mode": "rules_model"`, `"mode": "rules_tagger"` or `"mode": "rules_tagger_v2"`. It returns the validated client profile: values, flags, the text each value came from, and whether each value came from a rule, the model or a tagger (`crf`).
 - `POST /extract/batch` takes `{"texts": ["...", "..."], "mode": "rules"}` with at most 50 texts, each at most 20,000 characters, and returns one profile per text in the same order.
-- `POST /rates/predict` and `GET /rates/options` serve the hotel rate model of Use Case 1 (see below).
+- `POST /rates/predict` and `GET /rates/options` serve the hotel rate model of UC 2.1 (see above).
 - The interactive documentation is at http://127.0.0.1:8001/docs. The page loads its scripts from a public CDN, so it needs internet access.
 
 Example (Git Bash, macOS or Linux):
@@ -85,6 +91,18 @@ If the model files or the tagger are missing, `rules_model` and `rules_tagger` f
 
 Good English results do not show that the extractor works in French or German.
 
+## Common Use Case: Special Occasion Journey Planner (C2)
+
+Finds birthdays, anniversaries and other milestones in a trip request and suggests personal experiences for them, for example a private anniversary dinner at a heritage property during a Rajasthan stay. A travel manager reviews every suggestion before it goes to the client.
+
+It uses the UC 2.2 extractor to read the enquiry, then works out the milestone (for example a 50th birthday), who the occasion is for, its date and whether it falls during the trip. It matches experiences from a catalogue by occasion and place, leaves out adults-only experiences when children travel, and gives each suggestion its reasons, quoting the enquiry. A link to UC 2.1 for price indications is planned.
+
+The experience list in `src/common_occasion/catalogue.toml` is a placeholder and has not been checked by Kenexoft. No evaluation has been run yet. Design, progress and limits are in `docs/common_occasion_planner.md`.
+
+```
+python -m src.common_occasion.planner --text "My husband turns 50 on 14 March and we will be in Udaipur from 10 to 20 March 2027."
+```
+
 ## Folder layout
 
 ```
@@ -94,6 +112,7 @@ models/               Downloaded and trained models (not committed)
 notebooks/            Exploration notebooks
 src/uc21_rates/       UC 2.1 hotel rate code
 src/uc2_extractor/    UC 2.2 inquiry extractor code
+src/common_occasion/  Common use case: special occasion journey planner
 src/common/           Shared helpers
 app/                  Home page, web demos and the API
 tests/                pytest tests

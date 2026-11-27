@@ -1,4 +1,4 @@
-# UC2 Travel Enquiry Extractor: Results
+# UC 2.2 Inquiry Extractor (EN / FR / DE): Results
 
 First version: 30 October 2026. Last updated: 3 November 2026.
 

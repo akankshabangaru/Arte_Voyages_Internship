@@ -1,4 +1,4 @@
-# UC2 Training Data Datasheet
+# UC 2.2 Inquiry Extractor (EN / FR / DE): Training Data Datasheet
 
 This describes the data used to train the slot tagger. The data is not stored in this repository.
 

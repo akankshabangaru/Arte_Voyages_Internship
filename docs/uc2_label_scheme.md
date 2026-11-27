@@ -1,4 +1,4 @@
-# UC2 Label Scheme
+# UC 2.2 Inquiry Extractor (EN / FR / DE): Label Scheme
 
 This note describes the labels for the slot tagger and how the public datasets map onto them.
 

@@ -1,4 +1,4 @@
-# UC2 Slot Tagger: Model Card
+# UC 2.2 Inquiry Extractor (EN / FR / DE): Slot Tagger Model Card
 
 ## What it is
 

@@ -1,4 +1,4 @@
-"""Draw docs/diagrams/use_cases_diagram.png: the steps of the two use cases.
+"""Draw docs/diagrams/use_cases_diagram.png: the steps of the two specific use cases and the common one.
 
 Run from the project root:
     python docs/diagrams/make_use_cases.py
@@ -29,6 +29,13 @@ UC21 = [
     ("4. Results", ["MAE 21.14 vs 24.76 EUR", "(boosting vs baseline)", "calibrated range (CQR)", "held 71.0% of 2017"], ORANGE),
     ("5. Explain + demo", ["rate + price range", "12-month seasonality", "Why this price? what-if", "top drivers"], PURPLE),
 ]
+COMMON = [
+    ("1. Input from UC 2.2", ["client profile", "occasion, places, dates", "travellers, interests", "evidence for each value"], GREY),
+    ("2. Occasion details", ["milestone (50th, 25th)", "who it is for", "date of the occasion", "during the trip? which day"], BLUE),
+    ("3. Experience list", ["checked format", "labels from UC 2.2", "placeholder list,", "not checked by Kenexoft"], GREEN),
+    ("4. Match + rank", ["occasion + place", "fixed points, not tuned", "reasons quote the enquiry", "draft for travel manager"], PURPLE),
+    ("5. Still to do", ["review screen + API", "evaluation, scored once", "UC 2.1 price link", "Kenexoft's checked list"], ORANGE),
+]
 
 
 def box(ax, x, y, w, h, title, lines, color):
@@ -50,14 +57,15 @@ def row(ax, top, label, steps):
         x += w + gap
 
 
-fig, ax = plt.subplots(figsize=(21, 8.5))
+fig, ax = plt.subplots(figsize=(21, 12))
 ax.set_xlim(0, 21)
-ax.set_ylim(0, 8.5)
+ax.set_ylim(0, 12)
 ax.axis("off")
-ax.text(10.5, 8.2, "Kenexoft AI/ML: the two use cases", ha="center", fontsize=19, weight="bold")
-row(ax, 7.4, "UC 2.2  Multilingual Inquiry Extractor (EN / FR / DE)", UC22)
-row(ax, 3.9, "UC 2.1  Hotel Rate Prediction (first version)", UC21)
-ax.text(10.5, 0.2, "Public data only, no client messages. Numbers come from the project's results files.",
+ax.text(10.5, 11.7, "Kenexoft AI/ML: two specific use cases and one common use case", ha="center", fontsize=19, weight="bold")
+row(ax, 10.9, "UC 2.2  Inquiry Extractor (EN / FR / DE)", UC22)
+row(ax, 7.4, "UC 2.1  Hotel Rate Prediction (first version)", UC21)
+row(ax, 3.9, "Common Use Case  Special Occasion Journey Planner (C2), built on UC 2.2, about half built", COMMON)
+ax.text(10.5, 0.2, "Public and synthetic data only, no client messages. Numbers come from the project's results files.",
         ha="center", fontsize=11, color="#555")
 fig.savefig(OUT, dpi=150, bbox_inches="tight", facecolor="white")
 print(f"saved {OUT}")

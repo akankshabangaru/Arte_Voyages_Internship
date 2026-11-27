@@ -1,4 +1,4 @@
-# UC2 Gold Set: Labelling Guide
+# UC 2.2 Inquiry Extractor (EN / FR / DE): Gold Set Labelling Guide
 
 This guide explains how the gold set for the travel enquiry extractor is stored and labelled. Both annotators should follow it so that their labels can be compared.
 
