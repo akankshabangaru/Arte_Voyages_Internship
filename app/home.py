@@ -80,6 +80,8 @@ def _endpoint_count(url: str):
 
 
 def _count_lines(path: Path):
+    if not path.exists():
+        return "0"  # nothing saved yet
     try:
         with open(path, encoding="utf-8") as f:
             return str(sum(1 for line in f if line.strip()))

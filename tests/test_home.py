@@ -14,7 +14,7 @@ NO_API = "http://127.0.0.1:9/openapi.json"  # nothing listens here
 def test_home_numbers_come_from_the_results_files_and_missing_files_say_so(tmp_path):
     missing = home.headline_numbers(tmp_path, NO_API)
     assert set(missing) == {"extractor", "highlighter", "rates", "occasion", "api"}
-    assert {n["value"] for card in missing.values() for n in card} == {"not available"}
+    assert {n["value"] for card in missing.values() for n in card} == {"not available", "0"}  # 0 reviews saved
 
     (tmp_path / "docs").mkdir()
     (tmp_path / "docs" / "uc2_results.md").write_text(
@@ -36,7 +36,7 @@ def test_home_numbers_come_from_the_results_files_and_missing_files_say_so(tmp_p
     assert values["highlighter"] == ["en 0.50 / fr 0.25 / de 0.12"]
     assert values["rates"] == ["12.35 / 20.00 EUR", "not available"]  # calibration file still missing
     assert values["api"] == ["not available"]  # no API running at that address
-    assert values["occasion"] == ["not available", "not available"]  # no catalogue or reviews in tmp_path
+    assert values["occasion"] == ["not available", "0"]  # no catalogue in tmp_path, no reviews saved
     real = home.headline_numbers(ROOT, NO_API)["occasion"][0]["value"]
     assert real.isdigit() and int(real) >= 20
 
