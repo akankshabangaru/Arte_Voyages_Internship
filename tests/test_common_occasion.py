@@ -38,7 +38,7 @@ def test_find_date_mentions_lists_every_date_with_true_offsets():
 
 
 def test_occasion_hits_match_extract_occasions_and_offsets():
-    text = "Nous fêtons nos 40 ans de mariage et l'anniversaire de ma fille."
+    text = "Pour célébrer 40 ans de mariage et l'anniversaire de ma fille, rien de mieux."
     hits = occasion_hits(text)
     assert all(text[s:e] for s, e, _ in hits)
     labels, evidence = extract_occasions(text)
@@ -120,7 +120,7 @@ def test_catalogue_rejects_duplicate_ids():
     ("For her fiftieth birthday we go to Goa.", "birthday", 50),
     ("Our 30th wedding anniversary in Goa.", "anniversary", 30),
     ("Our golden wedding anniversary in the Golden Triangle.", "anniversary", 50),
-    ("Nous fêtons nos 40 ans de mariage au Kerala.", "anniversary", 40),
+    ("Cette année, 40 ans de mariage pour nous, au Kerala.", "anniversary", 40),
     ("Nous fêtons nos noces d'or au Kerala.", "anniversary", 50),
     ("Wir feiern unseren 25. Hochzeitstag in Sri Lanka.", "anniversary", 25),
     ("Wir feiern Silberhochzeit in Sri Lanka.", "anniversary", 25),
@@ -220,7 +220,7 @@ def _all_spans(p):
 
 @pytest.mark.parametrize("text", [
     UDAIPUR,
-    "Nous fêtons nos 40 ans de mariage, un voyage au Kerala en novembre, deux adultes.",
+    "Pour nos noces de rubis (40 ans de mariage !), mon épouse et moi rêvons du Kerala, du 3 au 15 novembre 2027.",
     "Wir feiern unseren 25. Hochzeitstag in Sri Lanka im Februar 2027.",
     "Honeymoon in the Maldives, 20 Dec to 5 Jan, overwater villa please. My wife's birthday is on 2 January.",
 ])
@@ -247,7 +247,7 @@ def test_suggestions_stay_where_the_client_is_going():
     ids = [s.experience_id for s in p.suggestions]
     assert ids[0] == "udaipur-lake-dinner"
     assert "goa-beach-dinner" not in ids and "maldives-sandbank-dinner" not in ids
-    assert any("book for --03-14, day 5" in n for n in p.suggestions[0].notes)
+    assert any("book for 14 March, day 5" in n for n in p.suggestions[0].notes)
     assert any("vegetarian" in n for n in p.suggestions[0].notes)
 
 

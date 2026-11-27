@@ -187,6 +187,16 @@ def _occasion_date(text: str, start: int, end: int, profile: ClientProfile):
     return best[1] if best else None
 
 
+_MONTH_NAMES = ("January", "February", "March", "April", "May", "June", "July", "August", "September",
+                "October", "November", "December")
+
+
+def say_date(pd: PartialDate) -> str:
+    """A date as people write it: '14 March', '14 March 2027', 'March'."""
+    words = ([str(pd.day)] if pd.day else []) + [_MONTH_NAMES[pd.month - 1]] + ([str(pd.year)] if pd.year else [])
+    return " ".join(words)
+
+
 _REF_YEAR = 2028  # a leap year, used only to count days when the enquiry gives no year
 
 

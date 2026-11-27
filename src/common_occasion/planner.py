@@ -28,7 +28,7 @@ from src.uc2_extractor.extract import extract_profile
 from src.uc2_extractor.schema import ClientProfile
 
 from .catalogue import ANY, Catalogue, Experience, default_catalogue
-from .details import WHOLE_TRIP, OccasionDetail, Span, occasion_details
+from .details import WHOLE_TRIP, OccasionDetail, Span, occasion_details, say_date
 from .places import PLACE_POINTS, relation
 
 OCCASION_POINTS = {"made for this occasion": 3, "suits any celebration": 1}
@@ -150,7 +150,7 @@ def _notes(exp: Experience, detail: OccasionDetail, profile: ClientProfile) -> l
         if detail.occasion in WHOLE_TRIP:
             notes.append(f"any day of the trip suits ({detail.occasion})")
         elif detail.timing == "during the trip" and detail.date is not None:
-            notes.append(f"book for {detail.date.to_str()}, day {detail.trip_day} of the trip")
+            notes.append(f"book for {say_date(detail.date)}, day {detail.trip_day} of the trip")
         elif detail.timing == "outside the trip":
             notes.append(f"the {detail.occasion} seems to fall outside the trip: check with the client")
         else:
@@ -203,10 +203,10 @@ def plan(text: str, occasions: Optional[list[str]] = None, destinations: Optiona
         flags.append(PlanFlag(kind="missing", message="no destination found; suggestions are not filtered by place"))
     for d in details:
         if d.date_readings:
-            readings = " or ".join(r.to_str() for r in d.date_readings)
+            readings = " or ".join(say_date(r) for r in d.date_readings)
             flags.append(PlanFlag(kind="ambiguous", message=f"date of the {d.occasion} could be {readings}: ask the client"))
         elif d.timing == "outside the trip":
-            flags.append(PlanFlag(kind="check", message=f"the {d.occasion} ({d.date.to_str()}) seems to fall "
+            flags.append(PlanFlag(kind="check", message=f"the {d.occasion} ({say_date(d.date)}) seems to fall "
                                                         "outside the trip dates"))
         elif d.date is None and source == "enquiry" and d.occasion not in WHOLE_TRIP:
             flags.append(PlanFlag(kind="missing", message=f"the date of the {d.occasion} is not in the enquiry"))
@@ -248,7 +248,7 @@ def _print(p: OccasionPlan) -> None:
         if d.who:
             bits.append(f"for: {d.who}")
         if d.date:
-            bits.append(f"date {d.date.to_str()}")
+            bits.append(f"date {say_date(d.date)}")
         bits.append(d.timing + (f", day {d.trip_day}" if d.trip_day else ""))
         print("Occasion: " + " | ".join(bits))
     print("Destinations: " + (", ".join(p.destinations) or "-"))
