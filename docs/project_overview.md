@@ -11,7 +11,7 @@ Last updated: 27 November 2026.
 | Code | `src/uc2_extractor/` | `src/uc21_rates/` | `src/common_occasion/` |
 | Data | MASSIVE, Taskmaster-2 (both CC BY 4.0), 900 synthetic enquiries | Hotel Booking Demand (CC BY 4.0) | Uses UC 2.2's output; placeholder experience list |
 | Results | `docs/uc2_results.md` | `docs/uc21_results.md` | `docs/common_occasion_planner.md` (no evaluation yet) |
-| Status | built | first version | about half built (4 of 8 steps) |
+| Status | built | first version | about half built (5 of 8 steps) |
 
 Attribution for all datasets is in `NOTICE`. Data and trained models are never stored in git.
 
@@ -25,7 +25,7 @@ python app/uc2_web_demo.py       (http://localhost:8000, extractor demo)
 python app/uc2_api.py            (http://127.0.0.1:8001/docs, API for both use cases)
 python app/uc2_demo_highlight.py (http://localhost:8002, highlighter)
 python app/uc21_rate_demo.py     (http://localhost:8003, hotel rate demo)
-python -m src.common_occasion.planner --text "..."   (common use case, command line for now)
+python app/common_occasion_demo.py (http://localhost:8005, special occasion planner and review)
 ```
 
 Diagrams: `python docs/diagrams/make_use_cases.py` and `python docs/diagrams/make_shared_platform.py`.
@@ -52,7 +52,8 @@ Diagrams: `python docs/diagrams/make_use_cases.py` and `python docs/diagrams/mak
 - Works out the milestone (50th birthday, 25th anniversary), who the occasion is for, its date and whether it falls during the trip.
 - Suggests experiences where the client is going, with the reasons for each, quoting the enquiry. Adults-only experiences are left out when children travel.
 - Always a draft for the travel manager. The occasion can be set by hand, because UC 2.2 misses many occasions (real recall for the occasion field: 0.40).
-- Not done yet: review screen and API, evaluation, the UC 2.1 price link, and Kenexoft's checked experience list (the current one is a placeholder).
+- Demo and review page on port 8005; API endpoint POST /occasion/plan.
+- Not done yet: evaluation, the UC 2.1 price link, and Kenexoft's checked experience list (the current one is a placeholder).
 
 ## 6. Open items
 
@@ -62,4 +63,4 @@ See `docs/roadmap.md`. Main ones:
 - XLM-RoBERTa tagger on Colab (waiting for approval).
 - Demand (booking-pace) signals for hotel rates; price-level drift between years.
 - Kenexoft's own data and real budget bands (current bands are placeholders).
-- Common use case: review screen, evaluation, UC 2.1 price link, Kenexoft's checked experience list.
+- Common use case: evaluation, UC 2.1 price link, Kenexoft's checked experience list.

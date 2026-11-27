@@ -6,7 +6,7 @@ This repository holds three AI/ML use cases built during an internship at Kenexo
 |---|---|
 | UC 2.1 Hotel Rate Prediction (first version) | first version |
 | UC 2.2 Inquiry Extractor (EN / FR / DE) | built |
-| Common Use Case: Special Occasion Journey Planner (C2) | about half built |
+| Common Use Case: Special Occasion Journey Planner (C2) | about half built (5 of 8 steps) |
 
 ## UC 2.1 Hotel Rate Prediction (first version)
 
@@ -77,6 +77,7 @@ python app/uc2_api.py
 - `POST /extract` takes `{"text": "...", "mode": "rules"}`, `"mode": "rules_model"`, `"mode": "rules_tagger"` or `"mode": "rules_tagger_v2"`. It returns the validated client profile: values, flags, the text each value came from, and whether each value came from a rule, the model or a tagger (`crf`).
 - `POST /extract/batch` takes `{"texts": ["...", "..."], "mode": "rules"}` with at most 50 texts, each at most 20,000 characters, and returns one profile per text in the same order.
 - `POST /rates/predict` and `GET /rates/options` serve the hotel rate model of UC 2.1 (see above).
+- `POST /occasion/plan` takes `{"text": "..."}` (and optionally `occasions` or `destinations` set by hand) and returns the common use case's draft suggestions (see below).
 - The interactive documentation is at http://127.0.0.1:8001/docs. The page loads its scripts from a public CDN, so it needs internet access.
 
 Example (Git Bash, macOS or Linux):
@@ -100,8 +101,11 @@ It uses the UC 2.2 extractor to read the enquiry, then works out the milestone (
 The experience list in `src/common_occasion/catalogue.toml` is a placeholder and has not been checked by Kenexoft. No evaluation has been run yet. Design, progress and limits are in `docs/common_occasion_planner.md`.
 
 ```
+python app/common_occasion_demo.py        (then open http://localhost:8005)
 python -m src.common_occasion.planner --text "My husband turns 50 on 14 March and we will be in Udaipur from 10 to 20 March 2027."
 ```
+
+The demo page shows what the planner understood (highlighted in the enquiry), the draft suggestions with their reasons, and a review panel where the travel manager approves or rejects each one. Reviews stay on this computer in `data/common_occasion/` (not committed). The API also serves the planner at `POST /occasion/plan`.
 
 ## Folder layout
 
