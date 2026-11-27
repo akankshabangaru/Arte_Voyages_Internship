@@ -140,7 +140,7 @@ _TRIP_BEFORE = re.compile(
 
 
 @dataclass
-class _Mention:
+class DateMention:
     kind: str  # "range", "date", "month", "ambiguous"
     start: int
     end: int
@@ -171,47 +171,47 @@ def _pd(day, month, year=None) -> Optional[PartialDate]:
         return None
 
 
-def _to_mention(kind: str, m: re.Match, months: dict[str, int] = MONTHS) -> Optional[_Mention]:
+def _to_mention(kind: str, m: re.Match, months: dict[str, int] = MONTHS) -> Optional[DateMention]:
     g = m.groupdict()
     year = _year(g.get("y"))
     base = dict(start=m.start(), end=m.end(), text=m.group())
 
     if kind == "month_alt":
-        return _Mention("alternative", **base)
+        return DateMention("alternative", **base)
 
     if kind == "month_range":
         first = PartialDate(year=None, month=months[g["m"].lower()])
         last = PartialDate(year=year, month=months[g["m2"].lower()])
-        return _Mention("range", first=first, last=last, **base)
+        return DateMention("range", first=first, last=last, **base)
 
     if kind == "month_alone":
         # keep only the month itself as the evidence, not the spaces before it
         s = m.start("m")
-        return _Mention("month", first=PartialDate(month=months[g["m"].lower()]),
+        return DateMention("month", first=PartialDate(month=months[g["m"].lower()]),
                         start=s, end=m.end(), text=m.string[s:m.end()])
 
     if kind == "iso":
         d = _pd(int(g["d"]), int(g["mo"]), year)
-        return _Mention("date", first=d, **base) if d else None
+        return DateMention("date", first=d, **base) if d else None
 
     if kind in ("range_dm", "range_md"):
         month = months[g["m"].lower()]
         first = _pd(int(g["d1"]), month, year)
         last = _pd(int(g["d2"]), month, year)
         if first and last and first.day < last.day:
-            return _Mention("range", first=first, last=last, **base)
+            return DateMention("range", first=first, last=last, **base)
         return None
 
     if kind in ("single_dm", "single_md"):
         d = _pd(int(g["d"]), months[g["m"].lower()], year)
-        return _Mention("date", first=d, **base) if d else None
+        return DateMention("date", first=d, **base) if d else None
 
     if kind == "numeric":
         a, b = int(g["a"]), int(g["b"])
         if a <= 12 and b <= 12 and a != b:
             readings = [r for r in (_pd(a, b, year), _pd(b, a, year)) if r]
             if len(readings) == 2:
-                return _Mention("ambiguous", readings=readings, **base)
+                return DateMention("ambiguous", readings=readings, **base)
             return None
         if b <= 12:  # day first (13/04) or same number (5/5)
             d = _pd(a, b, year)
@@ -219,11 +219,11 @@ def _to_mention(kind: str, m: re.Match, months: dict[str, int] = MONTHS) -> Opti
             d = _pd(b, a, year)
         else:
             d = None
-        return _Mention("date", first=d, **base) if d else None
+        return DateMention("date", first=d, **base) if d else None
 
     if kind in ("month_only", "month_year"):
         d = PartialDate(year=year, month=months[g["m"].lower()])
-        return _Mention("month", first=d, **base)
+        return DateMention("month", first=d, **base)
 
     return None
 
@@ -240,7 +240,7 @@ def _month_typos(text: str) -> dict[str, int]:
     return typos
 
 
-def _find_mentions(text: str) -> list[_Mention]:
+def _find_mentions(text: str) -> list[DateMention]:
     typos = _month_typos(text)
     months = {**MONTHS, **typos}
     patterns = _build_patterns(alternation(months)) if typos else PATTERNS
@@ -294,6 +294,16 @@ def _evidence(m_start: int, m_end: int, text: str) -> Evidence:
     return Evidence(field="dates", text=text[m_start:m_end], start=m_start, end=m_end)
 
 
+def find_date_mentions(text: str) -> list[DateMention]:
+    """Every date written in the text, in text order, before any are chosen as trip dates.
+
+    Kinds: "range", "date" (one day), "month", "ambiguous" (e.g. 3/4, with both readings)
+    and "alternative" (e.g. "February or March"). parse_dates picks the trip dates from these;
+    other code can use the rest, for example the date of a birthday during the trip.
+    """
+    return _find_mentions(text)
+
+
 def parse_dates(text: str) -> DateResult:
     mentions = _find_mentions(text)
     evidence: list[Evidence] = []
@@ -307,7 +317,7 @@ def parse_dates(text: str) -> DateResult:
         # "February or March": a choice between months, not a date
         flags.append(Flag(field="dates", kind="ambiguous", message=f"alternative dates: '{alt.text}'"))
 
-    used: list[_Mention] = []
+    used: list[DateMention] = []
     start = end = None
     if ranges:
         start, end = ranges[0].first, ranges[0].last

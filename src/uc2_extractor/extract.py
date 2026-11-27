@@ -118,7 +118,8 @@ _BARE_ANNIVERSAIRE = re.compile(r"anniversaire", _I)
 _MARRIAGE_WORDS = re.compile(r"\b(?:mariage|noces)\b", _I)
 
 
-def extract_occasions(text: str):
+def occasion_hits(text: str) -> list[tuple[int, int, str]]:
+    """Every occasion the rules find, as (start, end, label), in text order."""
     hits = _lexicon_hits(text, _OCCASIONS)
     # in French "anniversaire" alone means birthday, unless the enquiry is
     # about a wedding anniversary ("nos 40 ans de mariage ... la soirée d'anniversaire")
@@ -127,7 +128,11 @@ def extract_occasions(text: str):
             (s, e, label) for s, e, label in hits
             if not (label == "birthday" and _BARE_ANNIVERSAIRE.fullmatch(text[s:e]))
         ]
-    return _to_field(text, hits, "occasion")
+    return hits
+
+
+def extract_occasions(text: str):
+    return _to_field(text, occasion_hits(text), "occasion")
 
 
 # plain spellings of each destination, for typo matching ("Sri Lnka", "Maledieven")
