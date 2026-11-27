@@ -88,14 +88,14 @@ Good English results do not show that the extractor works in French or German.
 ## Folder layout
 
 ```
-data/uc1_hotel/       Hotel Booking Demand data (not committed)
+data/uc21_rates/      Hotel Booking Demand data (not committed)
 data/uc2_inquiries/   Training data and test sets (not committed)
 models/               Downloaded and trained models (not committed)
 notebooks/            Exploration notebooks
-src/uc1_rates/        Use Case 1 code
-src/uc2_extractor/    Use Case 2 code
+src/uc21_rates/       UC 2.1 hotel rate code
+src/uc2_extractor/    UC 2.2 inquiry extractor code
 src/common/           Shared helpers
-app/                  Streamlit demos
+app/                  Home page, web demos and the API
 tests/                pytest tests
 docs/                 Project documents
 ```

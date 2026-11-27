@@ -1,11 +1,8 @@
 # Data: never commit datasets or customer text.
 # Only the empty folder placeholders are tracked.
 data/*
-!data/uc1_hotel/
 !data/uc2_inquiries/
-data/uc1_hotel/*
 data/uc2_inquiries/*
-!data/uc1_hotel/.gitkeep
 !data/uc2_inquiries/.gitkeep
 
 # Virtual environment
