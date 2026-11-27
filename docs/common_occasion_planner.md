@@ -1,6 +1,6 @@
 # Common Use Case: Special Occasion Journey Planner (C2)
 
-Last updated: 27 November 2026. Status: about half built (steps 1 to 5 of 8 below).
+Last updated: 27 November 2026. Status: steps 1 to 6 of 8 done (see below).
 
 ## What it does
 
@@ -22,7 +22,7 @@ Code: `src/common_occasion/`, demo page `app/common_occasion_demo.py` (port 8005
 | 3 | Experience list: checked format, ideas for every destination and occasion | done |
 | 4 | Matching and ranking with reasons, notes and flags; occasion can be set by hand | done |
 | 5 | API endpoint and a review screen for the travel manager (approve, reject, note, draft message) | done |
-| 6 | Evaluation: a synthetic occasion test set, frozen and scored once | not started |
+| 6 | Evaluation: a synthetic occasion test set, frozen and scored once | done (results below) |
 | 7 | Link to UC 2.1: price indication for hotel-based suggestions | not started |
 | 8 | Final docs and hand-over | not started |
 
@@ -93,9 +93,33 @@ Two small additions. The extractor's behaviour and results did not change:
 
 ## Results
 
-None yet. No evaluation has been run (step 6). The examples in the tests were written for the tests and are not a measurement.
+**First and only scoring** of the synthetic test set (36 enquiries, 34 occasion labels), 27 November 2026. Written by the planner's author after the planner was built, so it is **not blind**: treat it as a first measurement, not a guarantee. The set is frozen (SHA-256 in `data/common_occasion/testset/FROZEN.txt`) and will not be scored again.
 
-The planner can only be as good as the occasion detection in UC 2.2. The real number for the occasion field (held-out set 1, rules only, first run) is precision 1.00, recall 0.40: it rarely finds a wrong occasion but misses more than half of them. This is why the travel manager can set the occasion by hand.
+| Occasion found (end to end, UC 2.2 rules) | Precision | Recall | F1 |
+|---|---|---|---|
+| All | 1.00 | 0.88 | 0.94 |
+| English | 1.00 | 1.00 | 1.00 |
+| French | 1.00 | 0.82 | 0.90 |
+| German | 1.00 | 0.83 | 0.91 |
+
+No occasion was found in the 4 enquiries without one (no false alarms).
+
+| Detail, on the 30 occasions found correctly | Accuracy | Errors |
+|---|---|---|
+| Milestone | 0.93 | 2 missed, none invented |
+| Who it is for | 0.73 | 7 missed, 1 wrong |
+| Occasion date | 0.77 | 5 missed, 2 wrong |
+| Timing (during / outside the trip) | 0.43 | 17 wrong |
+| Trip day | 0.90 | 2 missed, 1 wrong |
+
+Suggestions: all 28 enquiries with an occasion found got suggestions; no suggestion was away from the requested destinations, and no adults-only one was suggested when children travel.
+
+What went wrong (from the error list, nothing was changed after scoring):
+- **Timing** is the weakest part. The planner only says "during the trip" when it finds a date inside the trip dates. It does not yet read "celebrate ... while in Goa", a proposal "in Udaipur", a family reunion, or Christmas inside 22 December - 3 January.
+- **Trip dates across two months** ("28 March to 6 April", "du 28 avril au 8 mai") are not read by UC 2.2, so the trip dates and the occasion date get mixed up.
+- **Wording outside the UC 2.2 word lists** was missed: "aura 18 ans", "pars à la retraite", "wird am 21. Januar 50", "Abschluss"; and person words such as "I", "son", "her", "girlfriend", "Freundin" (read as friend).
+
+Compare with UC 2.2's real number for the occasion field (held-out set 1, rules only, first run): precision 1.00, recall 0.40. The much higher recall here (0.88) is most likely because this set was written by someone who knows the word lists. This is why the travel manager can still set the occasion by hand.
 
 ## Limits
 

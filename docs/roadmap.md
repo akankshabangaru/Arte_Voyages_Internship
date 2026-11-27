@@ -11,5 +11,6 @@ Plain list of what comes next. The home page (port 8004) shows the items under "
 - Hotel rates: test whether booking-pace (demand) signals improve the reference rate
 - Hotel rates: fix the price-level drift between years that keeps the range below 80%
 - Replace the placeholder budget bands and the public hotel data with Kenexoft's own data
-- Common use case (Special Occasion Journey Planner): a synthetic occasion test set, frozen and scored once
+- Common use case (Special Occasion Journey Planner): read "we celebrate it in Goa" as during the trip, the weakest part in its first test
+- UC 2.2: read trip dates across two months ("28 March to 6 April"); this also helps the occasion planner
 - Common use case: price indication for hotel-based suggestions from UC 2.1

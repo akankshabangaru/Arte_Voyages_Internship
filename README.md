@@ -6,7 +6,7 @@ This repository holds three AI/ML use cases built during an internship at Kenexo
 |---|---|
 | UC 2.1 Hotel Rate Prediction (first version) | first version |
 | UC 2.2 Inquiry Extractor (EN / FR / DE) | built |
-| Common Use Case: Special Occasion Journey Planner (C2) | about half built (5 of 8 steps) |
+| Common Use Case: Special Occasion Journey Planner (C2) | 6 of 8 steps |
 
 ## UC 2.1 Hotel Rate Prediction (first version)
 
@@ -98,7 +98,7 @@ Finds birthdays, anniversaries and other milestones in a trip request and sugges
 
 It uses the UC 2.2 extractor to read the enquiry, then works out the milestone (for example a 50th birthday), who the occasion is for, its date and whether it falls during the trip. It matches experiences from a catalogue by occasion and place, leaves out adults-only experiences when children travel, and gives each suggestion its reasons, quoting the enquiry. A link to UC 2.1 for price indications is planned.
 
-The experience list is in `src/common_occasion/catalogue.toml`: generic ideas for every destination and occasion, with no prices or supplier names. Design, progress and limits are in `docs/common_occasion_planner.md`.
+The experience list is in `src/common_occasion/catalogue.toml`: generic ideas for every destination and occasion, with no prices or supplier names. On a synthetic test set of 36 enquiries, written after the planner was built and scored once (so not blind), it found the occasion with precision 1.00 and recall 0.88; telling whether the occasion falls during the trip is the weakest part (accuracy 0.43). Details are in `docs/common_occasion_planner.md`. Design, progress and limits are in `docs/common_occasion_planner.md`.
 
 ```
 python app/common_occasion_demo.py        (then open http://localhost:8005)

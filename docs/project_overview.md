@@ -10,8 +10,8 @@ Last updated: 27 November 2026.
 | What it does | Turns a travel enquiry (English, French, German) into a checked client profile | Gives a reference nightly rate (EUR) and a price range for a hotel booking | Finds the occasion in an enquiry (birthday, anniversary...) and drafts matching experiences for the travel manager to review |
 | Code | `src/uc2_extractor/` | `src/uc21_rates/` | `src/common_occasion/` |
 | Data | MASSIVE, Taskmaster-2 (both CC BY 4.0), 900 synthetic enquiries | Hotel Booking Demand (CC BY 4.0) | Uses UC 2.2's output; its own experience list |
-| Results | `docs/uc2_results.md` | `docs/uc21_results.md` | `docs/common_occasion_planner.md` (no evaluation yet) |
-| Status | built | first version | about half built (5 of 8 steps) |
+| Results | `docs/uc2_results.md` | `docs/uc21_results.md` | `docs/common_occasion_planner.md` |
+| Status | built | first version | 6 of 8 steps |
 
 Attribution for all datasets is in `NOTICE`. Data and trained models are never stored in git.
 
@@ -53,7 +53,8 @@ Diagrams: `python docs/diagrams/make_use_cases.py` and `python docs/diagrams/mak
 - Suggests experiences where the client is going, with the reasons for each, quoting the enquiry. Adults-only experiences are left out when children travel.
 - Always a draft for the travel manager. The occasion can be set by hand, because UC 2.2 misses many occasions (real recall for the occasion field: 0.40).
 - Demo and review page on port 8005; API endpoint POST /occasion/plan.
-- Not done yet: evaluation and the UC 2.1 price link.
+- Synthetic test set (36 enquiries), scored once, not blind: occasion found P 1.00 / R 0.88 / F1 0.94; milestone 0.93, date 0.77, who 0.73, timing 0.43 (the weakest part).
+- Not done yet: the UC 2.1 price link and final docs.
 
 ## 6. Open items
 
@@ -63,4 +64,4 @@ See `docs/roadmap.md`. Main ones:
 - XLM-RoBERTa tagger on Colab (waiting for approval).
 - Demand (booking-pace) signals for hotel rates; price-level drift between years.
 - Kenexoft's own data and real budget bands (current bands are placeholders).
-- Common use case: evaluation and the UC 2.1 price link.
+- Common use case: better timing ("celebrate it in Goa"), the UC 2.1 price link.
