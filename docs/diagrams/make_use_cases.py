@@ -32,9 +32,9 @@ UC21 = [
 COMMON = [
     ("1. Input from UC 2.2", ["client profile", "occasion, places, dates", "travellers, interests", "evidence for each value"], GREY),
     ("2. Occasion details", ["milestone (50th, 25th)", "who it is for", "date of the occasion", "during the trip? which day"], BLUE),
-    ("3. Experience list", ["checked format", "labels from UC 2.2", "placeholder list,", "not checked by Kenexoft"], GREEN),
+    ("3. Experience list", ["checked format", "labels from UC 2.2", "ideas for every", "destination and occasion"], GREEN),
     ("4. Match + rank", ["occasion + place", "fixed points, not tuned", "reasons quote the enquiry", "draft for travel manager"], PURPLE),
-    ("5. Still to do", ["review screen + API", "evaluation, scored once", "UC 2.1 price link", "Kenexoft's checked list"], ORANGE),
+    ("5. Review + still to do", ["review page + API (done)", "evaluation, scored once", "UC 2.1 price link", "final docs"], ORANGE),
 ]
 
 

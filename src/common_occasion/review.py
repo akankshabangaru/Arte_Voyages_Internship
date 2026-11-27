@@ -55,7 +55,6 @@ def save_review(req: ReviewRequest, path: Path = REVIEWS_FILE) -> dict:
         "occasions": [o.occasion for o in p.occasions],
         "occasion_source": p.occasion_source,
         "destinations": p.destinations,
-        "catalogue_is_placeholder": p.catalogue_is_placeholder,
         "decisions": [{**d.model_dump(), "title": offered[d.experience_id].title,
                        "points": offered[d.experience_id].points} for d in req.decisions],
         "reviewer_note": req.reviewer_note,

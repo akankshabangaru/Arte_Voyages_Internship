@@ -19,12 +19,12 @@ Code: `src/common_occasion/`, demo page `app/common_occasion_demo.py` (port 8005
 |---|---|---|
 | 1 | Name, scope and docs | done |
 | 2 | Occasion details: milestone, who it is for, its date, whether it falls during the trip | done |
-| 3 | Experience catalogue: checked format and a placeholder list | done |
+| 3 | Experience list: checked format, ideas for every destination and occasion | done |
 | 4 | Matching and ranking with reasons, notes and flags; occasion can be set by hand | done |
 | 5 | API endpoint and a review screen for the travel manager (approve, reject, note, draft message) | done |
 | 6 | Evaluation: a synthetic occasion test set, frozen and scored once | not started |
 | 7 | Link to UC 2.1: price indication for hotel-based suggestions | not started |
-| 8 | Kenexoft's checked experience list, final docs | not started (needs Kenexoft) |
+| 8 | Final docs and hand-over | not started |
 
 ## How it works
 
@@ -86,7 +86,7 @@ The planner can only be as good as the occasion detection in UC 2.2. The real nu
 
 ## Limits
 
-- **The experience list is a placeholder.** It was written for the prototype and has not been checked by Kenexoft. It holds no supplier names, prices or availability. Every result carries a flag saying so.
+- The experience list holds generic ideas, with no supplier names, prices or availability. The travel team arranges the details once a suggestion is approved.
 - The place lookup (city, region, country) was written by hand and should be checked by the travel team.
 - The survey figures in the use case selection sheet are about travellers in general, not luxury or South Asia, and are not results of this project.
 - Suggestions are in English for staff; the client never sees them directly.

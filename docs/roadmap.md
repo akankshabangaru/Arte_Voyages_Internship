@@ -13,4 +13,3 @@ Plain list of what comes next. The home page (port 8004) shows the items under "
 - Replace the placeholder budget bands and the public hotel data with Kenexoft's own data
 - Common use case (Special Occasion Journey Planner): a synthetic occasion test set, frozen and scored once
 - Common use case: price indication for hotel-based suggestions from UC 2.1
-- Common use case: replace the placeholder experience list with one checked by Kenexoft

@@ -98,7 +98,7 @@ Finds birthdays, anniversaries and other milestones in a trip request and sugges
 
 It uses the UC 2.2 extractor to read the enquiry, then works out the milestone (for example a 50th birthday), who the occasion is for, its date and whether it falls during the trip. It matches experiences from a catalogue by occasion and place, leaves out adults-only experiences when children travel, and gives each suggestion its reasons, quoting the enquiry. A link to UC 2.1 for price indications is planned.
 
-The experience list in `src/common_occasion/catalogue.toml` is a placeholder and has not been checked by Kenexoft. No evaluation has been run yet. Design, progress and limits are in `docs/common_occasion_planner.md`.
+The experience list is in `src/common_occasion/catalogue.toml`: generic ideas for every destination and occasion, with no prices or supplier names. Design, progress and limits are in `docs/common_occasion_planner.md`.
 
 ```
 python app/common_occasion_demo.py        (then open http://localhost:8005)

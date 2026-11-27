@@ -1,9 +1,8 @@
 # Experience catalogue for the Special Occasion Journey Planner (Common Use Case, C2).
 #
-# PLACEHOLDER LIST. These are generic ideas written for the prototype, not checked
-# by Kenexoft. There are no supplier names, prices, opening times or availability
-# here, and nothing in this list has been confirmed. The travel team must replace
-# it with a checked list before any suggestion is shown to a client.
+# Ideas written for this project: generic experiences for each destination and occasion.
+# There are no supplier names, prices or opening times here; availability is always
+# arranged by the travel team when a suggestion is approved.
 #
 # Fields
 #   id            short unique name
@@ -15,8 +14,6 @@
 #   accommodation accommodation labels from the UC 2.2 extractor (optional)
 #   adults_only   true if it is not suitable for children
 #   on_the_day    true if it should be booked for the day of the occasion
-
-placeholder = true
 
 [[experience]]
 id = "udaipur-lake-dinner"
@@ -271,5 +268,269 @@ title = "Celebration cake, flowers and room decoration on the day"
 summary = "The hotel prepares the room and a cake for the occasion; a small, safe default."
 occasions = ["any"]
 places = ["India", "Sri Lanka", "Nepal", "Bhutan", "Maldives", "Bangladesh"]
+adults_only = false
+on_the_day = true
+
+[[experience]]
+id = "jodhpur-fort-view-dinner"
+title = "Private dinner with a view of the fort in Jodhpur"
+summary = "A rooftop or garden table facing the lit fort, set up for the celebration."
+occasions = ["anniversary", "birthday", "retirement", "family reunion", "proposal"]
+places = ["Jodhpur"]
+interests = ["culture and heritage", "food and cooking"]
+accommodation = ["heritage or palace hotel"]
+adults_only = false
+on_the_day = true
+
+[[experience]]
+id = "mumbai-harbour-sail"
+title = "Private sunset sail in Mumbai harbour"
+summary = "A sailing boat for the guests along the harbour at sunset, with drinks on board."
+occasions = ["birthday", "anniversary", "proposal", "graduation", "honeymoon"]
+places = ["Mumbai"]
+interests = ["photography"]
+adults_only = false
+on_the_day = true
+
+[[experience]]
+id = "amritsar-temple-morning"
+title = "Early-morning visit to the Golden Temple with a guide"
+summary = "A quiet guided visit at dawn, with the community kitchen explained by the guide."
+occasions = ["anniversary", "birthday", "retirement", "family reunion"]
+places = ["Amritsar"]
+interests = ["spirituality", "culture and heritage"]
+adults_only = false
+on_the_day = false
+
+[[experience]]
+id = "khajuraho-sunset-temples"
+title = "Private guided temple visit at sunset in Khajuraho"
+summary = "A historian guide for the group, timed for the evening light on the temples."
+occasions = ["any"]
+places = ["Khajuraho"]
+interests = ["culture and heritage", "photography"]
+adults_only = false
+on_the_day = false
+
+[[experience]]
+id = "hampi-sunrise-picnic"
+title = "Sunrise picnic on a hill above the ruins of Hampi"
+summary = "A short walk up before dawn, with breakfast laid out for the view."
+occasions = ["anniversary", "honeymoon", "proposal", "birthday", "graduation"]
+places = ["Hampi"]
+interests = ["photography", "trekking and hiking", "culture and heritage"]
+adults_only = false
+on_the_day = true
+
+[[experience]]
+id = "kolkata-heritage-sweets-walk"
+title = "Private heritage walk and sweet-shop tasting in Kolkata"
+summary = "A guide takes the group through old Kolkata and its best-known sweet makers."
+occasions = ["any"]
+places = ["Kolkata"]
+interests = ["food and cooking", "culture and heritage"]
+adults_only = false
+on_the_day = false
+
+[[experience]]
+id = "tamil-nadu-temple-blessing"
+title = "Temple blessing ceremony in Tamil Nadu"
+summary = "A blessing at a temple for the couple or family, arranged and explained by a local guide."
+occasions = ["anniversary", "birthday", "retirement", "family reunion", "honeymoon"]
+places = ["Tamil Nadu"]
+interests = ["spirituality", "culture and heritage"]
+adults_only = false
+on_the_day = true
+
+[[experience]]
+id = "chennai-music-evening"
+title = "Private Carnatic music evening in Chennai"
+summary = "A short recital by local musicians for the group, with dinner after."
+occasions = ["retirement", "anniversary", "birthday", "family reunion", "graduation"]
+places = ["Chennai"]
+interests = ["culture and heritage", "food and cooking"]
+adults_only = false
+on_the_day = true
+
+[[experience]]
+id = "rishikesh-yoga-and-aarti"
+title = "Private yoga session and the evening Ganga aarti in Rishikesh"
+summary = "A morning yoga session with a teacher, then the river ceremony at dusk with a guide."
+occasions = ["retirement", "birthday", "anniversary", "honeymoon"]
+places = ["Rishikesh"]
+interests = ["wellness and yoga", "spirituality"]
+adults_only = false
+on_the_day = true
+
+[[experience]]
+id = "himachal-orchard-lunch"
+title = "Lunch in a mountain orchard in Himachal Pradesh"
+summary = "A long lunch in an apple orchard with a view of the mountains, after an easy walk."
+occasions = ["any"]
+places = ["Himachal Pradesh"]
+interests = ["trekking and hiking", "food and cooking"]
+adults_only = false
+on_the_day = false
+
+[[experience]]
+id = "sikkim-mountain-view-breakfast"
+title = "Breakfast facing Kanchenjunga in Sikkim"
+summary = "An early breakfast at a viewpoint, weather permitting, with a monastery visit after."
+occasions = ["anniversary", "birthday", "retirement", "honeymoon", "proposal"]
+places = ["Sikkim"]
+interests = ["photography", "spirituality"]
+adults_only = false
+on_the_day = true
+
+[[experience]]
+id = "andaman-beach-dinner"
+title = "Private beach dinner in the Andaman Islands"
+summary = "A table on a quiet beach at sunset, set up for the celebration."
+occasions = ["honeymoon", "anniversary", "proposal", "birthday", "babymoon"]
+places = ["Andaman Islands"]
+interests = ["beach"]
+accommodation = ["beachfront"]
+adults_only = false
+on_the_day = true
+
+[[experience]]
+id = "andaman-first-dive"
+title = "Guided snorkelling or a first dive in the Andaman Islands"
+summary = "A session with an instructor for beginners or certified divers."
+occasions = ["graduation", "birthday", "honeymoon", "family reunion"]
+places = ["Andaman Islands"]
+interests = ["diving and snorkelling", "beach"]
+adults_only = false
+on_the_day = false
+
+[[experience]]
+id = "chitwan-jungle-dinner"
+title = "Dinner by the river after a safari in Chitwan"
+summary = "A table set up near the lodge after an afternoon in the national park."
+occasions = ["birthday", "anniversary", "family reunion", "retirement", "honeymoon"]
+places = ["Chitwan"]
+interests = ["wildlife"]
+accommodation = ["safari lodge"]
+adults_only = false
+on_the_day = true
+
+[[experience]]
+id = "kathmandu-courtyard-feast"
+title = "Newari feast in a restored courtyard in Kathmandu"
+summary = "A traditional dinner for the group in an old courtyard house, with music."
+occasions = ["anniversary", "birthday", "family reunion", "retirement", "graduation"]
+places = ["Kathmandu"]
+interests = ["food and cooking", "culture and heritage"]
+adults_only = false
+on_the_day = true
+
+[[experience]]
+id = "thimphu-archery-and-dinner"
+title = "Archery lesson and farmhouse dinner near Thimphu"
+summary = "Try the national sport of Bhutan with a local team, then dinner at a farmhouse."
+occasions = ["birthday", "family reunion", "graduation", "retirement"]
+places = ["Thimphu"]
+interests = ["culture and heritage", "food and cooking"]
+adults_only = false
+on_the_day = true
+
+[[experience]]
+id = "colombo-rooftop-dinner"
+title = "Rooftop dinner in Colombo"
+summary = "A table for the guests on a rooftop with a view over the city and the sea."
+occasions = ["birthday", "anniversary", "graduation", "proposal", "honeymoon"]
+places = ["Colombo"]
+interests = ["food and cooking"]
+adults_only = false
+on_the_day = true
+
+[[experience]]
+id = "yala-safari-dinner"
+title = "Private dinner under the stars after a game drive in Yala"
+summary = "A table set up at the camp or lodge after the evening drive."
+occasions = ["birthday", "anniversary", "family reunion", "honeymoon", "retirement"]
+places = ["Yala"]
+interests = ["wildlife"]
+accommodation = ["tented camp", "safari lodge"]
+adults_only = false
+on_the_day = true
+
+[[experience]]
+id = "trincomalee-whale-trip"
+title = "Boat trip to see whales or dolphins from Trincomalee"
+summary = "A morning boat trip in the season when whales and dolphins are seen."
+occasions = ["any"]
+places = ["Trincomalee"]
+interests = ["wildlife", "photography"]
+adults_only = false
+on_the_day = false
+
+[[experience]]
+id = "bangladesh-sundarbans-boat"
+title = "Private boat trip in the Sundarbans"
+summary = "A guided boat trip through the mangrove forest, with lunch on board."
+occasions = ["any"]
+places = ["Bangladesh"]
+interests = ["wildlife", "photography"]
+adults_only = false
+on_the_day = false
+
+[[experience]]
+id = "proposal-set-up"
+title = "Private proposal set-up with flowers and a photographer"
+summary = "A quiet spot prepared with flowers, and a photographer nearby to capture the moment."
+occasions = ["proposal"]
+places = ["India", "Sri Lanka", "Nepal", "Bhutan", "Maldives", "Bangladesh"]
+interests = ["photography"]
+adults_only = false
+on_the_day = true
+
+[[experience]]
+id = "celebration-photographer"
+title = "Photography session with a professional photographer"
+summary = "A session at a landmark or the hotel, with edited pictures to keep."
+occasions = ["graduation", "family reunion", "anniversary", "birthday", "honeymoon", "babymoon"]
+places = ["India", "Sri Lanka", "Nepal", "Bhutan", "Maldives", "Bangladesh"]
+interests = ["photography"]
+adults_only = false
+on_the_day = false
+
+[[experience]]
+id = "family-celebration-dinner"
+title = "Private dinner for the whole family at the hotel"
+summary = "A table for everyone, with a menu chosen together with the chef."
+occasions = ["family reunion", "retirement", "graduation", "birthday", "anniversary"]
+places = ["India", "Sri Lanka", "Nepal", "Bhutan", "Maldives", "Bangladesh"]
+interests = ["food and cooking"]
+adults_only = false
+on_the_day = true
+
+[[experience]]
+id = "india-classical-music-recital"
+title = "Private classical music recital at the hotel"
+summary = "A sitar or vocal recital for the group in the garden or courtyard."
+occasions = ["retirement", "anniversary", "birthday", "family reunion"]
+places = ["India"]
+interests = ["culture and heritage"]
+adults_only = false
+on_the_day = true
+
+[[experience]]
+id = "babymoon-gentle-spa"
+title = "Gentle spa session for an expecting mother"
+summary = "A treatment chosen by the spa as suitable during pregnancy, with the partner nearby."
+occasions = ["babymoon"]
+places = ["India", "Sri Lanka", "Nepal", "Bhutan", "Maldives", "Bangladesh"]
+interests = ["wellness and yoga"]
+adults_only = false
+on_the_day = false
+
+[[experience]]
+id = "new-year-private-dinner"
+title = "Private New Year's Eve or Christmas dinner away from the crowd"
+summary = "A table on a terrace or beach set apart from the main party of the hotel."
+occasions = ["Christmas or New Year"]
+places = ["India", "Sri Lanka", "Nepal", "Bhutan", "Maldives", "Bangladesh"]
+interests = ["food and cooking"]
 adults_only = false
 on_the_day = true

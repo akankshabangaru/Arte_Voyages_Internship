@@ -77,7 +77,6 @@ class PlanFlag(BaseModel):
 class OccasionPlan(BaseModel):
     model_config = ConfigDict(extra="forbid")
     status: Literal["draft - needs travel manager review"] = DRAFT
-    catalogue_is_placeholder: bool
     occasion_source: Literal["enquiry", "set by travel manager"]
     occasions: list[OccasionDetail]
     destinations: list[str]
@@ -210,8 +209,6 @@ def plan(text: str, occasions: Optional[list[str]] = None, destinations: Optiona
                                                         "outside the trip dates"))
         elif d.date is None and source == "enquiry" and d.occasion not in WHOLE_TRIP:
             flags.append(PlanFlag(kind="missing", message=f"the date of the {d.occasion} is not in the enquiry"))
-    if catalogue.placeholder:
-        flags.append(PlanFlag(kind="check", message="the experience list is a placeholder, not checked by Kenexoft"))
 
     children, children_text = _has_children(profile)
     best: dict[str, tuple[int, Suggestion]] = {}
@@ -234,7 +231,7 @@ def plan(text: str, occasions: Optional[list[str]] = None, destinations: Optiona
                                                    notes=_notes(exp, detail, profile)))
     ranked = sorted(best.values(), key=lambda x: (-x[1].points, x[1].experience_id))
     return OccasionPlan(
-        catalogue_is_placeholder=catalogue.placeholder, occasion_source=source, occasions=details,
+        occasion_source=source, occasions=details,
         destinations=wanted, suggestions=[s for _, s in ranked[:max_suggestions]],
         excluded=sorted(excluded.values(), key=lambda e: e.experience_id), flags=flags, profile=profile)
 

@@ -71,7 +71,6 @@ class Experience(BaseModel):
 class Catalogue(BaseModel):
     model_config = ConfigDict(extra="forbid", frozen=True)
 
-    placeholder: bool
     experience: list[Experience] = Field(min_length=1)
 
     @model_validator(mode="after")

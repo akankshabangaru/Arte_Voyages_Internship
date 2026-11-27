@@ -75,14 +75,25 @@ def test_place_relation(exp_place, wanted, expected):
 
 # --- catalogue --------------------------------------------------------------------------------
 
-def test_catalogue_loads_and_is_marked_as_placeholder():
+def test_catalogue_loads_and_covers_every_occasion():
     cat = load_catalogue()
-    assert cat.placeholder is True
-    assert len(cat.experience) >= 20
+    assert len(cat.experience) >= 50
     assert len({e.id for e in cat.experience}) == len(cat.experience)
     # every occasion the extractor knows has at least one experience made for it
     covered = {o for e in cat.experience for o in e.occasions}
-    assert set(lx.OCCASIONS) <= covered | {"proposal", "graduation"} and "any" in covered
+    assert set(lx.OCCASIONS) <= covered and "any" in covered
+
+
+def test_every_destination_has_its_own_experience():
+    # each place the extractor knows has at least one idea in that place or in its own region,
+    # not only the country-wide ones
+    cat = load_catalogue()
+    for d in lx.DESTINATIONS:
+        if d in places.COUNTRIES:
+            continue
+        assert any(places.relation(p, d) in ("same place", "inside the requested area")
+                   or (places.relation(p, d) == "in the wider area" and p not in places.COUNTRIES)
+                   for e in cat.experience for p in e.places), d
 
 
 def test_catalogue_has_no_prices_or_supplier_fields():
@@ -109,7 +120,7 @@ def test_catalogue_rejects_unknown_labels(bad):
 def test_catalogue_rejects_duplicate_ids():
     e = dict(id="x", title="t", summary="s", occasions=["any"], places=["Goa"], adults_only=False, on_the_day=False)
     with pytest.raises(ValidationError):
-        Catalogue(placeholder=True, experience=[e, e])
+        Catalogue(experience=[e, e])
 
 
 # --- occasion details -------------------------------------------------------------------------
@@ -282,8 +293,8 @@ def test_without_a_destination_suggestions_are_not_filtered_and_it_is_flagged():
     assert any("no destination" in f.message for f in p.flags)
 
 
-def test_placeholder_catalogue_is_always_flagged():
-    assert any("placeholder" in f.message for f in plan(UDAIPUR).flags)
+def test_a_clear_enquiry_has_no_flags():
+    assert plan(UDAIPUR).flags == []
 
 
 def test_plan_is_deterministic():

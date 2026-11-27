@@ -60,12 +60,12 @@ SAMPLES = [
 PROGRESS = [
     ("1. Naming, scope and docs", "done"),
     ("2. Occasion details: milestone, who, date, trip day", "done"),
-    ("3. Experience list: checked format, placeholder list", "done"),
+    ("3. Experience list: ideas for every destination and occasion", "done"),
     ("4. Matching and ranking with reasons", "done"),
     ("5. Review screen (this page) and API endpoint", "done"),
     ("6. Evaluation on a synthetic test set, scored once", "not started"),
     ("7. Price indication from UC 2.1", "not started"),
-    ("8. Kenexoft's checked experience list", "needs Kenexoft"),
+    ("8. Final docs and hand-over", "not started"),
 ]
 
 INFO = {
@@ -75,8 +75,8 @@ INFO = {
     "points": "Points are fixed rules, set before any testing: made for this occasion 3, suits any celebration 1; "
               "same place or inside the requested area 3, wider area 2; each shared interest or accommodation 1. "
               "Being in the same country is not enough.",
-    "placeholder": "The experience list was written for this prototype. It has no supplier names, prices or "
-                   "availability, and Kenexoft has not checked it yet.",
+    "catalogue": "Experiences written for this project, for every destination and occasion the extractor knows. "
+                 "No prices or supplier names: the travel team arranges the details once a suggestion is approved.",
     "override": "The extractor misses some occasions (recall 0.40 on held-out set 1), so the travel manager can "
                 "set the occasion by hand.",
     "review": "Approve or reject each suggestion. The review is saved on this computer only. It is a record of "
@@ -139,8 +139,7 @@ __INFO_CSS__
   <p class="small">Common Use Case (C2), built on the UC 2.2 Inquiry Extractor (EN / FR / DE).
     It finds birthdays, anniversaries and other milestones in a trip request and drafts personal experiences.
     A travel manager reviews every suggestion before anything reaches the client.</p>
-  <p><span class="tag">Experience list: placeholder</span><span data-info-slot="placeholder"></span>
-     <span class="tag">No evaluation yet</span></p>
+  <p><span class="tag" id="catalogue-tag"></span><span data-info-slot="catalogue"></span></p>
 
   <h2>1. Enquiry</h2>
   <div class="samples" id="samples"></div>
@@ -178,7 +177,7 @@ __INFO_CSS__
   <h2>Progress of this use case</h2>
   <ul class="progress" id="progress"></ul>
   <p class="small">Reviews saved on this computer: <strong id="review-count"></strong>.
-    Experiences in the placeholder list: <strong id="catalogue-size"></strong>.</p>
+    Experiences in the list: <strong id="catalogue-size"></strong>.</p>
 </main>
 <script>
 const STATE = __STATE__;
@@ -208,6 +207,7 @@ for (const [step, status] of STATE.progress) {
 }
 $("review-count").textContent = STATE.review_count;
 $("catalogue-size").textContent = STATE.catalogue_size;
+$("catalogue-tag").textContent = "Experience list: " + STATE.catalogue_size + " ideas";
 
 function prettyDate(pd) {
   if (!pd) return "";

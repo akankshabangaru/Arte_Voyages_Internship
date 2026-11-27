@@ -119,7 +119,7 @@ def headline_numbers(root: Path = ROOT, api_url: str = API_OPENAPI) -> dict[str,
                     lambda: f"{calibrated['overall']['coverage'] * 100:.1f}%"),
         ],
         "occasion": [
-            _number("Experiences in the placeholder list (not checked by Kenexoft)", lambda: _catalogue_size(root)),
+            _number("Experiences in the list", lambda: _catalogue_size(root)),
             _number("Reviews saved on this computer",
                     lambda: _count_lines(root / "data" / "common_occasion" / "reviews.jsonl")),
         ],

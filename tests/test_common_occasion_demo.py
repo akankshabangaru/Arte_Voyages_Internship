@@ -61,7 +61,7 @@ def test_reviews_file_is_inside_the_ignored_data_folder():
 def test_page_is_safe_and_lists_samples_and_progress(tmp_path):
     page = demo.render_page(tmp_path / "none.jsonl").decode("utf-8")
     assert "innerHTML" not in page and "document.write" not in page and "insertAdjacentHTML" not in page
-    assert "Special Occasion Journey Planner" in page and "placeholder" in page
+    assert "Special Occasion Journey Planner" in page and "Experience list" in page
     assert all(s["label"] in page for s in demo.SAMPLES)
     assert "</script>" not in page.split("const STATE = ", 1)[1].split(";\n", 1)[0]
 
