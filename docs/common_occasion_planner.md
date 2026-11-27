@@ -78,6 +78,19 @@ Two small additions. The extractor's behaviour and results did not change:
 - `find_date_mentions()` in `src/uc2_extractor/dates.py` lists every date in the text, not only the trip dates, so the planner can find the date of a birthday
 - `occasion_hits()` in `src/uc2_extractor/extract.py` gives the place of each occasion in the text
 
+## Evaluation rules (written before the test set)
+
+- The test set is synthetic: 36 enquiries, 12 each in English, French and German, 4 of them without any occasion (34 occasion labels). It is written after the planner was built, by the same person, so it is **not blind**. It is frozen with a SHA-256 fingerprint and scored **once**; nothing is changed after seeing the result.
+- It is kept in `data/common_occasion/testset/` (not in git) and checked against the UC 2.2 gold, held-out and corrections sets so no enquiry is close to them.
+- Labels, per occasion, as a person reads the enquiry:
+  - occasion: one of the UC 2.2 occasion labels
+  - milestone: the number of years when it is written (in digits, words, or as silver 25, pearl 30, ruby 40, golden 50, diamond 60); otherwise empty
+  - who: filled only when a word names the person: client ("I", "my"), couple ("our" with an anniversary, honeymoon or babymoon), partner, parent, child, grandparent, friend, group ("our" with another occasion); otherwise empty
+  - date: the day and month of the occasion when written ("MM-DD"), or the month alone ("--MM"); empty when not written, also for Christmas or New Year
+  - timing: "during the trip" when the occasion date falls inside the trip dates, or the enquiry says it is celebrated during the trip, or the occasion is the trip itself (honeymoon, babymoon, family reunion); "outside the trip" when its date is outside the trip and nothing says it is celebrated on the trip; otherwise "unclear"
+  - trip day: only when the date and the trip start are both known (day 1 is the first day)
+- What is scored is listed at the top of `src/common_occasion/evaluate.py`: occasion found (precision, recall, F1, end to end with the UC 2.2 rules), exact match of each detail on correctly found occasions, and two rule checks on the suggestions.
+
 ## Results
 
 None yet. No evaluation has been run (step 6). The examples in the tests were written for the tests and are not a measurement.
