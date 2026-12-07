@@ -58,7 +58,7 @@ def test_progress_and_roadmap_come_from_git_and_the_roadmap_file(tmp_path):
                                                 encoding="utf-8")
     assert home.roadmap(tmp_path) == ["First step", "Second step"]
     assert home.roadmap(tmp_path / "missing") == []
-    commits = home.progress(ROOT, limit=3)
-    assert len(commits) == 3 and all(c["date"] and c["subject"] for c in commits)
+    commits = home.progress(ROOT, limit=3)           # a shallow checkout (as on GitHub) may have only 1 commit
+    assert 1 <= len(commits) <= 3 and all(c["date"] and c["subject"] for c in commits)
     page = home.render_page({}, commits, ["First step"]).decode("utf-8")
     assert "First step" in page and commits[0]["subject"] in page and "innerHTML" not in page
