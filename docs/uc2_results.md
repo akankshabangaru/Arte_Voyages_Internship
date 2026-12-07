@@ -598,6 +598,12 @@ docker build -t kenexoft-api .
 docker run --rm -p 127.0.0.1:8001:8001 -v "${PWD}\models:/app/models:ro" kenexoft-api
 ```
 
+Held-out set 2 is ready to be used as soon as colleagues send it: label it, then run
+`python -m src.uc2_extractor.heldout2 freeze` (it checks every enquiry has labels and none is in the
+training data, and writes FROZEN.txt with SHA-256 hashes) and `python -m src.uc2_extractor.heldout2 score`.
+The score step checks the hashes, scores rules only and every trained tagger that is available in the
+same run, writes SCORED_ONCE.json and refuses to run again. It prints no enquiry text.
+
 What is left needs people or approvals from outside the project (section 8): held-out set 2 from
 colleagues, scored once; label checks; a native French and German check; a second annotator; agreed
 budget bands; Colab approval for phase 3; and an agreement on how real enquiries may be stored.
