@@ -87,6 +87,10 @@ INFO = {
               "decisions, not training data.",
     "draft": "A starting point for a message to the client, built from the approved suggestions. Edit it before "
              "sending; it is never sent automatically.",
+    "price": "Suggestions linked to a hotel stay show a rough nightly rate and range from UC 2.1 Hotel Rate "
+             "Prediction. Its inputs come from the enquiry (dates, adults, children, type of stay); anything "
+             "missing takes a stated default. The model learned from two Portuguese hotels (2015-2016 prices), "
+             "so it is a rough guide in EUR, not a quote.",
 }
 
 PAGE = """<!DOCTYPE html>
@@ -129,6 +133,8 @@ PAGE = """<!DOCTYPE html>
   .reasons { margin: 6px 0; padding-left: 22px; }
   .quote { color: #555; font-style: italic; }
   .note { color: #9a3412; font-size: 18px; }
+  .price { margin-top: 6px; padding: 6px 10px; border-left: 4px solid #1f4e8c; background: #f3f6fb; font-size: 18px; }
+  .price details { margin-top: 4px; } .price ul { margin: 4px 0; padding-left: 22px; }
   .decide { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; margin-top: 8px; }
   .decide input[type=text] { flex: 1; min-width: 220px; }
   .progress li { margin: 2px 0; }
@@ -166,7 +172,7 @@ __INFO_CSS__
     <p class="small" id="dest"></p>
     <ul class="flags" id="flags"></ul>
 
-    <h2>3. Draft suggestions<span data-info-slot="points"></span></h2>
+    <h2>3. Draft suggestions<span data-info-slot="points"></span><span data-info-slot="price"></span></h2>
     <div id="suggestions"></div>
     <div id="excluded"></div>
 
@@ -304,6 +310,7 @@ function show(p, text) {
     }
     card.appendChild(ul);
     for (const n of s.notes) card.appendChild(el("div", "Note: " + n, "note"));
+    if (s.price) card.appendChild(priceBox(s.price));
     const row = el("div", null, "decide");
     for (const [value, label] of [["approved", "Approve"], ["rejected", "Reject"], ["", "Undecided"]]) {
       const lab = el("label");
@@ -331,6 +338,24 @@ function show(p, text) {
   buildDraft();
 }
 
+function eur(x) { return Math.round(x) + " EUR"; }
+function priceBox(pr) {
+  const box = el("div", null, "price");
+  if (!pr.available) { box.appendChild(el("div", "Price guide (UC 2.1): " + pr.message)); return box; }
+  box.appendChild(el("strong", "Price guide (UC 2.1): about " + eur(pr.rate) + " a night, range " +
+    Math.round(pr.low) + "-" + eur(pr.high)));
+  box.appendChild(el("span", "  (" + pr.stay_type + ", priced as the model's " + pr.hotel_model + ")", "small"));
+  const det = el("details");
+  det.appendChild(el("summary", "Inputs used for this price"));
+  const ul = el("ul");
+  for (const f of pr.from_enquiry) ul.appendChild(el("li", "From the enquiry: " + f));
+  for (const d of pr.defaults_used) ul.appendChild(el("li", "Default: " + d));
+  det.appendChild(ul);
+  box.appendChild(det);
+  box.appendChild(el("div", pr.note, "small"));
+  return box;
+}
+
 function decisions() {
   const out = [];
   for (const card of document.querySelectorAll("#suggestions .card")) {
@@ -349,12 +374,22 @@ function buildDraft() {
   let what = "your trip";
   if (d) what = "the " + (d.milestone ? ordinal(d.milestone) + " " : "") + d.occasion;
   const lines = ["To make " + what + " special, we would love to arrange:"];
+  let priced = false;
   for (const s of current.suggestions) {
     if (!approved.includes(s.experience_id)) continue;
     const od = current.occasions.find((o) => o.occasion === s.occasion);
     const when = od && od.date && od.timing === "during the trip" ? " (on " + prettyDate(od.date) + ")" : "";
     lines.push("- " + s.title + when);
+    if (s.price && s.price.available) {
+      lines.push("  Rough price guide for the stay (" + s.price.stay_type + "): about " + eur(s.price.rate) +
+                 " a night (range " + Math.round(s.price.low) + "-" + eur(s.price.high) + ")");
+      priced = true;
+    } else if (s.price) {
+      lines.push("  Price for the stay: not available yet");
+    }
   }
+  if (priced) lines.push("", "The price guide is a rough estimate in EUR from a model that learned from two " +
+    "Portuguese hotels. It is not a quote; we will confirm the real price with the hotel.");
   lines.push("", "Please let us know what you think, and we will take care of the details.");
   $("draft").value = lines.join("\\n");
 }

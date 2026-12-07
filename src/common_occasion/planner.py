@@ -6,6 +6,8 @@ Steps:
 3. every catalogue experience for that occasion is checked against the destinations,
    children in the party, interests and accommodation, and given points
 4. the best ones are returned with the reasons for each, pointing at the enquiry text
+5. a suggestion linked to a hotel stay gets a rough nightly rate and range from UC 2.1 Hotel
+   Rate Prediction (see price.py): a guide in EUR from two Portuguese hotels, not a quote
 
 The points below were fixed before any testing and are not tuned. The result is always a
 draft: a travel manager reviews it before anything reaches the client.
@@ -19,6 +21,7 @@ from __future__ import annotations
 import argparse
 import json
 import re
+from pathlib import Path
 from typing import Literal, Optional
 
 from pydantic import BaseModel, ConfigDict, Field
@@ -30,6 +33,7 @@ from src.uc2_extractor.schema import ClientProfile
 from .catalogue import ANY, Catalogue, Experience, default_catalogue
 from .details import HOLIDAY, WHOLE_TRIP, OccasionDetail, Span, occasion_details, say_date
 from .places import PLACE_POINTS, relation
+from .price import PriceEstimate, estimate, say_price
 
 OCCASION_POINTS = {"made for this occasion": 3, "suits any celebration": 1}
 INTEREST_POINTS = 1        # per interest shared with the enquiry
@@ -59,6 +63,7 @@ class Suggestion(BaseModel):
     points: int
     reasons: list[Reason]
     notes: list[str] = Field(default_factory=list)
+    price: Optional[PriceEstimate] = None       # only for suggestions linked to a hotel stay
 
 
 class Excluded(BaseModel):
@@ -169,11 +174,12 @@ def _notes(exp: Experience, detail: OccasionDetail, profile: ClientProfile) -> l
 
 def plan(text: str, occasions: Optional[list[str]] = None, destinations: Optional[list[str]] = None,
          catalogue: Optional[Catalogue] = None, max_suggestions: int = MAX_SUGGESTIONS,
-         prices: bool = True) -> OccasionPlan:
+         prices: bool = True, rate_model_dir: Optional[Path] = None) -> OccasionPlan:
     """Draft occasion suggestions for one enquiry.
 
     `occasions` and `destinations` let the travel manager set them by hand (the extractor
-    misses some occasions); otherwise they come from the enquiry.
+    misses some occasions); otherwise they come from the enquiry. With `prices`, suggestions
+    linked to a hotel stay get a rough rate from UC 2.1 (`rate_model_dir` defaults to its models).
     """
     catalogue = catalogue or default_catalogue()
     profile = extract_profile(text)
@@ -234,10 +240,20 @@ def plan(text: str, occasions: Optional[list[str]] = None, destinations: Optiona
                 best[exp.id] = (rank, Suggestion(experience_id=exp.id, title=exp.title, summary=exp.summary,
                                                    occasion=detail.occasion, points=points, reasons=reasons,
                                                    notes=_notes(exp, detail, profile)))
-    ranked = sorted(best.values(), key=lambda x: (-x[1].points, x[1].experience_id))
+    ranked = [s for _, s in sorted(best.values(), key=lambda x: (-x[1].points, x[1].experience_id))]
+    chosen = ranked[:max_suggestions]
+    if prices:
+        stays = {e.id: e.accommodation for e in catalogue.experience}
+        cache: dict[tuple, PriceEstimate] = {}
+        for s in chosen:
+            if stays.get(s.experience_id):
+                key = tuple(stays[s.experience_id])
+                if key not in cache:
+                    cache[key] = estimate(profile, stays[s.experience_id], rate_model_dir)
+                s.price = cache[key].model_copy(deep=True)
     return OccasionPlan(
         occasion_source=source, occasions=details,
-        destinations=wanted, suggestions=[s for _, s in ranked[:max_suggestions]],
+        destinations=wanted, suggestions=chosen,
         excluded=sorted(excluded.values(), key=lambda e: e.experience_id), flags=flags, profile=profile)
 
 
@@ -261,6 +277,12 @@ def _print(p: OccasionPlan) -> None:
             print(f"   + {r.points} {r.kind}: {r.text}{quote}")
         for n in s.notes:
             print(f"   note: {n}")
+        if s.price is not None:
+            print(f"   price guide: {say_price(s.price)}")
+            for d in s.price.defaults_used:
+                print(f"     default: {d}")
+    if any(s.price is not None and s.price.available for s in p.suggestions):
+        print("\n" + next(s.price.note for s in p.suggestions if s.price is not None and s.price.available))
     for e in p.excluded:
         print(f"\nLeft out: {e.title} ({e.reason})")
     for f in p.flags:
