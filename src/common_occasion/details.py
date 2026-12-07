@@ -60,6 +60,7 @@ class OccasionDetail(BaseModel):
     timing: TripTiming = "unclear"
     trip_day: Optional[int] = Field(default=None, ge=1)               # day 1 = first day of the trip
     timing_note: str = ""
+    timing_evidence: Optional[Span] = None                            # words saying it happens on the trip
 
 
 # --- milestone ---------------------------------------------------------------------------
@@ -116,13 +117,22 @@ def _milestone(text: str, start: int, end: int, label: str) -> tuple[Optional[in
 
 # --- who the occasion is for ----------------------------------------------------------------
 
+# "Freundin" after "meine" is a girlfriend in German, so it is a partner word; "Freundinnen" are friends
 _ROLES = {
-    "partner": r"husband|wife|partner|spouse|mari|femme|[ée]pouse|compagne|compagnon|mann|mannes|frau|partnerin",
+    "partner": r"husband|wife|partner|spouse|girlfriend|boyfriend|fianc[ée]e?|mari|femme|[ée]pouse|compagne|compagnon"
+               r"|petite amie|petit ami|copine|copain|mann|mannes|frau|partnerin|freundin|verlobte[nr]?",
     "parent": r"mother|mum|mom|father|dad|parents|m[èe]re|p[èe]re|mutter|vater|vaters|eltern",
     "child": r"son|daughter|fils|fille|sohn|sohnes|tochter",
     "grandparent": r"grandmother|grandfather|grandma|grandpa|grand-m[èe]re|grand-p[èe]re|oma|opa|gro[ßs]mutter|gro[ßs]vater",
-    "friend": r"friend|ami|amie|freund|freundin|freundes",
+    "friend": r"friend|ami|amie|freund|freundinnen|freundes",
 }
+_FEMALE = re.compile(r"wife|girlfriend|fianc[ée]e|femme|[ée]pouse|compagne|petite amie|copine|frau|partnerin|freundin"
+                     r"|verlobte|mother|mum|mom|m[èe]re|mutter|daughter|fille|tochter|grand(?:mother|ma)|grand-m[èe]re"
+                     r"|oma|gro[ßs]mutter|amie", _I)
+_MALE = re.compile(r"husband|boyfriend|fianc[ée]|mari|compagnon|petit ami|copain|mann|mannes|verlobter|father|dad"
+                   r"|p[èe]re|vaters?|son|fils|sohn|sohnes|grand(?:father|pa)|grand-p[èe]re|opa|gro[ßs]vater|ami"
+                   r"|freund|freundes", _I)
+_PLURAL = re.compile(r"parents|eltern", _I)
 _MY = r"my|mon|ma|mes|mein|meine|meines|meiner|meinem|meinen"
 _OUR = r"our|notre|nos|unser|unsere|unseren|unserem|unseres|unserer"
 _ROLE_RE = re.compile(
@@ -135,9 +145,38 @@ _AFTER_RE = re.compile(
     + "|".join(f"(?P<{k}>{v})" for k, v in _ROLES.items()) + r"))\b", _I)
 _OWNER_RE = re.compile(r"\b(?P<my>" + _MY + r")\b|\b(?P<our>" + _OUR + r")\b", _I)
 _COUPLE_OCCASIONS = {"anniversary", "honeymoon", "babymoon"}
+# "his 50th birthday", "sa retraite", "ihren 30. Geburtstag": the person is named earlier in the text
+_THIRD = {
+    "en": re.compile(r"\b(?:(?P<m>his)|(?P<f>her))\b", _I),
+    "fr": re.compile(r"\b(?:son|sa|ses)\b", _I),
+    "de": re.compile(r"\b(?:(?P<m>sein|seine|seinem|seinen|seiner|seines)|(?P<f>ihr|ihre|ihrem|ihren|ihrer|ihres))\b", _I),
+}
+_BARE_ROLE = re.compile(r"\b(?:" + "|".join(f"(?P<{k}>{v})" for k, v in _ROLES.items()) + r")\b", _I)
+LOOK_BACK = 200      # characters searched before "his" / "her" for the person it points to
+# "I turn 60", "I'm retiring", "Ich gehe im Herbst in den Ruhestand": the client, up to 3 words before
+_ME_BEFORE = re.compile(r"(?:\bI\b|\bI['’]m\b|(?i:\bje\b|\bj['’]|\bich\b))(?:\s+[^\s.!?;:]+){0,3}\s*$")
 
 
-def _who(text: str, start: int, end: int, label: str):
+def _fits(role_text: str, third: re.Match) -> bool:
+    """Whether "his" / "her" (or "sein" / "ihr") can point to this person."""
+    groups = third.groupdict()
+    if groups.get("m"):
+        return not _FEMALE.fullmatch(role_text) and not _PLURAL.fullmatch(role_text)
+    if groups.get("f"):
+        return not _MALE.fullmatch(role_text) or bool(_PLURAL.fullmatch(role_text))
+    return True                                   # French "son / sa / ses" says nothing about the person
+
+
+def _refers_to(text: str, third_start: int, third: re.Match):
+    """The last person named before "his" / "her" that fits it, as (role, span), or None."""
+    lo = max(0, third_start - LOOK_BACK)
+    for m in reversed(list(_BARE_ROLE.finditer(text, lo, third_start))):
+        if _fits(m.group(0), third):
+            return next(k for k in _ROLES if m.group(k)), _span(text, m.start(), m.end())
+    return None
+
+
+def _who(text: str, start: int, end: int, label: str, lang: Optional[str] = None):
     m = _AFTER_RE.match(text, end, min(len(text), end + WINDOW))
     if m:
         role = next(k for k in _ROLES if m.group(k))
@@ -145,19 +184,33 @@ def _who(text: str, start: int, end: int, label: str):
     lo = max(_sentence_start(text, start), start - WINDOW)
     scope = text[lo:end]
     roles = list(_ROLE_RE.finditer(scope))
-    owners = list(_OWNER_RE.finditer(scope))
-    # the possessive nearest to the occasion decides: "My wife and I celebrate our 30th
-    # anniversary" is the couple's; "my husband's 60th birthday" is the partner's
-    if roles and (not owners or roles[-1].start() >= owners[-1].start()):
-        m = roles[-1]
-        role = next(k for k in _ROLES if m.group(k))
-        return role, _span(text, lo + m.start(), lo + m.end())
-    if owners:
-        m = owners[-1]
-        if m.group("my"):
-            return "client", _span(text, lo + m.start(), lo + m.end())
-        return ("couple" if label in _COUPLE_OCCASIONS else "group"), _span(text, lo + m.start(), lo + m.end())
-    return None, None
+    inside_role = lambda x: any(r.start() <= x.start() < r.end() for r in roles)   # noqa: E731
+    # each candidate: (position, kind, match); the one nearest to the occasion decides:
+    # "My wife and I celebrate our 30th anniversary" is the couple's; "my husband's 60th
+    # birthday" is the partner's; "My husband and I ... his 50th birthday" is the partner's
+    cands = [(r.start(), "role", r) for r in roles]
+    cands += [(o.start(), "owner", o) for o in _OWNER_RE.finditer(scope) if not inside_role(o)]
+    third_re = _THIRD.get(lang or "")
+    if third_re:
+        cands += [(t.start(), "third", t) for t in third_re.finditer(scope) if not inside_role(t)]
+    me = _ME_BEFORE.search(text, lo, start)
+    if me:
+        cands.append((me.start(), "me", me))
+    if not cands:
+        return None, None
+    # on the same position a role ("my husband") wins over its possessive ("my")
+    pos, kind, m = max(cands, key=lambda c: (c[0], c[1] == "role"))
+    at = lo if kind != "me" else 0
+    if kind == "role":
+        return next(k for k in _ROLES if m.group(k)), _span(text, lo + m.start(), lo + m.end())
+    if kind == "third":
+        return _refers_to(text, lo + m.start(), m) or (None, None)
+    if kind == "me":
+        word = re.match(r"\S+", m.group(0))
+        return "client", _span(text, at + m.start(), at + m.start() + len(word.group(0).rstrip("'’")))
+    if m.group("my"):
+        return "client", _span(text, lo + m.start(), lo + m.end())
+    return ("couple" if label in _COUPLE_OCCASIONS else "group"), _span(text, lo + m.start(), lo + m.end())
 
 
 # --- the date of the occasion and the trip ------------------------------------------------------
@@ -242,14 +295,104 @@ def _months_between(a: int, b: int) -> set[int]:
 
 
 # occasions that are the trip itself, so they have no single day
-WHOLE_TRIP = {"honeymoon", "babymoon"}
+WHOLE_TRIP = {"honeymoon", "babymoon", "family reunion"}
+HOLIDAY = "Christmas or New Year"
+
+
+# --- words saying the occasion happens on the trip ----------------------------------------------
+
+# "during our stay", "on our Kerala holiday", "while we are in Jaipur", "pendant notre séjour",
+# "während der Reise", "auf einer Reise"
+_ON_TRIP = re.compile(
+    r"\b(?:during|on) (?:the|our|this) (?:\w+ )?(?:trip|holiday|stay|journey|tour|vacation|safari|cruise)\b"
+    r"|\bwhile (?:we(?:'re|’re| are| will be| ['’]ll be)?|we're|travelling|traveling|there|in|on)\b"
+    r"|\bpendant (?:le|notre|ce|nos) (?:voyage|s[ée]jour|circuit|vacances)\b"
+    r"|\b(?:lors|au cours) (?:du|de notre|de ce) (?:voyage|s[ée]jour|circuit)\b|\bsur place\b"
+    r"|\bw[äa]hrend (?:der|unserer|dieser|des|unseres) (?:\w+)?(?:reise|urlaubs?|tour|aufenthalts?)\b"
+    r"|\bauf (?:der|unserer|einer|dieser) (?:\w+ )?(?:reise|tour|rundreise)\b|\bvor ort\b|\bunterwegs\b",
+    _I)
+# "celebrate it in Goa", "le célébrer à Goa", "in Udaipur feiern": a celebration verb next to a place
+# the client is going to. Past tense ("we celebrated ... in Goa last year") is not a cue.
+_CELEBRATE = re.compile(
+    r"\b(?:celebrate|celebrating|spend|spending|mark|marking|f[êe]te[rz]?|f[êe]tons|f[êe]terons|f[êe]tera"
+    r"|c[ée]l[ée]brer|c[ée]l[ée]brerons|passer|passerons|feiern|feiert|verbringen|verbringt)\b", _I)
+_SURPRISE = re.compile(r"\bsurprise\b|\b[üu]berraschung\b|\b[üu]berraschen\b", _I)
+CUE_GAP = 40         # at most this many characters between the celebration verb and the place
+_CLAUSE_END = ".!?;\n"
+
+
+def _clause(text: str, start: int, end: int) -> tuple[int, int]:
+    """The part of the sentence around the occasion words, cut at . ! ? ; and new lines."""
+    lo = max(text.rfind(c, 0, start) for c in _CLAUSE_END) + 1
+    while lo > 1 and text[lo - 1] == "." and text[lo - 2].isdigit():      # "25." is an ordinal
+        lo = max(text.rfind(c, 0, lo - 1) for c in _CLAUSE_END) + 1
+    hi = len(text)
+    for i in range(end, len(text)):
+        if text[i] in _CLAUSE_END and not (text[i] == "." and i > 0 and text[i - 1].isdigit()):
+            hi = i
+            break
+    return lo, hi
+
+
+def _on_trip_cue(text: str, start: int, end: int, profile: ClientProfile, label: str) -> Optional[tuple[Span, bool]]:
+    """Words saying the occasion is celebrated on the trip, as (span, strong).
+
+    Strong cues ("celebrate it in Goa", "during our stay") win over an occasion date outside the trip;
+    weak ones (a surprise, or the occasion being a proposal) only decide when no date says otherwise.
+    """
+    lo, hi = _clause(text, start, end)
+    m = _ON_TRIP.search(text, lo, hi)
+    if m:
+        return _span(text, m.start(), m.end()), True
+    places = [(e.start, e.end) for e in profile.evidence if e.field == "destination" and lo <= e.start and e.end <= hi]
+    places += [(x.start(), x.end()) for x in re.finditer(r"\b(?:there|l[àa]-bas|dort)\b", text[:hi]) if x.start() >= lo]
+    for v in _CELEBRATE.finditer(text, lo, hi):
+        for ps, pe in places:
+            if 0 <= ps - v.end() <= CUE_GAP or 0 <= v.start() - pe <= CUE_GAP:
+                a, b = min(v.start(), ps), max(v.end(), pe)
+                return _span(text, a, b), True
+    m = _SURPRISE.search(text, lo, hi)
+    if m:
+        return _span(text, m.start(), m.end()), False
+    if label == "proposal":
+        return _span(text, start, end), False
+    return None
+
+
+_CHRISTMAS = re.compile(r"christmas|no[ëe]l|weihnacht", _I)
+_HOLIDAY_DAYS = {"Christmas": [(12, 25), (12, 24)], "New Year": [(12, 31), (1, 1)]}
+
+
+def holiday_timing(words: str, profile: ClientProfile) -> tuple[TripTiming, Optional[int], str]:
+    """Whether the trip dates cover Christmas (24-25 December) or New Year (31 December - 1 January)."""
+    name = "Christmas" if _CHRISTMAS.search(words) else "New Year"
+    results = []
+    for month, day in _HOLIDAY_DAYS[name]:
+        pd = PartialDate(month=month, day=day)
+        timing, trip_day, _ = trip_timing(pd, profile)
+        if timing == "during the trip":
+            return timing, trip_day, f"{say_date(pd)} ({name}) is day {trip_day} of the trip"
+        results.append(timing)
+    if all(t == "outside the trip" for t in results):
+        return "outside the trip", None, f"the trip dates do not cover {name}"
+    return "unclear", None, f"the trip dates are not exact enough to tell whether they cover {name}"
 
 
 def occasion_details(text: str, profile: ClientProfile) -> list[OccasionDetail]:
-    """One detail record per occasion label in the profile, using the first place it is written."""
+    """One detail record per occasion label in the profile, using the first place it is written.
+
+    Timing, in this order:
+    1. honeymoon, babymoon and family reunion are the whole trip
+    2. Christmas or New Year: during the trip when the trip dates cover it
+    3. a date of the occasion written near it: during or outside the trip dates
+    4. words saying it is celebrated on the trip ("celebrate it in Goa", "during our stay") make it
+       "during the trip", also when its date is outside the trip (the client wants it on the trip);
+       a surprise or a proposal does so only when no date says otherwise
+    """
     first_hit: dict[str, tuple[int, int]] = {}
     for s, e, label in occasion_hits(text):
         first_hit.setdefault(label, (s, e))
+    lang = profile.language
     details = []
     for label in profile.occasion:
         d = OccasionDetail(occasion=label)
@@ -257,22 +400,34 @@ def occasion_details(text: str, profile: ClientProfile) -> list[OccasionDetail]:
             d.timing, d.timing_note = "during the trip", "the whole trip is the occasion"
             if label in first_hit:
                 d.evidence = _span(text, *first_hit[label])
-                d.who, d.who_evidence = _who(text, *first_hit[label], label)
+                d.who, d.who_evidence = _who(text, *first_hit[label], label, lang)
         elif label in first_hit:
             s, e = first_hit[label]
             d.evidence = _span(text, s, e)
             d.milestone, d.milestone_evidence = _milestone(text, s, e, label)
-            d.who, d.who_evidence = _who(text, s, e, label)
-            m = _occasion_date(text, s, e, profile)
-            if m is not None:
-                d.date_evidence = _span(text, m.start, m.end)
-                if m.kind == "ambiguous":
-                    d.date_readings = list(m.readings)
-                    d.timing_note = "the date of the occasion is written in a way with two readings"
-                else:
-                    d.date = m.first
-                    d.timing, d.trip_day, d.timing_note = trip_timing(m.first, profile)
+            d.who, d.who_evidence = _who(text, s, e, label, lang)
+            if label == HOLIDAY:
+                d.timing, d.trip_day, d.timing_note = holiday_timing(text[s:e], profile)
             else:
-                d.timing_note = "the date of the occasion is not in the enquiry"
+                m = _occasion_date(text, s, e, profile)
+                if m is not None:
+                    d.date_evidence = _span(text, m.start, m.end)
+                    if m.kind == "ambiguous":
+                        d.date_readings = list(m.readings)
+                        d.timing_note = "the date of the occasion is written in a way with two readings"
+                    else:
+                        d.date = m.first
+                        d.timing, d.trip_day, d.timing_note = trip_timing(m.first, profile)
+                else:
+                    d.timing_note = "the date of the occasion is not in the enquiry"
+            if d.timing != "during the trip":
+                cue = _on_trip_cue(text, s, e, profile, label)
+                if cue and (cue[1] or d.timing == "unclear"):
+                    span, _ = cue
+                    was_outside = d.timing == "outside the trip"
+                    d.timing, d.trip_day, d.timing_evidence = "during the trip", None, span
+                    d.timing_note = (f'the enquiry says it is celebrated on the trip ("{span.text}")'
+                                     + ("; its date is outside the trip, so ask which day" if was_outside
+                                        else "; ask which day"))
         details.append(d)
     return details

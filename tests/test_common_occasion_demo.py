@@ -81,16 +81,20 @@ def test_results_table_reads_the_single_scoring_and_says_when_there_is_none(tmp_
 
 def test_samples_are_not_from_the_test_sets():
     # the samples were written for the demo; none may be (or be close to) a gold, held-out or corrections text
-    from src.uc2_extractor.training.dedupe import build_index
+    # also checked against the frozen occasion test set (hashes only; it is never scored again)
+    from src.common_occasion.new_examples import protected_index
 
-    index, counts = build_index()
+    index, counts = protected_index()
     if not sum(counts.values()):
         pytest.skip("test sets are not on this computer")
     assert [s["label"] for s in demo.SAMPLES if index.check(s["text"])] == []
     # the same for every sentence-length text in the planner's tests
     import ast
     close = []
-    for f in ("test_common_occasion.py", "test_common_occasion_demo.py"):
+    for f in ("test_common_occasion.py", "test_common_occasion_demo.py", "test_common_occasion_timing.py",
+              "test_common_occasion_price.py"):
+        if not (ROOT / "tests" / f).exists():
+            continue
         for node in ast.walk(ast.parse((ROOT / "tests" / f).read_text(encoding="utf-8"))):
             if isinstance(node, ast.Constant) and isinstance(node.value, str) and len(node.value.split()) >= 5:
                 if index.check(node.value):
