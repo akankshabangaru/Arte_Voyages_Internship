@@ -7,6 +7,7 @@ data/uc2_inquiries/*
 
 # Virtual environment
 .venv/
+.venv-train/
 venv/
 
 # Saved / trained models

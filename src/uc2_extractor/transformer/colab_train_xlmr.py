@@ -1,9 +1,16 @@
-"""Fine-tune XLM-RoBERTa base as a token tagger for the inquiry extractor (run on Colab, GPU).
+"""Fine-tune XLM-RoBERTa base as a token tagger for the inquiry extractor (Colab GPU or local CPU).
 
-NOT RUN YET: Colab use waits for approval. When it is approved, only the folder written by
-export_data.py (public MASSIVE / Taskmaster-2 data and synthetic enquiries) is uploaded.
+Only the folder written by export_data.py (public MASSIVE / Taskmaster-2 data and synthetic
+enquiries) is used, nothing else.
 
-Colab steps:
+On the project laptop (CPU, about 25 minutes per epoch), with a separate environment:
+    python -m venv .venv-train
+    .venv-train/Scripts/pip install torch --index-url https://download.pytorch.org/whl/cpu
+    .venv-train/Scripts/pip install transformers accelerate onnx onnxruntime
+    .venv-train/Scripts/python src/uc2_extractor/transformer/colab_train_xlmr.py
+        --data data/uc2_inquiries/training/transformer --out models/uc2_xlmr --epochs 4
+
+Colab steps (GPU, faster):
     1. Runtime -> Change runtime type -> GPU.
     2. Upload this file, align.py and the folder data/uc2_inquiries/training/transformer/.
     3. !pip install transformers accelerate onnx onnxruntime
@@ -78,6 +85,7 @@ def main(argv=None) -> int:
     ap.add_argument("--batch", type=int, default=16)
     ap.add_argument("--max-length", type=int, default=256)
     ap.add_argument("--seed", type=int, default=20261106)
+    ap.add_argument("--checkpoints", type=Path, default=None, help="folder for epoch checkpoints (default OUT/checkpoints)")
     args = ap.parse_args(argv)
 
     if (args.out / "results.json").exists():
@@ -123,38 +131,29 @@ def main(argv=None) -> int:
             self.control = self.callback_handler.on_evaluate(self.args, self.state, self.control, metrics)
             return metrics
 
+    import inspect
+
+    # transformers 4 calls the warm-up share warmup_ratio; transformers 5 takes it as a float warmup_steps
+    warmup = ({"warmup_ratio": 0.1} if "warmup_ratio" in inspect.signature(TrainingArguments.__init__).parameters
+              else {"warmup_steps": 0.1})
     training_args = TrainingArguments(
-        output_dir=str(args.out / "checkpoints"), num_train_epochs=args.epochs, learning_rate=args.lr,
-        per_device_train_batch_size=args.batch, weight_decay=0.01, warmup_ratio=0.1,
-        eval_strategy="epoch", save_strategy="epoch", save_total_limit=2,
+        output_dir=str(args.checkpoints or args.out / "checkpoints"), num_train_epochs=args.epochs,
+        learning_rate=args.lr, per_device_train_batch_size=args.batch, weight_decay=0.01, **warmup,
+        eval_strategy="epoch", save_strategy="epoch", save_total_limit=2, save_only_model=True,
         load_best_model_at_end=True, metric_for_best_model="span_f1", greater_is_better=True,
         fp16=torch.cuda.is_available(), seed=args.seed, report_to=[], logging_steps=100)
     trainer = DevSpanF1(model=model, args=training_args, train_dataset=data["train"], eval_dataset=data["dev"],
                         data_collator=DataCollatorForTokenClassification(tokenizer))
     trainer.train()
-    model = trainer.model
-
-    dev = scores(splits["dev"])
-    test = scores(splits["test"])                       # once
+    model = trainer.model.cpu().eval()
     args.out.mkdir(parents=True, exist_ok=True)
-    results = {"model": args.model, "epochs": args.epochs, "lr": args.lr, "batch": args.batch,
-               "max_length": args.max_length, "seed": args.seed,
-               "best_checkpoint": trainer.state.best_model_checkpoint,
-               "dev": dev, "test_synthetic_scored_once": test,
-               "note": "test is synthetic text from the training generator: optimistic"}
-    (args.out / "results.json").write_text(json.dumps(results, indent=2) + "\n", encoding="utf-8")
-    print("dev span F1", dev["ALL"]["f1"], "test (synthetic, once)", test["ALL"]["f1"])
+    model.save_pretrained(str(args.out / "pytorch"))    # kept so the export can be redone without training
+    dev = scores(splits["dev"])
+    print("dev span F1 (best epoch)", dev["ALL"]["f1"])
 
     # ---- export --------------------------------------------------------------------------
-    model = model.cpu().eval()
     tokenizer.save_pretrained(str(args.out))            # writes tokenizer.json (fast tokenizer)
-    sample = tokenizer(["warm", "up"], is_split_into_words=True, return_tensors="pt")
-    torch.onnx.export(
-        model, (sample["input_ids"], sample["attention_mask"]), str(args.out / "model.onnx"),
-        input_names=["input_ids", "attention_mask"], output_names=["logits"],
-        dynamic_axes={"input_ids": {0: "batch", 1: "pieces"}, "attention_mask": {0: "batch", 1: "pieces"},
-                      "logits": {0: "batch", 1: "pieces"}},
-        opset_version=17)
+    export_onnx(model, tokenizer, args.out / "model.onnx")
     info = {"tags": tags, "labels_by_language": manifest["labels_by_language"], "max_pieces": MAX_PIECES,
             "base_model": args.model}
     (args.out / "labels.json").write_text(json.dumps(info, indent=2) + "\n", encoding="utf-8")
@@ -173,8 +172,37 @@ def main(argv=None) -> int:
         n = len(r["words"])
         same += word_tags(onnx_logits, enc.word_ids(), n, tags) == word_tags(torch_logits, enc.word_ids(), n, tags)
     print(f"ONNX and PyTorch give the same tags on {same}/{len(check)} dev examples")
+
+    # ---- the synthetic test split, once, only after the export worked -------------------
+    test = scores(splits["test"])
+    results = {"model": args.model, "epochs": args.epochs, "lr": args.lr, "batch": args.batch,
+               "max_length": args.max_length, "seed": args.seed,
+               "best_checkpoint": trainer.state.best_model_checkpoint,
+               "dev_by_epoch": [x for x in trainer.state.log_history if "eval_span_f1" in x],
+               "onnx_same_tags": f"{same}/{len(check)}",
+               "dev": dev, "test_synthetic_scored_once": test,
+               "note": "test is synthetic text from the training generator: optimistic"}
+    (args.out / "results.json").write_text(json.dumps(results, indent=2) + "\n", encoding="utf-8")
+    print("test span F1 (synthetic, scored once)", test["ALL"]["f1"])
     print(f"saved in {args.out}: model.onnx, tokenizer.json, labels.json, results.json")
     return 0
+
+
+def export_onnx(model, tokenizer, path: Path) -> None:
+    """ONNX with a free batch size and length. The older TorchScript exporter is used where the
+    installed PyTorch still has it (its output is one plain file)."""
+    import inspect
+
+    import torch
+
+    sample = tokenizer(["warm", "up"], is_split_into_words=True, return_tensors="pt")
+    options = dict(input_names=["input_ids", "attention_mask"], output_names=["logits"],
+                   dynamic_axes={"input_ids": {0: "batch", 1: "pieces"}, "attention_mask": {0: "batch", 1: "pieces"},
+                                 "logits": {0: "batch", 1: "pieces"}},
+                   opset_version=17)
+    if "dynamo" in inspect.signature(torch.onnx.export).parameters:
+        options["dynamo"] = False
+    torch.onnx.export(model, (sample["input_ids"], sample["attention_mask"]), str(path), **options)
 
 
 if __name__ == "__main__":
