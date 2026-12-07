@@ -32,11 +32,12 @@ def test_dockerfile_copies_only_code_and_never_data_or_models():
     assert "USER apiuser" in docker and '"--host", "0.0.0.0"' in docker
 
 
-def test_api_requirements_use_the_same_versions_as_requirements_txt():
-    pins = lambda f: dict(l.strip().split("==") for l in (ROOT / f).read_text(encoding="utf-8").splitlines()  # noqa: E731
+def test_api_requirements_use_the_installed_versions():
+    pins = lambda f: dict(l.strip().split("==") for l in (ROOT / f).read_text(encoding="utf-8-sig").splitlines()  # noqa: E731
                           if "==" in l and not l.startswith("#"))
-    main, api = pins("requirements.txt"), pins("requirements-api.txt")
-    assert api and all(main[k] == v for k, v in api.items())
+    lock, api = pins("requirements-lock.txt"), pins("requirements-api.txt")
+    assert api and all(lock[k] == v for k, v in api.items())
+    assert "pyarrow" in api                    # the saved rate models cannot be loaded without it
 
 
 def test_api_listens_on_this_computer_by_default():

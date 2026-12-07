@@ -1,6 +1,8 @@
-# Packages the API needs (app/uc2_api.py), the same versions as requirements.txt.
+# Packages the API needs (app/uc2_api.py), the same versions as requirements-lock.txt.
+# pyarrow is needed to load the saved rate models (pandas keeps text columns in it).
 # Used by the Dockerfile and by the test workflow.
 pandas==3.1.0
+pyarrow==26.0.0
 numpy==2.5.4
 scikit-learn==1.9.1
 joblib==1.6.0
