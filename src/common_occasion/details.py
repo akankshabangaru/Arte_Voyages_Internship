@@ -93,7 +93,9 @@ def _sentence_start(text: str, pos: int) -> int:
 
 def _milestone(text: str, start: int, end: int, label: str) -> tuple[Optional[int], Optional[Span]]:
     words = text[start:end]
-    m = _NUMBER_IN.search(words)
+    m = None
+    for m in _NUMBER_IN.finditer(words):      # the last number: "wird am 21. Januar 50" is a 50th
+        pass
     if m:
         return int(m.group(1)), _span(text, start + m.start(1), start + m.end(1))
     lo = max(_sentence_start(text, start), start - WINDOW)

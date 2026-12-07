@@ -288,18 +288,25 @@ DIETARY = {
 
 OCCASIONS = {
     "honeymoon": [r"honeymoon", r"lune de miel", r"voyage de noces", r"flitterwochen", r"hochzeitsreise"],
-    "anniversary": [r"(?:wedding )?anniversary", r"anniversaire de mariage", r"\d+ ans de mariage",
-                    r"noces d'(?:or|argent|perle|rubis|diamant)", r"hochzeitstag", r"jahrestag",
+    "anniversary": [r"(?:wedding )?anniversary", r"(?:silver|pearl|ruby|golden|diamond) wedding",
+                    r"anniversaire de mariage", r"\d+ ans de mariage",
+                    r"noces (?:d'|de )(?:or|argent|perle|rubis|diamant)", r"hochzeitstag", r"jahrestag",
                     r"silberhochzeit", r"goldene[nr]? hochzeit"],
     "birthday": [r"birthday", r"anniversaire", r"(?:f[êe]te[rs]?|c[ée]l[ée]brer) (?:ses|mes|son) \d+ ans",
-                 r"geburtstag", r"turns? \d{2}", r"wird \d{2}(?!\s*(?:jahre alt|personen|n[äa]chte|tage))"],
+                 r"geburtstag", r"turns? \d{2}", r"wird \d{2}(?!\s*(?:jahre alt|personen|n[äa]chte|tage))",
+                 # "aura 18 ans" (but not "aura 20 ans d'expérience"), "wird am 21. Januar 50", "ich werde im März 60"
+                 r"aura \d{2} ans(?!\s*(?:d'|de |d’))",
+                 r"w(?:ird|erde) (?:am \d{1,2}\.\s*[a-zäöü]+\s+|im [a-zäöü]+\s+)?\d{2}"
+                 r"(?!\s*(?:jahre alt|personen|n[äa]chte|tage|\.|uhr))"],
     # "im Ruhestand" (being retired) is not an occasion, so only the event counts
     "retirement": [r"retirement", r"retiring", r"(?:d[ée]part [àa] la |ma |sa |notre )retraite",
+                   r"(?:pars|part|partir|partira|partons) [àa] la retraite",
                    r"pensionierung", r"(?:eintritt )?in den ruhestand"],
     # a bare "proposal" is usually a request for a quote
     "proposal": [r"marriage proposal", r"propos(?:e|ing) to", r"demande en mariage",
                  r"demander (?:\w+ ){0,3}en mariage", r"heiratsantrag"],
-    "graduation": [r"graduation", r"remise de dipl[ôo]me", r"abschlussfeier"],
+    "graduation": [r"graduation", r"remise de dipl[ôo]me", r"abschlussfeier",
+                   r"(?:studien|schul|uni|bachelor|master)abschluss(?:es)?"],
     "family reunion": [r"family reunion", r"r[ée]union de famille", r"familientreffen"],
     "babymoon": [r"babymoon"],
     "Christmas or New Year": [r"christmas", r"new year(?:'s eve)?", r"no[ëe]l", r"r[ée]veillon",

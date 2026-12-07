@@ -77,6 +77,15 @@ def _build_patterns(month_alt: str) -> list[tuple[str, re.Pattern]]:
                 _I,
             ),
         ),
+        # "from March to May", "de mars à mai 2027", "von März bis Mai": a trip across months
+        ("month_span", re.compile(
+            rf"(?:\b(?:from|de|d'|du mois de|von|vom)\s+)?{month('m')}(?:\s+(?P<y1>20\d{{2}}))?"
+            rf"\s*(?:-|–|—|to|till|until|through|à|au|jusqu'en|jusqu'à|bis(?:\s+(?:zum|in den))?)\s*"
+            rf"{month('m2')}{_YEAR}", _I)),
+        # "between October and December 2027", "entre novembre et janvier", "zwischen Februar und April"
+        ("month_span", re.compile(
+            rf"\b(?:between|entre|zwischen)\s+{month('m')}(?:\s+(?P<y1>20\d{{2}}))?\s+(?:and|et|und)\s+"
+            rf"{month('m2')}{_YEAR}", _I)),
         # "February or March": a choice between months, so no date is taken
         ("month_alt", re.compile(rf"(?:{_MONTH_PREFIX})?{month('m')}{_ALT}(?:{_MONTH_PREFIX})?{month('m2')}", _I)),
         # "Dez/Jan": a trip across two months
@@ -183,6 +192,16 @@ def _to_mention(kind: str, m: re.Match, months: dict[str, int] = MONTHS) -> Opti
         first = PartialDate(year=None, month=months[g["m"].lower()])
         last = PartialDate(year=year, month=months[g["m2"].lower()])
         return DateMention("range", first=first, last=last, **base)
+
+    if kind == "month_span":
+        m1, m2 = months[g["m"].lower()], months[g["m2"].lower()]
+        if m1 == m2:
+            return None
+        # a year written once covers both ends, unless the trip runs over New Year (then the
+        # start year is not written, and it is not guessed)
+        y1 = _year(g.get("y1")) or (year if m1 < m2 else None)
+        return DateMention("range", first=PartialDate(year=y1, month=m1),
+                           last=PartialDate(year=year, month=m2), **base)
 
     if kind == "month_alone":
         # keep only the month itself as the evidence, not the spaces before it
@@ -319,9 +338,15 @@ def parse_dates(text: str) -> DateResult:
 
     used: list[DateMention] = []
     start = end = None
+    # two single dates joined by "to" / "bis" / "au" are the trip, even when another date (a
+    # birthday, say) is written before them: "birthday on 1 April; trip from 29 March to 7 April"
+    joined = next(([a, b] for a, b in zip(days, days[1:])
+                   if _RANGE_JOIN.fullmatch(text[a.end:b.start])), None)
     if ranges:
         start, end = ranges[0].first, ranges[0].last
         used = [ranges[0]]
+    elif joined:
+        used = joined
     elif days:
         used = days[:2]
     elif months:
