@@ -1,0 +1,14 @@
+# Packages the API needs (app/uc2_api.py), the same versions as requirements.txt.
+# Used by the Dockerfile and by the test workflow.
+pandas==3.1.0
+numpy==2.5.4
+scikit-learn==1.9.1
+joblib==1.6.0
+sklearn-crfsuite==0.5.0
+python-crfsuite==0.9.12
+pydantic==2.14.2
+onnxruntime==1.31.1
+tokenizers==0.23.3
+huggingface_hub==2.4.0
+fastapi==0.162.0
+uvicorn==0.54.0

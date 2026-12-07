@@ -1,0 +1,22 @@
+name: tests
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  pytest:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install packages
+        run: |
+          pip install -r requirements-api.txt
+          pip install pytest==9.1.1 matplotlib==3.11.2 httpx==0.28.1
+      # Data and trained models are not in git, so the tests that need them are skipped here.
+      - name: Run the tests
+        run: python -m pytest -q

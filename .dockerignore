@@ -1,0 +1,6 @@
+# Only the code the API needs goes into the image: no data, models, tests or local files.
+*
+!requirements-api.txt
+!src/
+!app/
+**/__pycache__

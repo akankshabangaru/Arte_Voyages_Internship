@@ -357,11 +357,13 @@ def main(argv=None) -> int:
 
     parser = argparse.ArgumentParser(description="Local API for the travel enquiry extractor.")
     parser.add_argument("--port", type=int, default=8001)
+    parser.add_argument("--host", default="127.0.0.1",
+                        help="address to listen on; keep 127.0.0.1 (this computer only) except inside a container")
     parser.add_argument("--no-model", action="store_true", help="do not load the model (rules only)")
     parser.add_argument("--no-tagger", action="store_true", help="do not load the trained tagger")
     args = parser.parse_args(argv)
-    print(f"Travel Enquiry Extractor API at http://127.0.0.1:{args.port}  (docs: /docs)")
-    uvicorn.run(create_app(load_model=not args.no_model, load_tagger=not args.no_tagger), host="127.0.0.1",
+    print(f"Travel Enquiry Extractor API at http://{args.host}:{args.port}  (docs: /docs)")
+    uvicorn.run(create_app(load_model=not args.no_model, load_tagger=not args.no_tagger), host=args.host,
                 port=args.port, access_log=False, log_level="warning")
     return 0
 

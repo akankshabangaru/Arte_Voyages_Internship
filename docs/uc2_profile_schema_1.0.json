@@ -1,0 +1,495 @@
+{
+  "$defs": {
+    "AmbiguousDate": {
+      "additionalProperties": false,
+      "description": "A date written so that it has more than one reading, e.g. 3/4.",
+      "properties": {
+        "readings": {
+          "items": {
+            "$ref": "#/$defs/PartialDate"
+          },
+          "minItems": 2,
+          "title": "Readings",
+          "type": "array"
+        },
+        "text": {
+          "title": "Text",
+          "type": "string"
+        }
+      },
+      "required": [
+        "text",
+        "readings"
+      ],
+      "title": "AmbiguousDate",
+      "type": "object"
+    },
+    "Budget": {
+      "additionalProperties": false,
+      "properties": {
+        "amount_max": {
+          "anyOf": [
+            {
+              "minimum": 0,
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Amount Max"
+        },
+        "amount_min": {
+          "anyOf": [
+            {
+              "minimum": 0,
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Amount Min"
+        },
+        "band": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Band"
+        },
+        "basis": {
+          "anyOf": [
+            {
+              "enum": [
+                "per_trip",
+                "per_person"
+              ],
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Basis"
+        },
+        "currency": {
+          "anyOf": [
+            {
+              "pattern": "^[A-Z]{3}$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Currency"
+        }
+      },
+      "title": "Budget",
+      "type": "object"
+    },
+    "Duration": {
+      "additionalProperties": false,
+      "properties": {
+        "unit": {
+          "enum": [
+            "nights",
+            "days",
+            "weeks"
+          ],
+          "title": "Unit",
+          "type": "string"
+        },
+        "value": {
+          "maximum": 365,
+          "minimum": 1,
+          "title": "Value",
+          "type": "integer"
+        }
+      },
+      "required": [
+        "value",
+        "unit"
+      ],
+      "title": "Duration",
+      "type": "object"
+    },
+    "Evidence": {
+      "additionalProperties": false,
+      "description": "A slice of the enquiry text that supports an extracted value.",
+      "properties": {
+        "end": {
+          "title": "End",
+          "type": "integer"
+        },
+        "field": {
+          "title": "Field",
+          "type": "string"
+        },
+        "source": {
+          "default": "rule",
+          "enum": [
+            "rule",
+            "model",
+            "crf"
+          ],
+          "title": "Source",
+          "type": "string"
+        },
+        "start": {
+          "minimum": 0,
+          "title": "Start",
+          "type": "integer"
+        },
+        "text": {
+          "title": "Text",
+          "type": "string"
+        }
+      },
+      "required": [
+        "field",
+        "text",
+        "start",
+        "end"
+      ],
+      "title": "Evidence",
+      "type": "object"
+    },
+    "Flag": {
+      "additionalProperties": false,
+      "description": "Something a person should look at: a missing, ambiguous or assumed value.",
+      "properties": {
+        "field": {
+          "title": "Field",
+          "type": "string"
+        },
+        "kind": {
+          "enum": [
+            "missing",
+            "ambiguous",
+            "assumption"
+          ],
+          "title": "Kind",
+          "type": "string"
+        },
+        "message": {
+          "title": "Message",
+          "type": "string"
+        }
+      },
+      "required": [
+        "field",
+        "kind",
+        "message"
+      ],
+      "title": "Flag",
+      "type": "object"
+    },
+    "PartialDate": {
+      "additionalProperties": false,
+      "description": "A calendar date where the year and day may be unknown.\n\nWritten as text in ISO-like form: 2027-03-04, --03-04 (no year),\n2027-03 or --03 (month only).",
+      "properties": {
+        "day": {
+          "anyOf": [
+            {
+              "maximum": 31,
+              "minimum": 1,
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Day"
+        },
+        "month": {
+          "maximum": 12,
+          "minimum": 1,
+          "title": "Month",
+          "type": "integer"
+        },
+        "year": {
+          "anyOf": [
+            {
+              "maximum": 2100,
+              "minimum": 2000,
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Year"
+        }
+      },
+      "required": [
+        "month"
+      ],
+      "title": "PartialDate",
+      "type": "object"
+    },
+    "Provenance": {
+      "additionalProperties": false,
+      "description": "Where one extracted value came from.\n\n`value` is a label for list fields (e.g. \"wildlife\"); for the language,\ndates, travellers and budget sections it is empty and covers the whole\nsection, except that a value from the tagger names the part it filled\n(e.g. \"start\" or \"adults\"). Rule values have no confidence. Model values\ncarry the cosine similarity that matched them (0 to 1); it is a matching\nscore, not a calibrated probability. Tagger values (source \"crf\") carry the\ntagger's marginal probability, which is not calibrated either.",
+      "properties": {
+        "confidence": {
+          "anyOf": [
+            {
+              "maximum": 1,
+              "minimum": 0,
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Confidence"
+        },
+        "field": {
+          "title": "Field",
+          "type": "string"
+        },
+        "source": {
+          "enum": [
+            "rule",
+            "model",
+            "crf"
+          ],
+          "title": "Source",
+          "type": "string"
+        },
+        "value": {
+          "default": "",
+          "title": "Value",
+          "type": "string"
+        }
+      },
+      "required": [
+        "field",
+        "source"
+      ],
+      "title": "Provenance",
+      "type": "object"
+    },
+    "TravelDates": {
+      "additionalProperties": false,
+      "properties": {
+        "ambiguous": {
+          "items": {
+            "$ref": "#/$defs/AmbiguousDate"
+          },
+          "title": "Ambiguous",
+          "type": "array"
+        },
+        "duration": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Duration"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
+        "end": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/PartialDate"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
+        "start": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/PartialDate"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        }
+      },
+      "title": "TravelDates",
+      "type": "object"
+    },
+    "Travellers": {
+      "additionalProperties": false,
+      "properties": {
+        "adults": {
+          "anyOf": [
+            {
+              "maximum": 100,
+              "minimum": 0,
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Adults"
+        },
+        "ages": {
+          "items": {
+            "type": "integer"
+          },
+          "title": "Ages",
+          "type": "array"
+        },
+        "children": {
+          "anyOf": [
+            {
+              "maximum": 100,
+              "minimum": 0,
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Children"
+        },
+        "party_size": {
+          "anyOf": [
+            {
+              "maximum": 100,
+              "minimum": 1,
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Party Size"
+        }
+      },
+      "title": "Travellers",
+      "type": "object"
+    }
+  },
+  "$id": "uc2_profile_schema_1.0.json",
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "additionalProperties": false,
+  "description": "Validated client profile extracted from one enquiry.",
+  "properties": {
+    "accommodation": {
+      "items": {
+        "type": "string"
+      },
+      "title": "Accommodation",
+      "type": "array"
+    },
+    "budget": {
+      "$ref": "#/$defs/Budget"
+    },
+    "dates": {
+      "$ref": "#/$defs/TravelDates"
+    },
+    "destination": {
+      "items": {
+        "type": "string"
+      },
+      "title": "Destination",
+      "type": "array"
+    },
+    "dietary": {
+      "items": {
+        "type": "string"
+      },
+      "title": "Dietary",
+      "type": "array"
+    },
+    "evidence": {
+      "items": {
+        "$ref": "#/$defs/Evidence"
+      },
+      "title": "Evidence",
+      "type": "array"
+    },
+    "flags": {
+      "items": {
+        "$ref": "#/$defs/Flag"
+      },
+      "title": "Flags",
+      "type": "array"
+    },
+    "flights": {
+      "items": {
+        "type": "string"
+      },
+      "title": "Flights",
+      "type": "array"
+    },
+    "interests": {
+      "items": {
+        "type": "string"
+      },
+      "title": "Interests",
+      "type": "array"
+    },
+    "language": {
+      "anyOf": [
+        {
+          "enum": [
+            "en",
+            "fr",
+            "de"
+          ],
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Language"
+    },
+    "occasion": {
+      "items": {
+        "type": "string"
+      },
+      "title": "Occasion",
+      "type": "array"
+    },
+    "provenance": {
+      "items": {
+        "$ref": "#/$defs/Provenance"
+      },
+      "title": "Provenance",
+      "type": "array"
+    },
+    "special_requests": {
+      "items": {
+        "type": "string"
+      },
+      "title": "Special Requests",
+      "type": "array"
+    },
+    "travellers": {
+      "$ref": "#/$defs/Travellers"
+    }
+  },
+  "title": "ClientProfile (UC 2.2 Inquiry Extractor), schema version 1.0",
+  "type": "object"
+}
