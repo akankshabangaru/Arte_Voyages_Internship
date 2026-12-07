@@ -5,7 +5,7 @@ This repository holds three AI/ML use cases built during an internship at Kenexo
 | Use case | Status |
 |---|---|
 | UC 2.1 Hotel Rate Prediction (first version) | first version complete |
-| UC 2.2 Inquiry Extractor (EN / FR / DE) | built; transformer tagger waits for Colab approval |
+| UC 2.2 Inquiry Extractor (EN / FR / DE) | built; transformer tagger prepared, training waits for Colab approval |
 | Common Use Case: Special Occasion Journey Planner (C2) | done (all 8 steps) |
 
 ## UC 2.1 Hotel Rate Prediction (first version)

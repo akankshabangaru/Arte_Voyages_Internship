@@ -39,7 +39,7 @@ Diagrams: `python docs/diagrams/make_use_cases.py` and `python docs/diagrams/mak
 - All later results on the gold set and held-out set 1 are optimistic. Adding the taggers did not reduce errors (held-out set 1: rules 74, rules + v2 76 field errors).
 - December 2026: trip dates across months ("from March to May", "28 March to 6 April" next to a birthday date) and missed occasion wordings ("noces de perle", "aura 18 ans"). Gold set unchanged; checked on 22 new example sentences (new examples, not blind): trip start 9 -> 18, trip end 13 -> 22, occasion 14 -> 22 of 22. Held-out set 1 was not used.
 - Profile format frozen as schema 1.0 (`docs/uc2_profile_schema_1.0.json`); API Dockerfile; test workflow for GitHub; PostgreSQL design note (not built).
-- Not done: the XLM-RoBERTa tagger (needs Colab approval) and held-out set 2 (needs colleagues).
+- Not done: training the XLM-RoBERTa tagger (data export, training script, ONNX tagger and API mode are ready; training needs Colab approval) and held-out set 2 (needs colleagues).
 
 ## 4. UC 2.1 Hotel Rate Prediction
 

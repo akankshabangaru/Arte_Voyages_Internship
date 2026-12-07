@@ -80,7 +80,7 @@ def test_extract_with_model_marks_model_values():
     [
         ({"text": "   "}, "text text is empty"),
         ({"text": "a" * 20001}, "text must be at most 20000 characters"),
-        ({"text": "Kerala", "mode": "fast"}, "mode must be 'rules', 'rules_model', 'rules_tagger', 'rules_tagger_v2' or 'rules_tagger_v2_selective'"),
+        ({"text": "Kerala", "mode": "fast"}, "mode must be 'rules', 'rules_model', 'rules_tagger', 'rules_tagger_v2', 'rules_tagger_v2_selective' or 'rules_xlmr'"),
         ({"mode": "rules"}, "text is required"),
         ({"text": "Kerala", "colour": "red"}, "colour is not an accepted field"),
     ],

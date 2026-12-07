@@ -187,20 +187,25 @@ def default_tagger_v2_selective() -> FieldSelectiveTagger:
 
 def resolve(tagger):
     """True, None or "v1" mean the first tagger, "v2" the second, "v2_selective" the second limited to the
-    fields chosen on the gold set; anything else is a tagger object."""
+    fields chosen on the gold set, "xlmr" the fine-tuned transformer (ONNX, models/uc2_xlmr/); anything
+    else is a tagger object."""
     if tagger in (None, True, "v1"):
         return default_tagger()
     if tagger == "v2":
         return default_tagger_v2()
     if tagger == "v2_selective":
         return default_tagger_v2_selective()
+    if tagger == "xlmr":
+        from .transformer.onnx_tagger import default_xlmr_tagger
+        return default_xlmr_tagger()
     return tagger
 
 
 def check_tagger(version: str = "v1") -> tuple[bool, str]:
     """Load a tagger once and report whether it can be used."""
     name = {"v1": "Trained tagger", "v2": "New tagger (public + synthetic data)",
-            "v2_selective": "New tagger, field-selective"}.get(version, version)
+            "v2_selective": "New tagger, field-selective",
+            "xlmr": "Transformer tagger (XLM-RoBERTa, ONNX)"}.get(version, version)
     try:
         resolve(version).predict(["warm-up"], "en")
         return True, f"{name} available."

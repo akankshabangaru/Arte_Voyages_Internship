@@ -5,7 +5,7 @@ Run from the project root:
     python app/uc2_api.py --port 8002 --no-model
 
 Endpoints:
-    POST /extract         {"text": "...", "mode": "rules" | "rules_model" | "rules_tagger" | "rules_tagger_v2"}
+    POST /extract         {"text": "...", "mode": "rules" | "rules_model" | "rules_tagger" | ...}
     POST /extract/batch   {"texts": ["...", "..."], "mode": ...}   at most 50 texts
     POST /rates/predict   one hotel booking -> reference nightly rate (EUR) and a 10-90% range
     GET  /rates/options   allowed values and defaults for /rates/predict
@@ -42,11 +42,12 @@ MAX_CHARS = 20_000
 MAX_BODY_BYTES = 200_000
 MAX_BATCH = 50
 MAX_BATCH_BODY_BYTES = MAX_BATCH * MAX_CHARS * 4 + 10_000
-Mode = Literal["rules", "rules_model", "rules_tagger", "rules_tagger_v2", "rules_tagger_v2_selective"]
+Mode = Literal["rules", "rules_model", "rules_tagger", "rules_tagger_v2", "rules_tagger_v2_selective", "rules_xlmr"]
 MODE_HELP = ("'rules' (default), 'rules_model' to add the optional model layer, 'rules_tagger' to let the first "
              "trained tagger fill what the rules left empty, 'rules_tagger_v2' for the second tagger, also "
-             "trained on synthetic enquiries, or 'rules_tagger_v2_selective' for the second tagger limited to the "
-             "fields where it beat the rules on the gold set.")
+             "trained on synthetic enquiries, 'rules_tagger_v2_selective' for the second tagger limited to the "
+             "fields where it beat the rules on the gold set, or 'rules_xlmr' for the fine-tuned transformer "
+             "tagger (rules only until it is trained). Tagger values are marked source 'crf' in schema 1.0.")
 
 
 class ExtractRequest(BaseModel):
@@ -169,6 +170,8 @@ class Health(BaseModel):
     tagger_v2_loaded: bool
     tagger_v2_message: str
     tagger_v2_selective_loaded: bool
+    xlmr_loaded: bool
+    xlmr_message: str
     rate_model_loaded: bool
 
 
@@ -189,7 +192,8 @@ def _short_errors(exc: RequestValidationError) -> list[str]:
         elif kind == "missing":
             msg = "is required"
         elif kind == "literal_error":
-            msg = "must be 'rules', 'rules_model', 'rules_tagger', 'rules_tagger_v2' or 'rules_tagger_v2_selective'"
+            msg = ("must be 'rules', 'rules_model', 'rules_tagger', 'rules_tagger_v2', 'rules_tagger_v2_selective' "
+                   "or 'rules_xlmr'")
         elif kind == "extra_forbidden":
             msg = "is not an accepted field"
         elif kind in ("json_invalid", "model_attributes_type", "dict_type"):
@@ -203,10 +207,12 @@ def _short_errors(exc: RequestValidationError) -> list[str]:
 
 
 def create_app(load_model: bool = True, embedder: Optional[Callable] = None, load_tagger: bool = True,
-               crf_tagger=None, crf_tagger_v2=None, load_rates: bool = True, crf_tagger_v2_selective=None) -> FastAPI:
+               crf_tagger=None, crf_tagger_v2=None, load_rates: bool = True, crf_tagger_v2_selective=None,
+               xlmr_tagger=None) -> FastAPI:
     """Build the API. `embedder` and the `crf_tagger` arguments replace the real ones (used in tests)."""
     state = {"embed": None, "message": "model not loaded", "tagger": None, "tagger_message": "tagger not loaded",
-             "tagger_v2": None, "tagger_v2_message": "new tagger not loaded", "tagger_v2s": None, "rates": False}
+             "tagger_v2": None, "tagger_v2_message": "new tagger not loaded", "tagger_v2s": None,
+             "xlmr": None, "xlmr_message": "transformer tagger not loaded", "rates": False}
 
     @asynccontextmanager
     async def lifespan(app: FastAPI):
@@ -239,6 +245,13 @@ def create_app(load_model: bool = True, embedder: Optional[Callable] = None, loa
         elif load_tagger and crf_tagger is None:
             available, _ = tagger.check_tagger("v2_selective")
             state["tagger_v2s"] = tagger.default_tagger_v2_selective() if available else None
+        if xlmr_tagger is not None:
+            state["xlmr"], state["xlmr_message"] = xlmr_tagger, "test tagger in use"
+        elif load_tagger and crf_tagger is None:
+            available, state["xlmr_message"] = tagger.check_tagger("xlmr")
+            if available:
+                from src.uc2_extractor.transformer.onnx_tagger import default_xlmr_tagger
+                state["xlmr"] = default_xlmr_tagger()
         if load_rates:
             try:
                 rates.load_models()
@@ -281,6 +294,8 @@ def create_app(load_model: bool = True, embedder: Optional[Callable] = None, loa
             tagger_v2_loaded=state["tagger_v2"] is not None,
             tagger_v2_message=state["tagger_v2_message"],
             tagger_v2_selective_loaded=state["tagger_v2s"] is not None,
+            xlmr_loaded=state["xlmr"] is not None,
+            xlmr_message=state["xlmr_message"],
             rate_model_loaded=state["rates"],
         )
 
@@ -290,12 +305,14 @@ def create_app(load_model: bool = True, embedder: Optional[Callable] = None, loa
                  "rules_tagger": ("tagger", "The trained tagger is not available, so only the rules were used."),
                  "rules_tagger_v2": ("tagger_v2", "The new tagger is not available, so only the rules were used."),
                  "rules_tagger_v2_selective": ("tagger_v2s", "The field-selective tagger is not available, so only the "
-                                                             "rules were used.")}
+                                                             "rules were used."),
+                 "rules_xlmr": ("xlmr", "The transformer tagger is not available (it waits for training), so only "
+                                        "the rules were used.")}
         if mode in needs and state[needs[mode][0]] is None:
             return "rules", needs[mode][1], {}
         if mode == "rules_model":
             return mode, None, {"model": state["embed"]}
-        if mode in ("rules_tagger", "rules_tagger_v2", "rules_tagger_v2_selective"):
+        if mode in ("rules_tagger", "rules_tagger_v2", "rules_tagger_v2_selective", "rules_xlmr"):
             return mode, None, {"tagger": state[needs[mode][0]]}
         return mode, None, {}
 
