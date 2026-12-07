@@ -26,8 +26,11 @@ API_OPENAPI = "http://127.0.0.1:8001/openapi.json"
 NOT_AVAILABLE = "not available"
 
 USE_CASES = [
-    {"name": "UC 2.2 Inquiry Extractor (EN / FR / DE)", "status": "built"},
-    {"name": "UC 2.1 Hotel Rate Prediction (first version)", "status": "first version"},
+    {"name": "UC 2.2 Inquiry Extractor (EN / FR / DE)",
+     "status": "built: rules, two trained taggers, schema 1.0, API with Docker; transformer tagger waits for "
+               "Colab approval"},
+    {"name": "UC 2.1 Hotel Rate Prediction (first version)",
+     "status": "first version complete: locked test, calibrated range, follow-up tests; next needs Kenexoft data"},
     {"name": "Common Use Case: Special Occasion Journey Planner (C2)",
      "status": "done, all 8 steps: planner, review page, API endpoint, test results, better timing, "
                "price guide from UC 2.1, final docs"},

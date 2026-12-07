@@ -1,6 +1,6 @@
 # UC 2.2 Inquiry Extractor (EN / FR / DE): Results
 
-First version: 30 October 2026. Last updated: 3 November 2026.
+First version: 30 October 2026. Last updated: 7 December 2026 (last two sections).
 
 ## 1. What was built
 
@@ -511,3 +511,66 @@ Span F1 per label (exact spans, as filtered in the app):
 | ALL | 0.19 | 0.94 | 0.02 | 0.97 | 0.01 | 0.97 |
 
 Synthetic test enquiries: en 43, fr 30, de 28. This split is small, so single labels can move a lot.
+
+## December 2026: trip dates across months and missed occasion wordings
+
+These problems were seen while building the occasion planner, not on held-out set 1. Held-out set 1 was
+not used for these changes and was not run again, so its only real number is still the first rules-only
+run (0.81 / 0.88 / 0.86).
+
+What changed (`dates.py`, `lexicon.py`):
+- Month-to-month trips are read: "from March to May", "March to May 2027", "de mars à mai 2027",
+  "von März bis Mai", "between October and December 2027", "entre novembre et janvier",
+  "zwischen Februar und April". A year written once covers both ends; when the trip runs over New Year
+  the start year is not written, so it is left empty.
+- When two dates are joined by "to", "bis", "au" and so on, they are taken as the trip, even when
+  another date comes first ("my birthday is on 1 April; the trip runs from 29 March to 7 April 2027").
+- Occasion wordings: "noces de perle / de rubis / de diamant" (only "noces d'or" style was read before),
+  "golden / silver / ruby / pearl / diamond wedding", "aura 18 ans" (not "aura 20 ans d'expérience"),
+  "part à la retraite" (not "je suis à la retraite"), "wird am 21. Januar 50", "ich werde im März 60",
+  "Studienabschluss / Schulabschluss".
+
+Checks:
+- **Gold set:** exactly the same results as before (42 field errors, same metrics). The gold set was
+  tuned on earlier, so this only shows that nothing broke.
+- **New example sentences, not blind:** 22 sentences (dates and occasions, English, French and German),
+  written for this check and kept in `data/uc2_inquiries/new_examples/` (not in git). They were first
+  checked against the gold, held-out and corrections sets and the occasion test set (hashes only); one
+  sentence was too close and was reworded. The labels were written before the changes, by the person who
+  then made them, so the numbers are optimistic:
+
+| New examples, not blind (22) | Before | After |
+|---|---|---|
+| Trip start | 9 / 22 | 18 / 22 |
+| Trip end | 13 / 22 | 22 / 22 |
+| Occasion | 14 / 22 | 22 / 22 |
+
+Still wrong: a month or date that belongs to the occasion is read as the trip date when it is the only
+date in the text ("Mon mari part à la retraite en juin", "Meine Frau wird am 21. Januar 50", "Ich werde
+im März 60"); and "Fly out on 3 May and back on 17 May 2027" does not give the start date the year.
+
+Run the check: `python -m src.uc2_extractor.new_examples`.
+
+## Status: what is finished and what is left (7 December 2026)
+
+Phases agreed on 6 November 2026:
+
+| Phase | What | Status |
+|---|---|---|
+| 0-1 | Audit and inventory | done |
+| 2 | Labels and data (label scheme, datasheet, converters, synthetic generator) | done |
+| 3 | Fine-tuned multilingual transformer tagger (XLM-RoBERTa) | **not started: waiting for Colab approval** (no GPU here, PyTorch not installed). The two CRF taggers are the trained-model baselines. |
+| 4 | Hybrid pipeline: rules first, trained tagger fills gaps; schema 1.0 frozen | done. `docs/uc2_profile_schema_1.0.json` (written by `python -m src.uc2_extractor.export_schema`); a test fails if the profile model changes without a new version. |
+| 5 | Service | done: the API (`app/uc2_api.py`), a `Dockerfile` for it (code only; models are mounted, data never goes in), a test workflow for GitHub (`.github/workflows/tests.yml`; tests that need data or models are skipped there), and a PostgreSQL design note (`docs/postgres_design_note.md`, not built). The Docker image has not been built on this computer yet (Docker Desktop was not running). |
+| 6 | Evaluation and docs | done for everything that can be measured now. The next real number needs held-out set 2. |
+
+Run the API in Docker (PowerShell, from the project root, with Docker Desktop running):
+
+```
+docker build -t kenexoft-api .
+docker run --rm -p 127.0.0.1:8001:8001 -v "${PWD}\models:/app/models:ro" kenexoft-api
+```
+
+What is left needs people or approvals from outside the project (section 8): held-out set 2 from
+colleagues, scored once; label checks; a native French and German check; a second annotator; agreed
+budget bands; Colab approval for phase 3; and an agreement on how real enquiries may be stored.

@@ -123,7 +123,7 @@ What went wrong (from the error list; the test set was not changed after scoring
 - **Trip dates across two months** ("28 March to 6 April", "du 28 avril au 8 mai") are not read by UC 2.2, so the trip dates and the occasion date get mixed up.
 - **Wording outside the UC 2.2 word lists** was missed: "aura 18 ans", "pars à la retraite", "wird am 21. Januar 50", "Abschluss"; and person words such as "I", "son", "her", "girlfriend", "Freundin" (read as friend).
 
-The timing and person-word problems were worked on afterwards (next section). The trip dates across two months and the UC 2.2 word lists were not changed, because that would move the UC 2.2 held-out numbers. The numbers above are still the only test result for the planner: the set is not scored again, so they do not show the later changes.
+The timing and person-word problems were worked on afterwards (next section). The trip dates across two months and the missed occasion wordings were then fixed in UC 2.2 itself (see the December 2026 section of `docs/uc2_results.md`). The numbers above are still the only test result for the planner: the set is not scored again, so they do not show the later changes.
 
 Compare with UC 2.2's real number for the occasion field (held-out set 1, rules only, first run): precision 1.00, recall 0.40. The much higher recall here (0.88) is most likely because this set was written by someone who knows the word lists. This is why the travel manager can still set the occasion by hand.
 
@@ -184,7 +184,7 @@ Example output, one enquiry (not a measured result): "My husband turns 50 on 14 
 ## Open items
 
 - A blind check of the planner: enquiries written by colleagues (for example together with UC 2.2 held-out set 2), scored once.
-- UC 2.2: read trip dates across two months ("28 March to 6 April") and the occasion wordings it misses ("aura 18 ans", "noces de perle"). Not changed yet, because it moves the UC 2.2 held-out numbers.
+- UC 2.2: a month or date that belongs to the occasion is still read as the trip date when it is the only date in the enquiry ("part à la retraite en juin").
 - Kenexoft's own hotel rate data, so the price guide can be about South Asian luxury hotels; until then it stays a rough guide.
 - The travel team to check the experience list, the place lookup and the stay-type match.
 - A native French and German check of the word lists.

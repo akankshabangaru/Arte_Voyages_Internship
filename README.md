@@ -4,8 +4,8 @@ This repository holds three AI/ML use cases built during an internship at Kenexo
 
 | Use case | Status |
 |---|---|
-| UC 2.1 Hotel Rate Prediction (first version) | first version |
-| UC 2.2 Inquiry Extractor (EN / FR / DE) | built |
+| UC 2.1 Hotel Rate Prediction (first version) | first version complete |
+| UC 2.2 Inquiry Extractor (EN / FR / DE) | built; transformer tagger waits for Colab approval |
 | Common Use Case: Special Occasion Journey Planner (C2) | done (all 8 steps) |
 
 ## UC 2.1 Hotel Rate Prediction (first version)
@@ -22,6 +22,8 @@ python app/uc21_rate_demo.py            (then open http://localhost:8003)
 ```
 
 The API below also serves the rate model at `POST /rates/predict`.
+
+Two follow-up ideas were tested on the 2016 validation slice only (`python -m src.uc21_rates.experiments`): booking-pace (demand) signals and a price-level adjustment between years. Neither helped, so the saved model is unchanged; see section 11 of `docs/uc21_results.md`. The next step needs Kenexoft's own rate data.
 
 ## UC 2.2 Inquiry Extractor (EN / FR / DE)
 
@@ -72,6 +74,15 @@ A small FastAPI app wraps the extractor. It listens on this computer only and ne
 ```
 python app/uc2_api.py
 ```
+
+It can also run in Docker (Docker Desktop must be running; models are mounted, data never goes into the image):
+
+```
+docker build -t kenexoft-api .
+docker run --rm -p 127.0.0.1:8001:8001 -v "${PWD}\models:/app/models:ro" kenexoft-api
+```
+
+The profile format is frozen as version 1.0 in `docs/uc2_profile_schema_1.0.json` (JSON Schema). A test checks that the code still matches it. How the profiles and reviews could later be stored in PostgreSQL is described in `docs/postgres_design_note.md` (design only, not built).
 
 - `GET /health` says whether the optional model and the trained tagger are loaded.
 - `POST /extract` takes `{"text": "...", "mode": "rules"}`, `"mode": "rules_model"`, `"mode": "rules_tagger"` or `"mode": "rules_tagger_v2"`. It returns the validated client profile: values, flags, the text each value came from, and whether each value came from a rule, the model or a tagger (`crf`).

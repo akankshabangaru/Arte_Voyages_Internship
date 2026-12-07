@@ -11,7 +11,7 @@ Last updated: 7 December 2026.
 | Code | `src/uc2_extractor/` | `src/uc21_rates/` | `src/common_occasion/` |
 | Data | MASSIVE, Taskmaster-2 (both CC BY 4.0), 900 synthetic enquiries | Hotel Booking Demand (CC BY 4.0) | Uses UC 2.2's output; its own experience list |
 | Results | `docs/uc2_results.md` | `docs/uc21_results.md` | `docs/common_occasion_planner.md` |
-| Status | built | first version | done (all 8 steps) |
+| Status | built (transformer tagger waits for Colab approval) | first version complete | done (all 8 steps) |
 
 Attribution for all datasets is in `NOTICE`. Data and trained models are never stored in git.
 
@@ -37,6 +37,9 @@ Diagrams: `python docs/diagrams/make_use_cases.py` and `python docs/diagrams/mak
 - Modes: rules only, rules + model, rules + tagger, rules + new tagger, rules + new tagger (field-selective).
 - Real number (held-out set 1, rules only, scored once): F1 en 0.81 / fr 0.88 / de 0.86.
 - All later results on the gold set and held-out set 1 are optimistic. Adding the taggers did not reduce errors (held-out set 1: rules 74, rules + v2 76 field errors).
+- December 2026: trip dates across months ("from March to May", "28 March to 6 April" next to a birthday date) and missed occasion wordings ("noces de perle", "aura 18 ans"). Gold set unchanged; checked on 22 new example sentences (new examples, not blind): trip start 9 -> 18, trip end 13 -> 22, occasion 14 -> 22 of 22. Held-out set 1 was not used.
+- Profile format frozen as schema 1.0 (`docs/uc2_profile_schema_1.0.json`); API Dockerfile; test workflow for GitHub; PostgreSQL design note (not built).
+- Not done: the XLM-RoBERTa tagger (needs Colab approval) and held-out set 2 (needs colleagues).
 
 ## 4. UC 2.1 Hotel Rate Prediction
 
@@ -45,6 +48,8 @@ Diagrams: `python docs/diagrams/make_use_cases.py` and `python docs/diagrams/mak
 - 10-90% price range, calibrated with conformalized quantile regression: held 71.0% of 2017 rates (target 80%).
 - "Why this price?" what-if shows how each input moves a prediction.
 - European data from two Portuguese hotels: this proves the method, not South Asian luxury prices.
+- Follow-up tests on the 2016 validation slice only (not the 2017 test set): booking-pace signals (MAE 19.01 against 18.96 EUR) and a price-level adjustment between years (23.73 EUR) did not help, so the model is unchanged.
+- The first version is complete. Used by the occasion planner for its price guide.
 
 ## 5. Common Use Case: Special Occasion Journey Planner (C2)
 
