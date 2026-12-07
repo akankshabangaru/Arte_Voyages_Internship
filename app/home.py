@@ -29,7 +29,8 @@ USE_CASES = [
     {"name": "UC 2.2 Inquiry Extractor (EN / FR / DE)", "status": "built"},
     {"name": "UC 2.1 Hotel Rate Prediction (first version)", "status": "first version"},
     {"name": "Common Use Case: Special Occasion Journey Planner (C2)",
-     "status": "6 of 8 steps: planner, review page, API endpoint, first test results"},
+     "status": "done, all 8 steps: planner, review page, API endpoint, test results, better timing, "
+               "price guide from UC 2.1, final docs"},
 ]
 CARDS = [
     {"key": "extractor", "title": "2.2 Inquiry Extractor", "port": 8000, "open": "/", "check": "/",
@@ -39,7 +40,8 @@ CARDS = [
     {"key": "rates", "title": "Hotel Rate Prediction", "port": 8003, "open": "/", "check": "/",
      "description": "Estimates a reference nightly rate and a price range for a hotel booking."},
     {"key": "occasion", "title": "Special Occasion Planner (C2)", "port": 8005, "open": "/", "check": "/",
-     "description": "Finds the occasion in an enquiry and drafts experiences for the travel manager to review."},
+     "description": "Finds the occasion in an enquiry and drafts experiences for the travel manager to review, "
+                    "with a rough price guide from the hotel rate model."},
     {"key": "api", "title": "API docs", "port": 8001, "open": "/docs", "check": "/health",
      "description": "The local API for all three use cases, with interactive documentation."},
 ]

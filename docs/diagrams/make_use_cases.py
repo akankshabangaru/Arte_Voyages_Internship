@@ -34,7 +34,8 @@ COMMON = [
     ("2. Occasion details", ["milestone (50th, 25th)", "who it is for", "date of the occasion", "during the trip? which day"], BLUE),
     ("3. Experience list", ["checked format", "labels from UC 2.2", "ideas for every", "destination and occasion"], GREEN),
     ("4. Match + rank", ["occasion + place", "fixed points, not tuned", "reasons quote the enquiry", "draft for travel manager"], PURPLE),
-    ("5. Review + results", ["review page + API", "test set, scored once:", "occasion F1 0.94", "timing 0.43 (weakest)"], ORANGE),
+    ("5. Review, price, results", ["review page + API", "price guide from UC 2.1", "test, scored once: F1 0.94",
+                                   "timing 0.43 (improved later)"], ORANGE),
 ]
 
 
@@ -64,7 +65,7 @@ ax.axis("off")
 ax.text(10.5, 11.7, "Kenexoft AI/ML: two specific use cases and one common use case", ha="center", fontsize=19, weight="bold")
 row(ax, 10.9, "UC 2.2  Inquiry Extractor (EN / FR / DE)", UC22)
 row(ax, 7.4, "UC 2.1  Hotel Rate Prediction (first version)", UC21)
-row(ax, 3.9, "Common Use Case  Special Occasion Journey Planner (C2), built on UC 2.2, 6 of 8 steps", COMMON)
+row(ax, 3.9, "Common Use Case  Special Occasion Journey Planner (C2), built on UC 2.2 and UC 2.1, all 8 steps done", COMMON)
 ax.text(10.5, 0.2, "Public and synthetic data only, no client messages. Numbers come from the project's results files.",
         ha="center", fontsize=11, color="#555")
 fig.savefig(OUT, dpi=150, bbox_inches="tight", facecolor="white")

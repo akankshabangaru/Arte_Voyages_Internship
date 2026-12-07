@@ -64,6 +64,9 @@ def test_page_is_safe_and_lists_samples_and_progress(tmp_path):
     assert "Special Occasion Journey Planner" in page and "Experience list" in page
     assert all(s["label"] in page for s in demo.SAMPLES)
     assert "</script>" not in page.split("const STATE = ", 1)[1].split(";\n", 1)[0]
+    # all 8 steps are done
+    assert all(status == "done" for _, status in demo.PROGRESS)
+    assert [step for step, _ in demo.PROGRESS if step[0].isdigit()][-1].startswith("8.")
 
 
 def test_results_table_reads_the_single_scoring_and_says_when_there_is_none(tmp_path):

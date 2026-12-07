@@ -65,17 +65,20 @@ PROGRESS = [
     ("4. Matching and ranking with reasons", "done"),
     ("5. Review screen (this page) and API endpoint", "done"),
     ("6. Evaluation on a synthetic test set, scored once", "done"),
-    ("7. Price indication from UC 2.1", "not started"),
-    ("8. Final docs and hand-over", "not started"),
+    ("Better timing and who (checked on new examples, not blind)", "done"),
+    ("7. Price indication from UC 2.1", "done"),
+    ("8. Final docs and hand-over", "done"),
 ]
 
 INFO = {
     "results": "Read from the single scoring of 36 synthetic enquiries written after the planner was built (not "
-               "blind). The set is frozen and is never scored again. Timing is the weakest part: the planner only "
-               "says 'during the trip' when it finds a date inside the trip dates.",
+               "blind). The set is frozen and is never scored again. Timing was the weakest part; it was improved "
+               "afterwards and checked only on new example sentences (not blind), so these numbers do not show "
+               "that change.",
     "understood": "Read by the UC 2.2 Inquiry Extractor (rules only), then the planner works out the milestone, "
-                  "who the occasion is for, its date and whether it falls during the trip. Nothing is guessed: "
-                  "what is not written stays empty.",
+                  "who the occasion is for, its date and whether it falls during the trip (from its date, the "
+                  "trip dates for Christmas or New Year, or words such as 'we'll celebrate it in Goa'). Nothing "
+                  "is guessed: what is not written stays empty.",
     "points": "Points are fixed rules, set before any testing: made for this occasion 3, suits any celebration 1; "
               "same place or inside the requested area 3, wider area 2; each shared interest or accommodation 1. "
               "Being in the same country is not enough.",

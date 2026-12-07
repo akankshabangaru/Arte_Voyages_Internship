@@ -48,7 +48,7 @@ def test_home_numbers_come_from_the_results_files_and_missing_files_say_so(tmp_p
     page = home.render_page(numbers).decode("utf-8")
     assert "innerHTML" not in page and "document.write" not in page
     assert all(f'"port": {c["port"]}' in page for c in home.CARDS)
-    assert "Common Use Case: Special Occasion Journey Planner (C2)" in page and "6 of 8 steps" in page
+    assert "Common Use Case: Special Occasion Journey Planner (C2)" in page and "all 8 steps" in page
     assert 'mode: "no-cors"' in page
 
 

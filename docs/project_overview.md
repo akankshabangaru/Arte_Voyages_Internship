@@ -1,7 +1,7 @@
 # Project Overview
 
 Kenexoft AI/ML internship project. Two specific use cases, built separately, and one common use case built on top of them. Public and synthetic data only.
-Last updated: 27 November 2026.
+Last updated: 7 December 2026.
 
 ## 1. The use cases
 
@@ -11,7 +11,7 @@ Last updated: 27 November 2026.
 | Code | `src/uc2_extractor/` | `src/uc21_rates/` | `src/common_occasion/` |
 | Data | MASSIVE, Taskmaster-2 (both CC BY 4.0), 900 synthetic enquiries | Hotel Booking Demand (CC BY 4.0) | Uses UC 2.2's output; its own experience list |
 | Results | `docs/uc2_results.md` | `docs/uc21_results.md` | `docs/common_occasion_planner.md` |
-| Status | built | first version | 6 of 8 steps |
+| Status | built | first version | done (all 8 steps) |
 
 Attribution for all datasets is in `NOTICE`. Data and trained models are never stored in git.
 
@@ -54,7 +54,9 @@ Diagrams: `python docs/diagrams/make_use_cases.py` and `python docs/diagrams/mak
 - Always a draft for the travel manager. The occasion can be set by hand, because UC 2.2 misses many occasions (real recall for the occasion field: 0.40).
 - Demo and review page on port 8005; API endpoint POST /occasion/plan.
 - Synthetic test set (36 enquiries), scored once, not blind: occasion found P 1.00 / R 0.88 / F1 0.94; milestone 0.93, date 0.77, who 0.73, timing 0.43 (the weakest part).
-- Not done yet: the UC 2.1 price link and final docs.
+- After that scoring, timing and "who" were improved ("we'll celebrate it in Goa", a proposal or surprise on the trip, family reunion, Christmas and New Year inside the trip dates; "I", "his/her", girlfriend, Freundin). Checked only on 38 new example sentences (new examples, not blind, optimistic): timing 15 -> 36 of 38, who 28 -> 36 of 38. The frozen test set was not scored again.
+- Uses UC 2.1 too: suggestions linked to a hotel stay show a rough nightly rate and range in EUR, built from the enquiry, with the defaults listed. The model learned from two Portuguese hotels, so it is a guide, not a quote; without the model files it says "price not available".
+- All 8 steps are done. Details, limits and open items: `docs/common_occasion_planner.md`.
 
 ## 6. Open items
 
@@ -64,4 +66,4 @@ See `docs/roadmap.md`. Main ones:
 - XLM-RoBERTa tagger on Colab (waiting for approval).
 - Demand (booking-pace) signals for hotel rates; price-level drift between years.
 - Kenexoft's own data and real budget bands (current bands are placeholders).
-- Common use case: better timing ("celebrate it in Goa"), the UC 2.1 price link.
+- Common use case: a blind check on enquiries written by colleagues; Kenexoft hotel rates for the price guide.
