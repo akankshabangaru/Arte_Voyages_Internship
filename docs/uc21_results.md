@@ -1,6 +1,6 @@
 # UC 2.1 Hotel Rate Prediction (first version): Results
 
-Date: 13 November 2026
+Date: 13 November 2026 (sections 11 and 12 added 7 December 2026)
 
 ## 1. What this is
 
@@ -261,3 +261,42 @@ fingerprint and refuses a second run). It was scored once, on 2026-11-13 at 18:3
 The calibrated range is better but still below 80% on 2017. The method only promises its coverage when new
 bookings behave like the calibration bookings, and 2017 prices were higher than 2016 prices (section 7).
 The demo and the API now show the calibrated range. The point rate and the MAE/MAPE results are unchanged.
+
+## 11. Follow-up experiments: booking pace and price drift (validation slice only)
+
+Two ideas from the "next" list were tested on 7 December 2026 with `python -m src.uc21_rates.experiments`.
+The 2017 test set was not used: the script drops 2017 rows before anything else. Every model was fitted on
+arrivals before 2016-09-01 (36,764 rows) and checked on 2016-09-01 to 2016-12-31 (12,016 rows), with the
+same boosting settings as before. This is the slice the settings were chosen on, so these are validation
+numbers, not test numbers. Each idea was tried once, in the form written down before the run.
+
+- **Booking pace (demand):** the number of bookings the hotel already held for the same arrival date on the
+  day the booking was made (only bookings made by then, minus those already cancelled by then).
+- **Price level between years:** rates divided by a per-hotel index (2015 = 1; 2016 = median rate in
+  July-August 2016 / July-August 2015, the only months seen in both years before the slice: City 1.42,
+  Resort 1.30), then the prediction multiplied back by the 2016 index.
+
+| Validation slice (Sep-Dec 2016) | MAE (EUR) | Mean error (EUR) | 10-90% range held |
+|---|---|---|---|
+| Current features (same as the saved model) | 18.96 | +10.97 | 72.8% |
+| Plus booking pace | 19.01 | +10.34 | 73.3% |
+| Price level adjustment | 23.73 | -17.09 | 61.4% |
+
+(Mean error = actual - predicted; above 0 means the predictions are too low.)
+
+What this shows:
+- Booking pace did not help (19.01 against 18.96 EUR). It would also not be known for a Kenexoft enquiry,
+  because it needs the hotel's live bookings. It is not added.
+- The drift is real: the current model is on average about 11 EUR too low on late 2016. But the simple
+  index made it worse: an index from two summer months overshoots for the autumn. It is not added either.
+- The saved model, its locked 2017 results and the calibrated range stay as they are. Fixing the drift
+  properly needs more years of data (or a live price index), which is one more reason to use Kenexoft's own
+  rates.
+
+## 12. Status of this use case
+
+The first version is complete: data with licence and attribution, cleaning, time split, a locked test set
+scored once, three models, a calibrated range, "Why this price?" explanations, a demo page, the API
+(`POST /rates/predict`, `GET /rates/options`), the price guide in the occasion planner, and the two
+follow-up experiments above. What is left needs inputs from outside the project: Kenexoft's own rate data
+for South Asian luxury hotels, and a new test period that has never been seen.
