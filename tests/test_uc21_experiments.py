@@ -1,7 +1,8 @@
 """Tests for the hotel rate follow-up experiments (booking pace, price level). No 2017 row is ever used."""
 
+from pathlib import Path
+
 import pandas as pd
-import pytest
 
 from src.uc21_rates import experiments as X
 
@@ -53,5 +54,5 @@ def test_price_index_uses_july_august_of_both_years():
 
 
 def test_experiment_code_never_reads_the_test_lock():
-    src = (X.Path(X.__file__)).read_text(encoding="utf-8")
+    src = Path(X.__file__).read_text(encoding="utf-8")
     assert "test_lock" not in src and "split(" not in src.replace("validation_split(", "")

@@ -39,7 +39,7 @@ from pathlib import Path
 from typing import Iterable, Optional
 
 from ..schema import LANGUAGES
-from ..tagger import INFO_FILE, MIN_CONFIDENCE, MODEL_DIR, MODEL_FILE, CrfTagger, find_spans, token_features
+from ..tagger import MIN_CONFIDENCE, MODEL_DIR, MODEL_FILE, CrfTagger, find_spans, token_features
 from .common import TRAINING_DIR, read_jsonl
 from .labels import IGNORE_TAG, spans_to_bio
 

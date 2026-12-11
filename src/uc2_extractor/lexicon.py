@@ -90,13 +90,6 @@ def alternation(words) -> str:
     return "|".join(re.escape(w) for w in sorted(words, key=len, reverse=True))
 
 
-def to_number(token: str) -> int | None:
-    token = token.lower().strip()
-    if token.isdigit():
-        return int(token)
-    return NUMBER_WORDS.get(token)
-
-
 # ---------------------------------------------------------------------------
 # Field lexicons: canonical label -> regex fragments (lower case).
 # A label is reported in English whatever the language of the enquiry.
