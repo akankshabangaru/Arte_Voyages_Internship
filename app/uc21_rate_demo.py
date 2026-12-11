@@ -23,7 +23,7 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 sys.path.insert(0, str(ROOT / "app"))
 
-from uc2_info import INFO_CSS, INFO_JS  # noqa: E402
+from uc2_info import INFO_CSS, INFO_JS, nav_html  # noqa: E402
 
 from src.uc21_rates import predict as P  # noqa: E402
 from src.uc21_rates import explain as E  # noqa: E402
@@ -40,15 +40,15 @@ FEATURE_NAMES = {
     "is_repeated_guest": "Repeat guest", "babies": "Babies", "arrival_weekday": "Arrival weekday",
     "distribution_channel": "Channel",
 }
-MEAL_NAMES = {"BB": "BB - bed and breakfast", "HB": "HB - half board", "FB": "FB - full board", "SC": "SC - no meals"}
-CHANNEL_NAMES = {"TA/TO": "TA/TO - travel agent or tour operator", "GDS": "GDS - global distribution system"}
+MEAL_NAMES = {"BB": "Bed and breakfast", "HB": "Half board", "FB": "Full board", "SC": "No meals"}
+CHANNEL_NAMES = {"TA/TO": "Travel agent / tour operator", "GDS": "Global distribution system"}
 
 PAGE = """<!DOCTYPE html>
 <html lang="en">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Hotel Rate Estimate</title>
+<title>UC 2.1 Hotel Rate Prediction</title>
 <style>
   body { font-family: Arial, Helvetica, sans-serif; font-size: 24px; line-height: 1.5; color: #111; background: #fff; margin: 0; }
   main { max-width: 1200px; margin: 0 auto; padding: 20px; }
@@ -83,7 +83,8 @@ __INFO_CSS__
 </head>
 <body>
 <main>
-  <h1>Hotel Rate Estimate</h1>
+  __NAV__
+  <h1>UC 2.1 Hotel Rate Prediction</h1>
   <p class="small">Trained on bookings at two hotels in Portugal (2015-2016 arrivals). Rates in EUR.
   A reference rate from historical data, not a live quote.</p>
   <p id="not-ready" class="error" hidden></p>
@@ -95,10 +96,10 @@ __INFO_CSS__
       <label>Nights <input id="nights" type="number" step="1" value="3" required></label>
       <label>Adults <input id="adults" type="number" step="1" value="2" required></label>
       <label>Children <input id="children" type="number" step="1" value="0" required></label>
-      <label>Room type <select id="room_type"></select></label>
+      <label>Room type (code in the data) <select id="room_type"></select></label>
       <label>Meal <select id="meal"></select></label>
       <label>Channel <select id="channel"></select></label>
-      <label>Lead time (days from booking to arrival) <input id="lead_time" type="number" step="1" value="30" required></label>
+      <label>Days booked in advance <input id="lead_time" type="number" step="1" value="30" required></label>
     </div>
     <button class="primary" id="estimate" type="submit">Estimate rate</button>
   </form>
@@ -316,7 +317,7 @@ function showMetrics(m) {
                              {text: Number(m.overall[name].mape).toFixed(1), cls: "num"}]));
   }
   const held = m.calibrated ? m.calibrated.overall.coverage : m.overall.range_10_90.coverage;
-  document.getElementById("coverage").textContent = "The real rate was inside the price range shown above for " +
+  document.getElementById("coverage").textContent = "The real rate was inside the likely price range for " +
     (held * 100).toFixed(1) + "% of these bookings.";
   const drivers = document.getElementById("drivers");
   m.top_drivers.slice(0, 5).forEach((d, i) => {
@@ -386,6 +387,7 @@ def render_page(state: dict) -> bytes:
     page = page.replace("__MEAL_NAMES__", _script_json(MEAL_NAMES))
     page = page.replace("__CHANNEL_NAMES__", _script_json(CHANNEL_NAMES))
     info_js = INFO_JS.replace("__INFO__", _script_json(info_texts(state["metrics"])))
+    page = page.replace("__NAV__", nav_html("UC 2.1 Hotel Rate Prediction"))
     page = page.replace("__INFO_CSS__", INFO_CSS).replace("__INFO_JS__", info_js)
     return page.encode("utf-8")
 

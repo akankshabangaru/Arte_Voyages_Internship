@@ -69,9 +69,9 @@ def test_batch_gives_one_summary_row_per_enquiry():
 # --- review and correct ---------------------------------------------------------------------
 
 
-def test_page_shows_the_save_button_and_the_counter():
+def test_page_shows_the_save_button_without_a_counter():
     page = demo.render_page(demo.SAMPLES, False, "rules only").decode("utf-8")
-    assert "Save corrections" in page and 'id="correction-count"' in page
+    assert "Save corrections" in page and "correction-count" not in page
 
 
 def test_correction_fields_match_the_gold_format():
@@ -263,3 +263,8 @@ def test_transformer_mode_shows_only_when_its_files_are_installed():
     assert handler.tagger_choice("xlmr") is False
     handler.xlmr_available = True
     assert handler.tagger_choice("xlmr") == "xlmr"
+
+
+def test_page_links_back_to_the_home_page():
+    page = demo.render_page(demo.SAMPLES, False, "rules only").decode("utf-8")
+    assert 'id="home-link"' in page and ":8004/" in page and "<h1>UC 2.2 Inquiry Extractor" in page

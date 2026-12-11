@@ -497,8 +497,8 @@ on_the_day = false
 
 [[experience]]
 id = "family-celebration-dinner"
-title = "Private dinner for the whole family at the hotel"
-summary = "A table for everyone, with a menu chosen together with the chef."
+title = "Private celebration dinner at the hotel"
+summary = "A private table for the party, with a menu chosen together with the chef."
 occasions = ["family reunion", "retirement", "graduation", "birthday", "anniversary"]
 places = ["India", "Sri Lanka", "Nepal", "Bhutan", "Maldives", "Bangladesh"]
 interests = ["food and cooking"]

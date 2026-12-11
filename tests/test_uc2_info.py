@@ -24,7 +24,7 @@ PAGE_8002 = highlight.render_page(highlight.sample_list(), "Mode").decode("utf-8
 
 
 def slots(page):
-    return set(re.findall(r'data-info-slot="(\w+)"', page.split("<script>")[0]))
+    return set(re.findall(r'data-info-slot="(\w+)"', re.sub(r"<script>.*?</script>", "", page, flags=re.S)))
 
 
 def test_every_icon_has_wording():

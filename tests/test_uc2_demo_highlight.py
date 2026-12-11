@@ -65,8 +65,8 @@ def test_page_has_a_colour_for_every_field_the_values_can_have():
 
 @pytest.mark.parametrize("item, expected", [
     ({"source": "rule", "confidence": None}, "rule"),
-    ({"source": "crf", "confidence": 0.807}, "crf 0.81"),
-    ({"source": "rule+crf", "confidence": 0.5}, "rule + crf 0.50"),
+    ({"source": "crf", "confidence": 0.807}, "tagger 0.81"),
+    ({"source": "rule+crf", "confidence": 0.5}, "rule + tagger 0.50"),
 ])
 def test_tag_text(item, expected):
     assert page.tag_text(item) == expected

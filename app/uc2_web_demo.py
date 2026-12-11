@@ -32,7 +32,7 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 sys.path.insert(0, str(ROOT / "app"))
 
-from uc2_info import INFO_CSS, info_script  # noqa: E402
+from uc2_info import INFO_CSS, info_script, nav_html  # noqa: E402
 
 from src.uc2_extractor import lexicon as lx  # noqa: E402
 from src.uc2_extractor.corrections import (  # noqa: E402
@@ -56,9 +56,9 @@ SAMPLES = [
      "text": "Anniversary trip for two, late February, we love gardens, no early mornings"},
     {"label": "French: Rajasthan",
      "text": "Nous sommes deux adultes et deux enfants, nous voulons visiter le Rajasthan pendant dix nuits"},
-    {"label": "German: 3/4 dates",
+    {"label": "German: unclear dates (3/4)",
      "text": "Wir reisen vom 3/4 bis 10/4, zwei Erwachsene, vegetarisch"},
-    {"label": "English: trained tagger fills gaps", "mode": "tagger2",
+    {"label": "English: flight to Zanzibar", "mode": "tagger2",
      "text": "We would like to fly to Zanzibar on May 9th in coach, for two people."},
 ]
 
@@ -329,7 +329,7 @@ PAGE = """<!doctype html>
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Travel Enquiry Extractor</title>
+<title>UC 2.2 Inquiry Extractor</title>
 <style>
   body { font-family: Arial, Helvetica, sans-serif; font-size: 20px; line-height: 1.45;
          color: #1a1a1a; background: #ffffff; margin: 0; }
@@ -388,7 +388,8 @@ __INFO_CSS__
 </head>
 <body>
 <main>
-  <h1>Travel Enquiry Extractor (English, French, German)</h1>
+  __NAV__
+  <h1>UC 2.2 Inquiry Extractor (English, French, German)</h1>
   <p class="small">Paste a client's travel email, or try one of the examples. The tool fills in a client profile
     and shows the words each value came from. Anything missing or unclear is listed under "Check these".</p>
   <p id="model-status" hidden></p>
@@ -407,7 +408,7 @@ __INFO_CSS__
       <label id="model-choice" hidden><input type="radio" name="mode" value="model"> rules + model</label>
     </span>
   </div>
-  <textarea id="enquiry" maxlength="20000" aria-label="Enquiry text"></textarea>
+  <textarea id="enquiry" maxlength="20000" aria-label="Enquiry text" placeholder="Paste a travel enquiry in English, French or German"></textarea>
   <div class="buttons">
     <button class="primary" id="extract">Extract</button>
     <span id="samples"></span>
@@ -441,7 +442,6 @@ __INFO_CSS__
       </p>
     </div>
   </div>
-  <p class="small">Saved corrections: <strong id="correction-count">0</strong><span data-info-slot="save"></span></p>
 
   <div id="batch" hidden>
     <table>
@@ -723,22 +723,14 @@ function renderReview() {
   }
 }
 
-async function refreshCount() {
-  try {
-    const res = await fetch("/corrections_count");
-    document.getElementById("correction-count").textContent = String((await res.json()).count);
-  } catch (err) { /* the counter is only informative */ }
-}
-
 async function saveCorrections() {
   const out = document.getElementById("save-status");
   if (!lastRequest || !reviewValues) { out.textContent = "Extract an enquiry first."; return; }
   out.className = "";
   out.textContent = "Saving\\u2026";
   try {
-    const data = await post("/save_correction", {text: lastRequest.text, mode: lastRequest.mode, corrected: reviewValues});
-    document.getElementById("correction-count").textContent = String(data.count);
-    out.textContent = "Saved.";
+    await post("/save_correction", {text: lastRequest.text, mode: lastRequest.mode, corrected: reviewValues});
+    out.textContent = "Saved on this computer.";
     out.className = "saved";
   } catch (err) {
     out.textContent = err.message;
@@ -753,7 +745,6 @@ document.getElementById("reset-corrections").addEventListener("click", () => {
   document.getElementById("save-status").textContent = "";
   renderReview();
 });
-refreshCount();
 
 function cell(text) { return text ? el("td", text) : el("td", "\\u2014", "empty"); }
 
@@ -844,6 +835,7 @@ def render_page(samples: list[dict], model_available: bool, model_message: str,
     page = page.replace("__MODEL__", _script_json({"available": model_available, "message": model_message}))
     page = page.replace("__TAGGER__", _script_json({"available": tagger_available, "message": tagger_message}))
     page = page.replace("__FIELDS__", _script_json(CORRECTION_FIELDS))
+    page = page.replace("__NAV__", nav_html("UC 2.2 Inquiry Extractor"))
     page = page.replace("__INFO_CSS__", INFO_CSS).replace("__INFO_JS__", info_script(_script_json))
     page = page.replace("__TAGGER2__", _script_json({"available": tagger2_available, "message": tagger2_message}))
     page = page.replace("__TAGGER2S__", _script_json({"available": tagger2s_available}))

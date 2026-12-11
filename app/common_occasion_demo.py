@@ -27,7 +27,7 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 sys.path.insert(0, str(ROOT / "app"))
 
-from uc2_info import INFO_CSS, INFO_JS  # noqa: E402
+from uc2_info import INFO_CSS, INFO_JS, nav_html  # noqa: E402
 
 from src.common_occasion import evaluate as EV  # noqa: E402
 from src.common_occasion import review as R  # noqa: E402
@@ -40,21 +40,21 @@ MAX_BODY = 100_000
 
 # written for this demo; not taken from the gold or held-out sets
 SAMPLES = [
-    {"label": "EN: 50th birthday in Udaipur",
+    {"label": "English: 50th birthday in Udaipur",
      "text": "My husband turns 50 on 14 March and we will be in Udaipur from 10 to 20 March 2027 with our two "
              "kids. We love food, and I am vegetarian."},
-    {"label": "FR: 40th wedding anniversary in Kerala",
+    {"label": "French: 40th wedding anniversary in Kerala",
      "text": "Pour nos noces de rubis (40 ans de mariage !), mon épouse et moi rêvons du Kerala, du 3 au 15 "
              "novembre 2027. Au programme : cuisine locale et yoga."},
-    {"label": "DE: 25th wedding anniversary in Sri Lanka",
+    {"label": "German: 25th wedding anniversary in Sri Lanka",
      "text": "Wir feiern unseren 25. Hochzeitstag am 12. Februar und möchten vom 5. bis 19. Februar 2027 nach "
              "Sri Lanka reisen. Wir lieben Tee und Fotografie."},
-    {"label": "EN: honeymoon and a birthday in the Maldives",
+    {"label": "English: honeymoon and a birthday in the Maldives",
      "text": "Honeymoon in the Maldives, 20 Dec to 5 Jan, overwater villa please. My wife's birthday is on "
              "2 January."},
-    {"label": "EN: anniversary with children (adults-only left out)",
+    {"label": "English: anniversary with children (adults-only left out)",
      "text": "We celebrate our 30th wedding anniversary in Kerala in December with our two children, aged 8 and 11."},
-    {"label": "EN: no occasion written (set it by hand)",
+    {"label": "English: no occasion written (set it by hand)",
      "text": "Hello, we would like two weeks in Rajasthan in October, staying in palace hotels."},
 ]
 
@@ -134,8 +134,9 @@ __INFO_CSS__
 </head>
 <body>
 <main>
+  __NAV__
   <h1>Special Occasion Journey Planner</h1>
-  <p class="small">Common Use Case (C2), built on the UC 2.2 Inquiry Extractor (EN / FR / DE).
+  <p class="small">Common Use Case (C2), built on the UC 2.2 Inquiry Extractor and the UC 2.1 Hotel Rate Prediction (price guide).
     It finds birthdays, anniversaries and other milestones in a trip request and drafts personal experiences.
     A travel manager reviews every suggestion before anything reaches the client.</p>
   <p><span class="tag" id="catalogue-tag"></span><span data-info-slot="catalogue"></span></p>
@@ -434,6 +435,7 @@ def page_state(reviews_path: Path = R.REVIEWS_FILE, results_path: Path = EV.RESU
 
 def render_page(reviews_path: Path = R.REVIEWS_FILE, results_path: Path = EV.RESULTS) -> bytes:
     page = PAGE.replace("__STATE__", _script_json(page_state(reviews_path, results_path)))
+    page = page.replace("__NAV__", nav_html("Special Occasion Journey Planner"))
     page = page.replace("__INFO_CSS__", INFO_CSS).replace("__INFO_JS__", INFO_JS.replace("__INFO__", _script_json(INFO)))
     return page.encode("utf-8")
 

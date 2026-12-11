@@ -29,12 +29,12 @@ CARDS = [
                     "travelling, budget, hotel wishes, food needs and special occasions.",
      "links": [{"label": "Open", "port": 8000, "path": "/"},
                {"label": "Highlighter", "port": 8002, "path": "/"}]},
-    {"key": "rates", "title": "UC 2.1 Hotel Rate Prediction", "subtitle": "nightly rate and price range",
+    {"key": "rates", "title": "UC 2.1 Hotel Rate Prediction", "subtitle": "Nightly rate and price range",
      "port": 8003, "check": "/",
      "description": "Estimates a nightly hotel rate and a likely price range for a booking, and explains "
                     "what drives the price.",
      "links": [{"label": "Open", "port": 8003, "path": "/"}]},
-    {"key": "occasion", "title": "Special Occasion Journey Planner", "subtitle": "common use case, uses both",
+    {"key": "occasion", "title": "Special Occasion Journey Planner", "subtitle": "Common use case, built on UC 2.2 and UC 2.1",
      "port": 8005, "check": "/",
      "description": "Finds birthdays, anniversaries and other milestones in a trip request and suggests "
                     "personal experiences, with a rough price. A travel manager reviews them first.",

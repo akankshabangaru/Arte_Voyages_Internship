@@ -5,7 +5,7 @@ Run from the project root:
 
 Shows the enquiry with each extracted value highlighted in the colour of its field, using the
 text positions stored in the profile's evidence, with a colour legend and a table of values.
-The rules run first and the trained tagger fills what they left empty, as in rules_tagger mode.
+The rules run first and the trained tagger (v2) fills what they left empty, as in rules_tagger_v2 mode.
 
 The server only listens on this computer (127.0.0.1), and nothing is saved or logged. The page
 inserts enquiry text with textContent, never as HTML, so pasted text cannot run as code.
@@ -23,7 +23,7 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 sys.path.insert(0, str(ROOT / "app"))
 
-from uc2_info import INFO_CSS, info_script  # noqa: E402
+from uc2_info import INFO_CSS, info_script, nav_html  # noqa: E402
 from uc2_web_demo import MAX_CHARS, ROWS, SAMPLES, _script_json, build_rows, load_gold_sample  # noqa: E402
 
 from src.uc2_extractor.extract import extract_profile  # noqa: E402
@@ -66,7 +66,7 @@ def highlight_segments(text: str, evidence) -> list[dict]:
 
 def tag_text(item: dict) -> str:
     source, confidence = item["source"], item["confidence"]
-    names = {"rule": "rule", "crf": "crf", "rule+crf": "rule + crf", "model": "model"}
+    names = {"rule": "rule", "crf": "tagger", "rule+crf": "rule + tagger", "model": "model"}
     return f"{names[source]} {confidence:.2f}" if confidence is not None else names[source]
 
 
@@ -92,7 +92,7 @@ PAGE = """<!doctype html>
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Enquiry Highlighter</title>
+<title>UC 2.2 Inquiry Highlighter</title>
 <style>
   body { font-family: Arial, Helvetica, sans-serif; font-size: 24px; line-height: 1.5; color: #111; background: #fff; margin: 0; }
   main { max-width: 1200px; margin: 0 auto; padding: 20px; }
@@ -119,10 +119,12 @@ __INFO_CSS__
 </head>
 <body>
 <main>
-  <h1>Enquiry Highlighter</h1>
-  <textarea id="enquiry" maxlength="20000" aria-label="Enquiry text"></textarea>
+  __NAV__
+  <h1>UC 2.2 Inquiry Highlighter</h1>
+  <p class="small">Shows, in colour, which words of an enquiry the extractor used for each value.</p>
+  <textarea id="enquiry" maxlength="20000" aria-label="Enquiry text" placeholder="Paste a travel enquiry in English, French or German"></textarea>
   <div class="buttons">
-    <button class="primary" id="extract">Extract</button>
+    <button class="primary" id="extract">Highlight</button>
     <span id="samples" class="buttons" style="margin:0"></span>
   </div>
   <p class="small"><span id="status"></span><span data-info-slot="mode_highlight"></span></p>
@@ -131,7 +133,7 @@ __INFO_CSS__
     <h2>Enquiry<span data-info-slot="highlight"></span></h2>
     <div id="marked"></div>
     <h2>Values</h2>
-    <p class="small">Tags: rule<span data-info-slot="tag_rule"></span> &nbsp; crf 0.xx<span data-info-slot="tag_crf"></span></p>
+    <p class="small">Tags: rule<span data-info-slot="tag_rule"></span> &nbsp; tagger 0.xx<span data-info-slot="tag_crf"></span></p>
     <table>
       <thead><tr><th>Value</th><th>Field</th><th>Tag</th></tr></thead>
       <tbody id="rows"></tbody>
@@ -187,7 +189,7 @@ function show(data) {
     field.appendChild(document.createTextNode(r.field));
     for (const key of infoKeys(r.field, r.value)) field.appendChild(infoButton(key));
     tr.appendChild(field);
-    tr.appendChild(el("td", r.tag, r.tag.includes("crf") ? "crf" : ""));
+    tr.appendChild(el("td", r.tag, r.tag.includes("tagger") ? "crf" : ""));
     rows.appendChild(tr);
   }
   document.getElementById("result").hidden = false;
@@ -227,13 +229,14 @@ def render_page(samples: list[dict], mode: str) -> bytes:
     page = PAGE.replace("__SAMPLES__", _script_json(samples))
     page = page.replace("__COLOURS__", _script_json(COLOURS))
     page = page.replace("__MODE__", _script_json(mode))
+    page = page.replace("__NAV__", nav_html("UC 2.2 Inquiry Highlighter"))
     page = page.replace("__INFO_CSS__", INFO_CSS).replace("__INFO_JS__", info_script(_script_json))
     return page.encode("utf-8")
 
 
 class Handler(BaseHTTPRequestHandler):
     page: bytes = b""
-    use_tagger: bool = False
+    use_tagger = False  # "v2" when the trained tagger is loaded
 
     def _send(self, status: int, body: bytes, content_type: str) -> None:
         self.send_response(status)
@@ -277,9 +280,9 @@ def main(argv=None) -> int:
     args = parser.parse_args(argv)
     if hasattr(sys.stdout, "reconfigure"):
         sys.stdout.reconfigure(encoding="utf-8")
-    available, message = check_tagger()
+    available, message = check_tagger("v2")
     mode = "Mode: rules + trained tagger" if available else "Mode: rules only (trained tagger not available)"
-    Handler.use_tagger = available
+    Handler.use_tagger = "v2" if available else False
     Handler.page = render_page(sample_list(), mode)
     server = ThreadingHTTPServer(("127.0.0.1", args.port), Handler)
     print(f"Enquiry highlighter running at http://localhost:{args.port}")
