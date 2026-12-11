@@ -1,58 +1,45 @@
-#Arte Voyages – AI/ML Use Cases for Luxury Travel and Tourism
+# Arte Voyages – AI/ML Use Cases for Luxury Travel and Tourism
 
-#Project Overview
+## Project Overview
 
 This repository contains AI/ML prototypes and technical documentation developed for Arte Voyages, a luxury travel and tourism initiative focused on personalised travel experiences for high-net-worth individuals (HNIs) visiting South Asia.
-The project explores itinerary intelligence, hotel rate prediction, multilingual inquiry processing, trip risk monitoring, and partner confirmation prediction to support travel planning and trip operations.
 
-#Project Modules
+This contribution focuses on itinerary intelligence, destination compatibility, travel transition analysis, and itinerary redundancy detection to support personalised and efficient travel planning.
 
-#Part 1: Itinerary Compatibility and Redundancy — Akanksha
+## Project Modules – Akanksha
 
-1.1 Multi-Country Itinerary Compatibility Checker
+### 1. Multi-Country Itinerary Compatibility Checker
 
-Validates destination sequences and route feasibility.
-Identifies unnecessary backtracking, travel-time constraints, connection issues, visa requirements, and seasonal closures.
+- Validates multi-country itinerary sequences and destination compatibility.
+- Analyses route feasibility and travel connections between destinations.
+- Identifies unnecessary backtracking and potential itinerary constraints.
+- Integrates upcoming flight information to support travel planning.
+- Helps assess whether a proposed itinerary is practical and well-structured.
 
-1.2 Itinerary Redundancy Detector
+### 2. Location Transition Quality Analyzer
 
-Compares proposed itineraries with previous travel history and preferences.
-Detects similar activities and classifies them as Green, Yellow, or Red to help admins manage repetitions.
+- Evaluates transitions between destinations in a proposed itinerary.
+- Analyses travel duration, transportation modes, rest time, and destination characteristics.
+- Considers traveller profiles, including age, mobility, fitness, and altitude-related factors.
+- Identifies potentially difficult or unsuitable transitions based on traveller requirements.
+- Supports itinerary input through PDF, DOCX, TXT, and CSV formats.
 
-#Part 2: Hotel Rate and Inquiry Extraction — Harsha
+### 3. Itinerary Redundancy Detector
 
-2.1 Hotel Rate Prediction and Demand Analysis
+- Compares proposed itinerary experiences with previous travel history and traveller preferences.
+- Identifies repeated or similar experiences across destinations.
+- Classifies detected redundancy using Green, Yellow, and Red indicators.
+- Helps administrators review repeated activities and make more personalised itinerary recommendations.
 
-Estimates reference nightly hotel rates using historical booking data.
-Analyses rate patterns and potential demand indicators.
+## Technologies
 
-2.2 Multilingual Travel Inquiry Information Extractor
+Depending on the module, the project uses:
 
-Extracts structured travel requirements from English, French, and German customer inquiries.
-Highlights supporting text and identifies missing or ambiguous information.
-
-Part 3: Trip Risk Monitoring and Partner Prediction — Charanjeeth
-
-3.1 Continuous Trip Risk Monitoring
-
-Monitors relevant travel advisories, hazard alerts, and news for booked trips.
-Scores potential risks and generates Green, Watch, or Act alerts.
-
-3.2 Partner Confirmation Prediction and Sequencing
-
-Estimates partner confirmation outcomes, including confirmed, declined, and no reply.
-Uses booking dependencies and predicted reliability to prioritise requests and backup arrangements.
-
-#Technologies
-
-Depending on the use case, the project uses:
-Python,
-Pandas and NumPy,
-Scikit-learn,
-Sentence Transformers and NLP,
-FastAPI,
-PostgreSQL,
-Streamlit,
-Plotly and Matplotlib,
-Git and GitHub, and
-additional libraries and data sources are selected according to individual module requirements.
+- Python
+- Pandas and NumPy
+- Scikit-learn
+- Streamlit
+- Plotly and Matplotlib
+- Flight data APIs and route datasets
+- Git and GitHub
+- Additional libraries and data sources selected according to individual module requirements.
