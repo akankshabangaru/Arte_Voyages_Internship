@@ -48,7 +48,7 @@ PAGE = """<!DOCTYPE html>
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>UC 2.1 Hotel Rate Prediction</title>
+<title>Hotel Rate Prediction</title>
 <style>
   body { font-family: Arial, Helvetica, sans-serif; font-size: 24px; line-height: 1.5; color: #111; background: #fff; margin: 0; }
   main { max-width: 1200px; margin: 0 auto; padding: 20px; }
@@ -84,7 +84,7 @@ __INFO_CSS__
 <body>
 <main>
   __NAV__
-  <h1>UC 2.1 Hotel Rate Prediction</h1>
+  <h1>Hotel Rate Prediction</h1>
   <p class="small">Trained on bookings at two hotels in Portugal (2015-2016 arrivals). Rates in EUR.
   A reference rate from historical data, not a live quote.</p>
   <p id="not-ready" class="error" hidden></p>
@@ -387,7 +387,7 @@ def render_page(state: dict) -> bytes:
     page = page.replace("__MEAL_NAMES__", _script_json(MEAL_NAMES))
     page = page.replace("__CHANNEL_NAMES__", _script_json(CHANNEL_NAMES))
     info_js = INFO_JS.replace("__INFO__", _script_json(info_texts(state["metrics"])))
-    page = page.replace("__NAV__", nav_html("UC 2.1 Hotel Rate Prediction"))
+    page = page.replace("__NAV__", nav_html("Hotel Rate Prediction"))
     page = page.replace("__INFO_CSS__", INFO_CSS).replace("__INFO_JS__", info_js)
     return page.encode("utf-8")
 

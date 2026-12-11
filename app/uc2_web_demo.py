@@ -252,11 +252,46 @@ def build_rows(p: ClientProfile) -> list[dict]:
     return rows
 
 
+# field -> (name in the legend, colour)
+COLOURS = {
+    "destination": ("Destination", "#bfdbfe"),
+    "dates": ("Dates", "#fde68a"),
+    "travellers": ("Travellers", "#bbf7d0"),
+    "budget": ("Budget", "#fecaca"),
+    "accommodation": ("Accommodation", "#ddd6fe"),
+    "flights": ("Flights", "#a5f3fc"),
+    "interests": ("Interests", "#fed7aa"),
+    "dietary": ("Diet", "#d9f99d"),
+    "occasion": ("Occasion", "#fbcfe8"),
+    "special_requests": ("Special requests", "#d6d3d1"),
+}
+ORDER = {field: i for i, field in enumerate(COLOURS)}
+
+
+def highlight_segments(text: str, evidence) -> list[dict]:
+    """Cut the text at every evidence edge. Joined together, the pieces are exactly the text.
+
+    Each piece lists the fields whose evidence covers it, so overlapping evidence is kept.
+    Evidence that does not match the text at its position is skipped.
+    """
+    spans = [(e.start, e.end, e.field) for e in evidence
+             if e.field in COLOURS and 0 <= e.start < e.end <= len(text) and text[e.start:e.end] == e.text]
+    cuts = sorted({0, len(text)} | {s[0] for s in spans} | {s[1] for s in spans})
+    pieces: list[dict] = []
+    for a, b in zip(cuts, cuts[1:]):
+        fields = sorted({f for start, end, f in spans if start <= a and b <= end}, key=ORDER.get)
+        if pieces and pieces[-1]["fields"] == fields:
+            pieces[-1]["text"] += text[a:b]
+        else:
+            pieces.append({"text": text[a:b], "fields": fields})
+    return pieces
+
+
 def build_response(text: str, use_model: bool, use_tagger: bool = False) -> dict:
     profile = extract_profile(text, model=use_model, tagger=use_tagger)
     flags = [{"field": f.field.replace("_", " "), "kind": f.kind, "message": f.message} for f in profile.flags]
     return {"rows": build_rows(profile), "flags": flags, "profile": profile.model_dump(mode="json"),
-            "values": profile_to_values(profile)}
+            "values": profile_to_values(profile), "segments": highlight_segments(text, profile.evidence)}
 
 
 def handle_save(data: Optional[dict], model_available: bool, path: Path = CORRECTIONS_FILE,
@@ -329,7 +364,7 @@ PAGE = """<!doctype html>
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>UC 2.2 Inquiry Extractor</title>
+<title>Inquiry Extractor</title>
 <style>
   body { font-family: Arial, Helvetica, sans-serif; font-size: 20px; line-height: 1.45;
          color: #1a1a1a; background: #ffffff; margin: 0; }
@@ -382,6 +417,11 @@ PAGE = """<!doctype html>
   .addbox button { font-size: 16px; padding: 4px 10px; }
   .hint { font-size: 15px; color: #666; }
   .saved { font-weight: bold; color: #1d6b2c; }
+  .legend { display: flex; flex-wrap: wrap; gap: 8px; list-style: none; padding: 0; margin: 8px 0 10px; }
+  .legend li { padding: 2px 10px; border-radius: 4px; font-size: 16px; }
+  #marked { white-space: pre-wrap; line-height: 1.8; padding: 12px 16px; border: 1px solid #ccc; border-radius: 6px;
+            background: #fcfcfc; }
+  mark { color: #111; padding: 2px 3px; border-radius: 4px; }
   footer { margin-top: 32px; padding-top: 12px; border-top: 1px solid #ccc; color: #555; font-size: 17px; }
 __INFO_CSS__
 </style>
@@ -389,9 +429,9 @@ __INFO_CSS__
 <body>
 <main>
   __NAV__
-  <h1>UC 2.2 Inquiry Extractor (English, French, German)</h1>
+  <h1>Inquiry Extractor (English, French, German)</h1>
   <p class="small">Paste a client's travel email, or try one of the examples. The tool fills in a client profile
-    and shows the words each value came from. Anything missing or unclear is listed under "Check these".</p>
+    and highlights the words each value came from. Anything missing or unclear is listed under "Check these".</p>
   <p id="model-status" hidden></p>
 
   <div class="controls">
@@ -416,6 +456,10 @@ __INFO_CSS__
   <p id="status"></p>
 
   <div id="single" hidden>
+    <h2>Words used from the enquiry<span data-info-slot="highlight"></span></h2>
+    <ul id="legend" class="legend"></ul>
+    <div id="marked"></div>
+    <h2>Client profile</h2>
     <p class="small">Tags: <span class="tag rule">rule</span><span data-info-slot="tag_rule"></span>
       <span class="tag crf">tagger 0.xx</span><span data-info-slot="tag_crf"></span></p>
     <table>
@@ -466,6 +510,7 @@ const SCORES = __SCORES__;
 const MODEL = __MODEL__;
 const TAGGER = __TAGGER__;
 const FIELDS = __FIELDS__;
+const COLOURS = __COLOURS__;
 const TAGGER2 = __TAGGER2__;
 const TAGGER2S = __TAGGER2S__;
 const XLMR = __XLMR__;
@@ -576,6 +621,12 @@ for (const s of SAMPLES) {
   sampleSpan.appendChild(b);
   sampleSpan.appendChild(document.createTextNode(" "));
 }
+// ?sample=N opens the page with example N already extracted (handy for a demo link)
+const sampleNo = new URLSearchParams(location.search).get("sample");
+if (sampleNo !== null && /^[0-9]+$/.test(sampleNo)) {
+  const sampleButton = sampleSpan.querySelectorAll("button")[Number(sampleNo)];
+  if (sampleButton && !sampleButton.disabled) sampleButton.click();
+}
 
 // scores
 const scoreBox = document.getElementById("scores");
@@ -595,7 +646,28 @@ for (const [key, cls] of [["real", "real"]]) {
   scoreBox.appendChild(table);
 }
 
+function showMarked(segments) {
+  const marked = document.getElementById("marked");
+  marked.replaceChildren();
+  for (const piece of segments) {
+    if (!piece.fields.length) { marked.appendChild(document.createTextNode(piece.text)); continue; }
+    const mark = el("mark", piece.text);
+    mark.style.background = COLOURS[piece.fields[0]][1];
+    if (piece.fields.length > 1) mark.style.borderBottom = "4px solid " + COLOURS[piece.fields[1]][1];
+    mark.title = piece.fields.map(f => COLOURS[f][0]).join(", ");
+    marked.appendChild(mark);
+  }
+}
+
+const legendList = document.getElementById("legend");
+for (const [name, colour] of Object.values(COLOURS)) {
+  const li = el("li", name);
+  li.style.background = colour;
+  legendList.appendChild(li);
+}
+
 function showSingle(data) {
+  showMarked(data.segments || []);
   const tbody = document.getElementById("rows");
   tbody.replaceChildren();
   for (const r of data.rows) {
@@ -610,7 +682,7 @@ function showSingle(data) {
       if (i) src.appendChild(document.createTextNode("  \\u00b7  "));
       src.appendChild(document.createTextNode("\\u201c" + ev.text + "\\u201d"));
       if (ev.source === "model") src.appendChild(el("span", "model", "tag model"));
-      if (ev.source === "crf") src.appendChild(el("span", "crf", "tag crf"));
+      if (ev.source === "crf") src.appendChild(el("span", "tagger", "tag crf"));
     });
     tr.appendChild(src);
     tbody.appendChild(tr);
@@ -835,7 +907,8 @@ def render_page(samples: list[dict], model_available: bool, model_message: str,
     page = page.replace("__MODEL__", _script_json({"available": model_available, "message": model_message}))
     page = page.replace("__TAGGER__", _script_json({"available": tagger_available, "message": tagger_message}))
     page = page.replace("__FIELDS__", _script_json(CORRECTION_FIELDS))
-    page = page.replace("__NAV__", nav_html("UC 2.2 Inquiry Extractor"))
+    page = page.replace("__COLOURS__", _script_json(COLOURS))
+    page = page.replace("__NAV__", nav_html("Inquiry Extractor"))
     page = page.replace("__INFO_CSS__", INFO_CSS).replace("__INFO_JS__", info_script(_script_json))
     page = page.replace("__TAGGER2__", _script_json({"available": tagger2_available, "message": tagger2_message}))
     page = page.replace("__TAGGER2S__", _script_json({"available": tagger2s_available}))
@@ -888,7 +961,7 @@ class Handler(BaseHTTPRequestHandler):
         return data if isinstance(data, dict) else None
 
     def do_GET(self) -> None:
-        if self.path in ("/", "/index.html"):
+        if self.path.split("?", 1)[0] in ("/", "/index.html"):   # "/?sample=0" opens an example
             self._send(200, self.page, "text/html; charset=utf-8")
         elif self.path == "/corrections_count":
             self._json(200, {"count": count_corrections(self.corrections_path)})

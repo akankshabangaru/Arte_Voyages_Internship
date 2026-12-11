@@ -63,7 +63,7 @@ INFO = {
                "blind). The set is frozen and is never scored again. Timing was the weakest part; it was improved "
                "afterwards and checked only on new example sentences (not blind), so these numbers do not show "
                "that change.",
-    "understood": "Read by the UC 2.2 Inquiry Extractor (rules only), then the planner works out the milestone, "
+    "understood": "Read by the Inquiry Extractor (rules only), then the planner works out the milestone, "
                   "who the occasion is for, its date and whether it falls during the trip (from its date, the "
                   "trip dates for Christmas or New Year, or words such as 'we'll celebrate it in Goa'). Nothing "
                   "is guessed: what is not written stays empty.",
@@ -72,13 +72,13 @@ INFO = {
               "Being in the same country is not enough.",
     "catalogue": "Experiences written for this project, for every destination and occasion the extractor knows. "
                  "No prices or supplier names: the travel team arranges the details once a suggestion is approved.",
-    "override": "The extractor misses some occasions (recall 0.40 on held-out set 1), so the travel manager can "
-                "set the occasion by hand.",
+    "override": "The extractor misses some occasions (it found 40% of them in its locked test), so the travel "
+                "manager can set the occasion by hand.",
     "review": "Approve or reject each suggestion. The review is saved on this computer only. It is a record of "
               "decisions, not training data.",
     "draft": "A starting point for a message to the client, built from the approved suggestions. Edit it before "
              "sending; it is never sent automatically.",
-    "price": "Suggestions linked to a hotel stay show a rough nightly rate and range from UC 2.1 Hotel Rate "
+    "price": "Suggestions linked to a hotel stay show a rough nightly rate and range from Hotel Rate "
              "Prediction. Its inputs come from the enquiry (dates, adults, children, type of stay); anything "
              "missing takes a stated default. The model learned from two Portuguese hotels (2015-2016 prices), "
              "so it is a rough guide in EUR, not a quote.",
@@ -136,7 +136,7 @@ __INFO_CSS__
 <main>
   __NAV__
   <h1>Special Occasion Journey Planner</h1>
-  <p class="small">Common Use Case (C2), built on the UC 2.2 Inquiry Extractor and the UC 2.1 Hotel Rate Prediction (price guide).
+  <p class="small">Uses the Inquiry Extractor to read the enquiry and Hotel Rate Prediction for a rough price.
     It finds birthdays, anniversaries and other milestones in a trip request and drafts personal experiences.
     A travel manager reviews every suggestion before anything reaches the client.</p>
   <p><span class="tag" id="catalogue-tag"></span><span data-info-slot="catalogue"></span></p>
@@ -318,8 +318,8 @@ function show(p, text) {
 function eur(x) { return Math.round(x) + " EUR"; }
 function priceBox(pr) {
   const box = el("div", null, "price");
-  if (!pr.available) { box.appendChild(el("div", "Price guide (UC 2.1): " + pr.message)); return box; }
-  box.appendChild(el("strong", "Price guide (UC 2.1): about " + eur(pr.rate) + " a night, range " +
+  if (!pr.available) { box.appendChild(el("div", "Price guide: " + pr.message)); return box; }
+  box.appendChild(el("strong", "Price guide: about " + eur(pr.rate) + " a night, range " +
     Math.round(pr.low) + "-" + eur(pr.high)));
   box.appendChild(el("span", "  (" + pr.stay_type + ", priced as the model's " + pr.hotel_model + ")", "small"));
   const det = el("details");

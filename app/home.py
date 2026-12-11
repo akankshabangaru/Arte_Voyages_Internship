@@ -23,18 +23,18 @@ ROOT = Path(__file__).resolve().parents[1]
 NOT_AVAILABLE = "not available"
 
 CARDS = [
-    {"key": "extractor", "title": "UC 2.2 Inquiry Extractor", "subtitle": "English, French, German",
+    {"key": "extractor", "title": "Inquiry Extractor", "subtitle": "English, French, German",
      "port": 8000, "check": "/",
      "description": "Reads a client's travel email and fills in a client profile: where, when, who is "
-                    "travelling, budget, hotel wishes, food needs and special occasions.",
-     "links": [{"label": "Open", "port": 8000, "path": "/"},
-               {"label": "Highlighter", "port": 8002, "path": "/"}]},
-    {"key": "rates", "title": "UC 2.1 Hotel Rate Prediction", "subtitle": "Nightly rate and price range",
+                    "travelling, budget, hotel wishes, food needs and special occasions. The words used are "
+                    "highlighted in the email.",
+     "links": [{"label": "Open", "port": 8000, "path": "/"}]},
+    {"key": "rates", "title": "Hotel Rate Prediction", "subtitle": "Nightly rate and price range",
      "port": 8003, "check": "/",
      "description": "Estimates a nightly hotel rate and a likely price range for a booking, and explains "
                     "what drives the price.",
      "links": [{"label": "Open", "port": 8003, "path": "/"}]},
-    {"key": "occasion", "title": "Special Occasion Journey Planner", "subtitle": "Common use case, built on UC 2.2 and UC 2.1",
+    {"key": "occasion", "title": "Special Occasion Journey Planner", "subtitle": "Uses the Inquiry Extractor and Hotel Rate Prediction",
      "port": 8005, "check": "/",
      "description": "Finds birthdays, anniversaries and other milestones in a trip request and suggests "
                     "personal experiences, with a rough price. A travel manager reviews them first.",

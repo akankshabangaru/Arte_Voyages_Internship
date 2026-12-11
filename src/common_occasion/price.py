@@ -33,7 +33,7 @@ from .details import say_date
 
 DEFAULT_YEAR = 2027          # used when the enquiry gives a trip date without a year
 NOT_AVAILABLE = "price not available"
-PRICE_NOTE = ("Rough guide only, in EUR, not a quote. The UC 2.1 model learned from two Portuguese hotels "
+PRICE_NOTE = ("Rough guide only, in EUR, not a quote. The rate model learned from two Portuguese hotels "
               "(a city hotel and a resort hotel, bookings from 2015-2016), not from South Asian luxury hotels, "
               "and it gives 2015-2016 price levels. The range is where most similar bookings fell, not a guarantee.")
 

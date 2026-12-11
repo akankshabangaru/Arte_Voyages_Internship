@@ -21,9 +21,8 @@ Attribution for all datasets is in `NOTICE`. Data and trained models are never s
 .venv\Scripts\activate
 python -m pytest
 python app/home.py               (http://localhost:8004, links everything below)
-python app/uc2_web_demo.py       (http://localhost:8000, extractor demo)
-python app/uc2_api.py            (http://127.0.0.1:8001/docs, API for both use cases)
-python app/uc2_demo_highlight.py (http://localhost:8002, highlighter)
+python app/uc2_web_demo.py       (http://localhost:8000, extractor, with the words used highlighted)
+python app/uc2_api.py            (http://127.0.0.1:8001/docs, API for all three)
 python app/uc21_rate_demo.py     (http://localhost:8003, hotel rate demo)
 python app/common_occasion_demo.py (http://localhost:8005, special occasion planner and review)
 ```

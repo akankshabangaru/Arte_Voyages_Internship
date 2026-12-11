@@ -142,7 +142,7 @@ def test_demo_page_shows_the_price_and_the_draft_caveat():
     demo = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(demo)
     page = demo.render_page().decode("utf-8")
-    assert "function priceBox" in page and "Price guide (UC 2.1)" in page
+    assert "function priceBox" in page and "Price guide: about " in page
     assert "learned from two " in page and "Portuguese hotels. It is not a quote" in page
     assert "two Portuguese hotels" in demo.INFO["price"]
     status, out = demo.handle_plan({"text": CAMP})

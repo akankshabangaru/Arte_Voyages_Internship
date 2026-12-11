@@ -24,45 +24,11 @@ sys.path.insert(0, str(ROOT))
 sys.path.insert(0, str(ROOT / "app"))
 
 from uc2_info import INFO_CSS, info_script, nav_html  # noqa: E402
-from uc2_web_demo import MAX_CHARS, ROWS, SAMPLES, _script_json, build_rows, load_gold_sample  # noqa: E402
+from uc2_web_demo import (COLOURS, MAX_CHARS, ROWS, SAMPLES, _script_json, build_rows,  # noqa: F401
+                         highlight_segments, load_gold_sample)  # noqa: E402
 
 from src.uc2_extractor.extract import extract_profile  # noqa: E402
 from src.uc2_extractor.tagger import check_tagger  # noqa: E402
-
-# field -> (name in the legend, colour)
-COLOURS = {
-    "destination": ("Destination", "#bfdbfe"),
-    "dates": ("Dates", "#fde68a"),
-    "travellers": ("Travellers", "#bbf7d0"),
-    "budget": ("Budget", "#fecaca"),
-    "accommodation": ("Accommodation", "#ddd6fe"),
-    "flights": ("Flights", "#a5f3fc"),
-    "interests": ("Interests", "#fed7aa"),
-    "dietary": ("Diet", "#d9f99d"),
-    "occasion": ("Occasion", "#fbcfe8"),
-    "special_requests": ("Special requests", "#d6d3d1"),
-}
-ORDER = {field: i for i, field in enumerate(COLOURS)}
-
-
-def highlight_segments(text: str, evidence) -> list[dict]:
-    """Cut the text at every evidence edge. Joined together, the pieces are exactly the text.
-
-    Each piece lists the fields whose evidence covers it, so overlapping evidence is kept.
-    Evidence that does not match the text at its position is skipped.
-    """
-    spans = [(e.start, e.end, e.field) for e in evidence
-             if e.field in COLOURS and 0 <= e.start < e.end <= len(text) and text[e.start:e.end] == e.text]
-    cuts = sorted({0, len(text)} | {s[0] for s in spans} | {s[1] for s in spans})
-    pieces: list[dict] = []
-    for a, b in zip(cuts, cuts[1:]):
-        fields = sorted({f for start, end, f in spans if start <= a and b <= end}, key=ORDER.get)
-        if pieces and pieces[-1]["fields"] == fields:
-            pieces[-1]["text"] += text[a:b]
-        else:
-            pieces.append({"text": text[a:b], "fields": fields})
-    return pieces
-
 
 def tag_text(item: dict) -> str:
     source, confidence = item["source"], item["confidence"]

@@ -25,11 +25,11 @@ BASE = [
 ]
 CORE = ("Shared Python code", ["src/uc2_extractor  (rules + trained taggers)",
                                "src/uc21_rates  (rate models + what-if)",
-                               "src/common_occasion  (occasion planner, uses UC 2.2 and UC 2.1)"], GREEN)
+                               "src/common_occasion  (occasion planner, uses both)"], GREEN)
 APPS = [
     ("Local API  (8001)", ["/extract, /extract/batch", "/rates/predict, /rates/options"]),
-    ("Extractor demo  (8000)", ["modes, review & correct", "comparison, CSV/JSON"]),
-    ("Highlighter  (8002)", ["values coloured", "in the enquiry text"]),
+    ("Extractor demo  (8000)", ["highlighted text, review", "& correct, CSV/JSON"]),
+    ("Occasion planner  (8005)", ["suggestions, review", "price guide"]),
     ("Rate demo  (8003)", ["range, seasonality", "Why this price?"]),
 ]
 HOME = ("Home page  (8004)", ["links all tools, live status", "numbers read from results files"])
