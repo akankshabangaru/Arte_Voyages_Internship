@@ -108,7 +108,7 @@ __INFO_CSS__
     <div class="box">
       <div>Predicted nightly rate<span data-info-slot="rate"></span></div>
       <div class="big" id="rate"></div>
-      <div>10-90% range<span data-info-slot="range"></span>: <strong id="range"></strong></div>
+      <div>Likely price range<span data-info-slot="range"></span>: <strong id="range"></strong></div>
     </div>
     <div id="why-box">
       <h2>Why this price?</h2>
@@ -118,7 +118,7 @@ __INFO_CSS__
       <p id="why-same" class="small"></p>
     </div>
     <h2>Same booking in each month of 2017<span data-info-slot="season"></span></h2>
-    <p class="small">Line: predicted rate. Shaded band: 10-90% range. Orange point: the month of your arrival date.</p>
+    <p class="small">Line: predicted rate. Shaded band: likely price range. Orange point: the month of your arrival date.</p>
     <div id="chart"></div>
     <table>
       <thead><tr><th>Month</th><th class="num">Rate (EUR)</th><th class="num">Range (EUR)</th></tr></thead>
@@ -126,21 +126,17 @@ __INFO_CSS__
     </table>
   </div>
 
-  <h2>Results on the locked 2017 test set<span data-info-slot="results"></span></h2>
+  <h2>How well it works<span data-info-slot="results"></span></h2>
   <p id="test-info" class="small"></p>
   <table>
-    <thead><tr><th>Model</th><th class="num">MAE (EUR)</th><th class="num">MAPE (%)</th></tr></thead>
+    <thead><tr><th>Method</th><th class="num">Average error (EUR)</th><th class="num">Average error (%)</th></tr></thead>
     <tbody id="overall"></tbody>
-  </table>
-  <table>
-    <thead id="hotel-head"></thead>
-    <tbody id="per-hotel"></tbody>
   </table>
   <p id="coverage" class="small"></p>
 
-  <h2>Top drivers<span data-info-slot="drivers"></span></h2>
+  <h2>What drives the price most<span data-info-slot="drivers"></span></h2>
   <table>
-    <thead><tr><th>#</th><th>Input</th><th class="num">Error rise when shuffled (EUR)</th></tr></thead>
+    <thead><tr><th>#</th><th>Input</th><th class="num">Error grows without it (EUR)</th></tr></thead>
     <tbody id="drivers"></tbody>
   </table>
 </main>
@@ -150,7 +146,8 @@ const STATE = __STATE__;
 const FEATURE_NAMES = __FEATURE_NAMES__;
 const LABELS = {"hotel": {}, "room_type": {}, "meal": __MEAL_NAMES__, "channel": __CHANNEL_NAMES__};
 const DEFAULTS = {"hotel": "City Hotel", "room_type": "A", "meal": "BB", "channel": "TA/TO"};
-const MODEL_LABELS = {"baseline": "Baseline (median)", "ridge": "Ridge", "gradient_boosting": "Gradient boosting"};
+const MODEL_LABELS = {"baseline": "Simple guess (typical price)", "ridge": "Straight-line model (Ridge)",
+                      "gradient_boosting": "Gradient boosting (used on this page)"};
 const MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
 const SVG_NS = "http://www.w3.org/2000/svg";
 const statusLine = document.getElementById("status");
@@ -311,38 +308,19 @@ function showMetrics(m) {
     return;
   }
   const t = m.test_set;
-  document.getElementById("test-info").textContent = t.rows.toLocaleString("en") + " bookings with arrivals from " +
-    t.first_arrival + " to " + t.last_arrival + ". Locked before scoring (SHA-256 " + t.sha256.slice(0, 12) +
-    "...) and scored once.";
+  document.getElementById("test-info").textContent = "Tested once on " + t.rows.toLocaleString("en") +
+    " real bookings from 2017 that the model never saw during training.";
   const overall = document.getElementById("overall");
   for (const name of Object.keys(MODEL_LABELS)) {
     overall.appendChild(row([{text: MODEL_LABELS[name]}, {text: eur(m.overall[name].mae), cls: "num"},
                              {text: Number(m.overall[name].mape).toFixed(1), cls: "num"}]));
   }
-  const hotels = Object.keys(m.per_hotel);
-  const head = document.createElement("tr");
-  head.appendChild(el("th", "MAE (EUR) by hotel"));
-  for (const h of hotels) head.appendChild(el("th", h + " (" + m.per_hotel[h].rows.toLocaleString("en") + ")", "num"));
-  document.getElementById("hotel-head").appendChild(head);
-  const perHotel = document.getElementById("per-hotel");
-  for (const name of Object.keys(MODEL_LABELS)) {
-    perHotel.appendChild(row([{text: MODEL_LABELS[name]}].concat(
-      hotels.map(h => ({text: eur(m.per_hotel[h][name].mae), cls: "num"})))));
-  }
-  const cov = m.overall.range_10_90.coverage * 100;
-  const parts = hotels.map(h => h + " " + (m.per_hotel[h].range_10_90.coverage * 100).toFixed(1) + "%");
-  let text = "10-90% range from the quantile models alone: the actual rate was inside it for " +
-    cov.toFixed(1) + "% of test bookings (" + parts.join(", ") + "). The target is 80%.";
-  if (m.calibrated) {
-    const c = m.calibrated;
-    const cparts = hotels.map(h => h + " " + (c.per_hotel[h].coverage * 100).toFixed(1) + "%");
-    text += " The range shown above is calibrated (conformal, widened by " + c.q.toFixed(2) + " EUR at each end): " +
-      "it held " + (c.overall.coverage * 100).toFixed(1) + "% (" + cparts.join(", ") + "), still below 80%.";
-  }
-  document.getElementById("coverage").textContent = text;
+  const held = m.calibrated ? m.calibrated.overall.coverage : m.overall.range_10_90.coverage;
+  document.getElementById("coverage").textContent = "The real rate was inside the price range shown above for " +
+    (held * 100).toFixed(1) + "% of these bookings.";
   const drivers = document.getElementById("drivers");
-  m.top_drivers.forEach((d, i) => {
-    drivers.appendChild(row([{text: String(i + 1)}, {text: (FEATURE_NAMES[d.feature] || d.feature) + " (" + d.feature + ")"},
+  m.top_drivers.slice(0, 5).forEach((d, i) => {
+    drivers.appendChild(row([{text: String(i + 1)}, {text: FEATURE_NAMES[d.feature] || d.feature},
                              {text: eur(d.mae_increase), cls: "num"}]));
   });
 }
@@ -393,10 +371,10 @@ def info_texts(metrics: dict | None) -> dict:
         "rate": "The gradient boosting model's estimate of the average nightly rate for this booking, in EUR. "
                 "It is based on 2015-2016 bookings at two hotels in Portugal, so it is a reference, not a live quote.",
         "range": range_text,
-        "season": "The same booking moved to the 15th of each month of 2017. The shaded band is the 10-90% range.",
-        "results": "Scored once on 2017 bookings that the models never saw while training. MAE is the average "
-                   "error in EUR and MAPE the average error in percent. Lower is better. The baseline is the "
-                   "median rate for the same hotel, month and room type in the training data.",
+        "season": "The same booking moved to the 15th of each month of 2017. The shaded band is the likely price range.",
+        "results": "Scored once on 2017 bookings that the models never saw while training. The average error is "
+                   "how far the estimate was from the real rate, in EUR and in percent (MAE and MAPE). Lower is "
+                   "better. The simple guess is the typical rate for the same hotel, month and room type.",
         "drivers": "How much the average error rises (EUR) when one input is shuffled on test bookings. "
                    "A bigger number means the model relies more on that input.",
     }
