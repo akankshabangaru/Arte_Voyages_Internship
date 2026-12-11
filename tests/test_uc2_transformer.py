@@ -1,7 +1,7 @@
-"""Tests for the transformer tagger preparation: label alignment, span scores, the Colab data export,
+"""Tests for the transformer tagger preparation: label alignment, span scores, the training data export,
 the ONNX tagger (with a small tokenizer and a fake ONNX session) and the API fallback.
 
-No trained transformer is needed: models/uc2_xlmr/ does not exist until training on Colab is approved.
+No trained transformer is needed: the tests do not read models/uc2_xlmr/.
 """
 
 import importlib.util
@@ -21,7 +21,7 @@ from src.uc2_extractor import tagger as tagger_module
 from src.uc2_extractor.extract import extract_profile
 from src.uc2_extractor.schema import check_evidence
 from src.uc2_extractor.training.labels import IGNORE_TAG, TAGS
-from src.uc2_extractor.transformer import colab_train_xlmr as colab
+from src.uc2_extractor.transformer import train_xlmr as trainer
 from src.uc2_extractor.transformer import export_data
 from src.uc2_extractor.transformer.align import (IGNORE_INDEX, align_labels, first_piece_rows, span_scores,
                                                  word_spans)
@@ -72,36 +72,36 @@ def test_span_scores_with_nothing_found():
     assert span_scores([["O"]], [["O"]])["ALL"] == {"precision": 0.0, "recall": 0.0, "f1": 0.0, "tp": 0, "fp": 0, "fn": 0}
 
 
-# --- Colab script helpers (they run here without PyTorch) --------------------------------------
+# --- training script helpers (they run here without PyTorch) --------------------------------------
 
 
-def test_colab_helpers_map_ign_to_the_ignore_index():
+def test_training_helpers_map_ign_to_the_ignore_index():
     index = {t: i for i, t in enumerate(TAGS)}
-    assert colab.IGNORE_TAG == IGNORE_TAG
-    assert colab.word_label_ids(["O", IGNORE_TAG, "B-DATE"], index) == [0, IGNORE_INDEX, index["B-DATE"]]
-    gold, ignored = colab.gold_for_scoring({"tags": ["B-DATE", IGNORE_TAG]})
+    assert trainer.IGNORE_TAG == IGNORE_TAG
+    assert trainer.word_label_ids(["O", IGNORE_TAG, "B-DATE"], index) == [0, IGNORE_INDEX, index["B-DATE"]]
+    gold, ignored = trainer.gold_for_scoring({"tags": ["B-DATE", IGNORE_TAG]})
     assert gold == ["B-DATE", "O"] and ignored == [False, True]
 
 
-def test_colab_word_tags_use_the_first_piece():
+def test_training_word_tags_use_the_first_piece():
     tags = ["O", "B-DESTINATION", "I-DESTINATION"]
     logits = np.array([[9, 0, 0], [0, 9, 0], [0, 0, 9], [9, 0, 0], [9, 0, 0]], dtype=float)
-    assert colab.word_tags(logits, [None, 0, 0, 1, None], 3, tags) == ["B-DESTINATION", "O", "O"]
+    assert trainer.word_tags(logits, [None, 0, 0, 1, None], 3, tags) == ["B-DESTINATION", "O", "O"]
 
 
-def test_colab_script_refuses_a_folder_with_a_test_score(tmp_path):
+def test_training_script_refuses_a_folder_with_a_test_score(tmp_path):
     (tmp_path / "results.json").write_text("{}", encoding="utf-8")
     with pytest.raises(SystemExit, match="already scored"):
-        colab.main(["--data", str(tmp_path), "--out", str(tmp_path)])
+        trainer.main(["--data", str(tmp_path), "--out", str(tmp_path)])
 
 
-def test_colab_script_does_not_import_pytorch_at_module_level():
-    source = (ROOT / "src" / "uc2_extractor" / "transformer" / "colab_train_xlmr.py").read_text(encoding="utf-8")
+def test_training_script_does_not_import_pytorch_at_module_level():
+    source = (ROOT / "src" / "uc2_extractor" / "transformer" / "train_xlmr.py").read_text(encoding="utf-8")
     top = [line for line in source.splitlines() if line.startswith(("import ", "from "))]
     assert not any("torch" in line or "transformers" in line for line in top)
 
 
-# --- export for Colab ---------------------------------------------------------------------------
+# --- training data export ---------------------------------------------------------------------------
 
 
 class FakeIndex:
@@ -119,7 +119,7 @@ def example(i, source="synthetic", text="We fly to Kerala in May", language="en"
 
 def test_export_refuses_sources_that_may_not_leave_the_laptop():
     for source in ("gold", "heldout", "corrections", "customer"):
-        with pytest.raises(ValueError, match="may not go to Colab"):
+        with pytest.raises(ValueError, match="may not be used for training"):
             export_data.build([example(1, source=source)], FakeIndex())
 
 
@@ -229,7 +229,7 @@ def test_onnx_tagger_fills_an_empty_field_with_correct_offsets():
 
 
 def test_missing_transformer_model_is_reported_not_raised(tmp_path, monkeypatch):
-    with pytest.raises(FileNotFoundError, match="trained on Colab"):
+    with pytest.raises(FileNotFoundError, match="train it with"):
         OnnxTokenTagger(tmp_path)
     from src.uc2_extractor.transformer import onnx_tagger as module
 

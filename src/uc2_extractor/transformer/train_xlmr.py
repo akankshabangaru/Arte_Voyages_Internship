@@ -1,21 +1,14 @@
-"""Fine-tune XLM-RoBERTa base as a token tagger for the inquiry extractor (Colab GPU or local CPU).
+"""Fine-tune XLM-RoBERTa base as a token tagger for the inquiry extractor.
 
 Only the folder written by export_data.py (public MASSIVE / Taskmaster-2 data and synthetic
 enquiries) is used, nothing else.
 
-On the project laptop (CPU, about 25 minutes per epoch), with a separate environment:
+On a CPU (about 25 minutes per epoch), with a separate environment:
     python -m venv .venv-train
     .venv-train/Scripts/pip install torch --index-url https://download.pytorch.org/whl/cpu
     .venv-train/Scripts/pip install transformers accelerate onnx onnxruntime
-    .venv-train/Scripts/python src/uc2_extractor/transformer/colab_train_xlmr.py
+    .venv-train/Scripts/python src/uc2_extractor/transformer/train_xlmr.py
         --data data/uc2_inquiries/training/transformer --out models/uc2_xlmr --epochs 3 --max-length 128
-
-Colab steps (GPU, faster):
-    1. Runtime -> Change runtime type -> GPU.
-    2. Upload this file, align.py and the folder data/uc2_inquiries/training/transformer/.
-    3. !pip install transformers accelerate onnx onnxruntime
-    4. !python colab_train_xlmr.py --data transformer --out uc2_xlmr
-    5. Download the folder uc2_xlmr/ and put it in models/uc2_xlmr/ (git-ignored).
 
 What the script does:
 - reads train/dev/test.jsonl (words + BIO tags per word) and manifest.json
@@ -28,7 +21,7 @@ What the script does:
   labels.json, then checks that ONNX and PyTorch give the same tags on some dev examples
 
 The test split is synthetic text from the same generator as the training data, so its score is
-optimistic. The real check is the gold and held-out sets, run locally through the API.
+optimistic. The real check is the gold and held-out sets, run through the API.
 """
 
 from __future__ import annotations
@@ -39,7 +32,7 @@ import random
 from pathlib import Path
 
 try:
-    from align import IGNORE_INDEX, align_labels, first_piece_rows, span_scores   # on Colab, next to this file
+    from align import IGNORE_INDEX, align_labels, first_piece_rows, span_scores   # run as a script, next to this file
 except ImportError:  # inside the project
     from .align import IGNORE_INDEX, align_labels, first_piece_rows, span_scores
 

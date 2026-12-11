@@ -1,6 +1,6 @@
 """Run the fine-tuned transformer tagger here, from its ONNX export, without PyTorch.
 
-The model folder (default models/uc2_xlmr/, git-ignored) is what colab_train_xlmr.py writes:
+The model folder (default models/uc2_xlmr/, git-ignored) is what train_xlmr.py writes:
     model.onnx       the token-classification model (inputs input_ids, attention_mask; output logits)
     tokenizer.json   the model's fast tokenizer
     labels.json      {"tags": [...], "labels_by_language": {...}, "max_pieces": 512}
@@ -35,8 +35,8 @@ class OnnxTokenTagger:
         if info is None:
             path = model_dir / "labels.json"
             if not path.exists():
-                raise FileNotFoundError(f"transformer tagger not found in {model_dir}; it is trained on Colab "
-                                        "(src/uc2_extractor/transformer/colab_train_xlmr.py)")
+                raise FileNotFoundError(f"transformer tagger not found in {model_dir}; train it with "
+                                        "src/uc2_extractor/transformer/train_xlmr.py")
             info = json.loads(path.read_text(encoding="utf-8"))
         if tokenizer is None:
             from tokenizers import Tokenizer

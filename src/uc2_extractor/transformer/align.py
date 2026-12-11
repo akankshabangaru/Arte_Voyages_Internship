@@ -1,4 +1,4 @@
-"""Pure helpers shared by the Colab training script and the local ONNX tagger.
+"""Pure helpers shared by the training script and the local ONNX tagger.
 
 Labels are given per word (the project tokenizer's tokens). A transformer splits words into
 sub-word pieces; only the first piece of each word carries the word's label, the other pieces

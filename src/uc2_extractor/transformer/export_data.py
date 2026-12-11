@@ -6,7 +6,7 @@ Writes data/uc2_inquiries/training/transformer/ (git-ignored):
     train.jsonl, dev.jsonl, test.jsonl   one example per line: id, source, language, words, tags
     manifest.json                        counts, label list, labels per language, SHA-256 of each file
 
-This folder is the only thing that may be uploaded to Colab. It holds:
+This folder is the only input of the training script. It holds:
 - MASSIVE 1.0 and Taskmaster-2 (CC BY 4.0, attribution in NOTICE), converted by convert_*.py
 - the synthetic enquiries from training/synth (seed 20261106)
 It never holds the gold set, held-out sets 1 and 2, the corrections, the occasion test set or any
@@ -52,12 +52,12 @@ def labels_by_language(records: Iterable[dict], minimum: int = MIN_LABEL_EXAMPLE
 
 
 def build(examples: Iterable[dict], index) -> tuple[dict[str, list[dict]], Counter]:
-    """Records per split, and why examples were dropped. Raises if a source may not go to Colab."""
+    """Records per split, and why examples were dropped. Raises if a source may not be used for training."""
     out = {s: [] for s in SPLITS}
     dropped: Counter = Counter()
     for e in examples:
         if e["source"] not in ALLOWED_SOURCES:
-            raise ValueError(f"source {e['source']!r} may not go to Colab")
+            raise ValueError(f"source {e['source']!r} may not be used for training")
         reason = index.check(e["text"])
         if reason:
             dropped[f"too_close_to_test_text:{reason}"] += 1
