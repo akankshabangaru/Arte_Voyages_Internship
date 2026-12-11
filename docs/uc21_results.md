@@ -293,10 +293,9 @@ What this shows:
   properly needs more years of data (or a live price index), which is one more reason to use the company's own
   rates.
 
-## 12. Status of this use case
+## 12. Summary
 
 This use case is complete: data with licence and attribution, cleaning, time split, a locked test set
 scored once, three models, a calibrated range, "Why this price?" explanations, a demo page, the API
 (`POST /rates/predict`, `GET /rates/options`), the price guide in the occasion planner, and the two
-follow-up experiments above. What is left needs inputs from outside the project: the company's own rate data
-for South Asian luxury hotels, and a new test period that has never been seen.
+follow-up experiments above. The limits that come from the data are listed in section 8.

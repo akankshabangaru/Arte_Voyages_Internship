@@ -27,7 +27,7 @@ python app/uc21_rate_demo.py     (http://localhost:8003, hotel rate demo)
 python app/common_occasion_demo.py (http://localhost:8005, special occasion planner and review)
 ```
 
-Diagrams: `python docs/diagrams/make_use_cases.py` and `python docs/diagrams/make_shared_platform.py`.
+Diagrams in `docs/diagrams/`: `use_cases_diagram.png` (all three tools), `shared_platform_diagram.png` (what they share) and one overview per tool (`extractor_overview.png`, `hotel_rates_overview.png`, `occasion_planner_overview.png`). They are drawn by `make_use_cases.py`, `make_shared_platform.py` and `make_tool_diagrams.py`.
 
 ## 3. Inquiry Extractor
 
@@ -60,13 +60,4 @@ Diagrams: `python docs/diagrams/make_use_cases.py` and `python docs/diagrams/mak
 - Synthetic test set (36 enquiries), scored once, not blind: occasion found P 1.00 / R 0.88 / F1 0.94; milestone 0.93, date 0.77, who 0.73, timing 0.43 (the weakest part).
 - After that scoring, timing and "who" were improved ("we'll celebrate it in Goa", a proposal or surprise on the trip, family reunion, Christmas and New Year inside the trip dates; "I", "his/her", girlfriend, Freundin). Checked only on 38 new example sentences (new examples, not blind, optimistic): timing 15 -> 36 of 38, who 28 -> 36 of 38. The frozen test set was not scored again.
 - Uses Hotel Rate Prediction too: suggestions linked to a hotel stay show a rough nightly rate and range in EUR, built from the enquiry, with the defaults listed. The model learned from two Portuguese hotels, so it is a guide, not a quote; without the model files it says "price not available".
-- All 8 steps are done. Details, limits and open items: `docs/common_occasion_planner.md`.
-
-## 6. Open items
-
-See `docs/roadmap.md`. Main ones:
-- Held-out set 2 from colleagues, scored once.
-- Label checks, native French/German check, second annotator.
-- Demand (booking-pace) signals for hotel rates; price-level drift between years.
-- Real company data and real budget bands (current bands are placeholders).
-- Special Occasion Journey Planner: a blind check on enquiries written by colleagues; real hotel rates for the price guide.
+- All 8 steps are done. Details and limits: `docs/common_occasion_planner.md`.

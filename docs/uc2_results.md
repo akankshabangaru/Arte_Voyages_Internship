@@ -311,24 +311,6 @@ Other known problems:
 - **Corrections are not labelled data yet.** They are one reviewer's edits. They need the same checking as the gold set before they can be used for evaluation, and they must never be mixed into a held-out set.
 - **The API has been tested only on this computer** (127.0.0.1), not deployed. Its `/docs` page loads scripts from a public CDN, and it was not checked in a real browser during development.
 
-## 8. What is left to do
-
-**By hand (project owner):**
-1. Collect held-out set 2 from colleagues in `data/uc2_inquiries/heldout2/`, using the template and instruction sheet there. It is then labelled, frozen with SHA-256 fingerprints, and scored once at the end, for rules only and rules + model.
-2. Check the labels:
-   - **Gold set:** rewrite the 6 "rewrite" enquiries, and check the enquiries marked "check labels".
-   - **First held-out set:** check all 45, starting with the judgement calls listed in their review notes.
-   - Record progress in the `checked_by` and `checked_on` columns.
-3. Have a fluent speaker check the French and German text in both sets (40 gold, 30 held-out).
-4. Arrange the second annotator: 12 gold enquiries and 9 held-out enquiries are marked.
-5. Agree the real budget bands.
-6. Agree with the team how real client enquiries may be stored before anyone pastes one into the demo or the API.
-
-**Possible technical next steps (only after the above):**
-- Choose the model threshold on a small separate tuning set (not gold, not held-out), and say so in this note.
-- Add rules for adults implied by groups or families, "already visited" places, and departure cities such as Heathrow.
-- The CRF step has been done; see the last section. Its French and German coverage is dates only.
-
 ## Trained tagger compared with the rules (held-out set 1)
 
 How to read this: the tagger never saw held-out set 1, but the rules were tuned on it, so the comparison favours the rules. These are not a new real number; the only real number for this set is still the first rules-only run (0.81 / 0.88 / 0.86). Nothing was tuned on this set for this table: c1 and c2 were chosen on the development split of the public data, and the 0.5 confidence floor was fixed in advance.
@@ -565,8 +547,7 @@ How it is built:
    the gold set, both held-out sets, the corrections and the occasion test set (hashes only); one that
    is too close is dropped and counted. Run on 7 December 2026: train 14,679, dev 2,851, test 101
    examples; all 15 labels in all three languages; 7 dropped (all close to the occasion test set).
-2. `src/uc2_extractor/transformer/colab_train_xlmr.py` fine-tunes xlm-roberta-base (it runs on a CPU or
-   on Colab). The label of a word goes on its first sub-word piece only. Settings: 3 epochs, learning
+2. `src/uc2_extractor/transformer/train_xlmr.py` fine-tunes xlm-roberta-base (on a CPU). The label of a word goes on its first sub-word piece only. Settings: 3 epochs, learning
    rate 3e-5, batch 16, pieces cut at 128 during training (batches grouped by length to save time),
    seed 20261106. The epoch is chosen on dev span F1; the synthetic test split is scored once (the
    script refuses a second run into the same folder). It exports `model.onnx`, `tokenizer.json` and
@@ -620,7 +601,7 @@ number will come from held-out set 2, scored once together with the other modes.
 Tests (`tests/test_uc2_transformer.py`, 24) use a small tokenizer and a fake ONNX session, so they need
 no trained model.
 
-## Status: what is finished and what is left (7 December 2026)
+## Project phases
 
 Phases agreed on 6 November 2026:
 
@@ -645,7 +626,3 @@ Held-out set 2 is ready to be used as soon as colleagues send it: label it, then
 training data, and writes FROZEN.txt with SHA-256 hashes) and `python -m src.uc2_extractor.heldout2 score`.
 The score step checks the hashes, scores rules only and every trained tagger that is available in the
 same run, writes SCORED_ONCE.json and refuses to run again. It prints no enquiry text.
-
-What is left needs people or approvals from outside the project (section 8): held-out set 2 from
-colleagues, scored once; label checks; a native French and German check; a second annotator; agreed
-budget bands; and an agreement on how real enquiries may be stored.

@@ -19,7 +19,7 @@ All enquiries are synthetic. They were written for this project and are not real
 - 36 of them are 12 paired groups (P01 to P12). Each group is the same enquiry written in all three languages.
 - 24 are single enquiries (E13-E20, F13-F20, D13-D20) with different styles: informal, long emails with signatures, very short messages, and messages with missing or unclear details.
 
-## 3. Review status (what you need to do)
+## 3. Review status column
 
 | review_status | Meaning |
 |---|---|

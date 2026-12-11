@@ -181,15 +181,7 @@ Example output, one enquiry (not a measured result): "My husband turns 50 on 14 
 - The price guide comes from two Portuguese hotels at 2015-2016 prices. It is in EUR, is not a quote, and should not be shown to a client as a price. Room type, meal plan and booking channel are always defaults, and the stay-type match to the two hotels is rough.
 - The French and German words added for timing and persons have not been checked by a native speaker.
 
-## Open items
-
-- A blind check of the planner: enquiries written by colleagues (for example together with the Inquiry Extractor's held-out set 2), scored once.
-- Inquiry Extractor: a month or date that belongs to the occasion is still read as the trip date when it is the only date in the enquiry ("part à la retraite en juin").
-- Real hotel rate data from the company, so the price guide can be about South Asian luxury hotels; until then it stays a rough guide.
-- The travel team to check the experience list, the place lookup and the stay-type match.
-- A native French and German check of the word lists.
-
-## Hand-over
+## How to run and test
 
 - Run: `python app/common_occasion_demo.py` (port 8005) or `POST /occasion/plan` on the API (port 8001). The home page (port 8004) links everything.
 - Tests: `python -m pytest tests/test_common_occasion.py tests/test_common_occasion_demo.py tests/test_common_occasion_evaluate.py tests/test_common_occasion_timing.py tests/test_common_occasion_price.py`.
