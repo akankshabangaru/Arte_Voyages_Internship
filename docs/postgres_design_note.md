@@ -1,6 +1,6 @@
 # Design note: storing enquiries, profiles and reviews in PostgreSQL
 
-Status: design only. Nothing here is built. It should be agreed with the team (and with whoever looks after client data at Kenexoft) before any database is set up.
+Status: design only. Nothing here is built. It should be agreed with the team (and with whoever looks after client data) before any database is set up.
 
 ## Why
 

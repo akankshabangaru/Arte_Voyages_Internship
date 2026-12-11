@@ -1,4 +1,4 @@
-"""Draw docs/diagrams/use_cases_diagram.png: the steps of the two specific use cases and the common one.
+"""Draw docs/diagrams/use_cases_diagram.png: the steps of the three tools.
 
 Run from the project root:
     python docs/diagrams/make_use_cases.py
@@ -62,7 +62,7 @@ fig, ax = plt.subplots(figsize=(21, 12))
 ax.set_xlim(0, 21)
 ax.set_ylim(0, 12)
 ax.axis("off")
-ax.text(10.5, 11.7, "Kenexoft AI/ML: two specific use cases and one common use case", ha="center", fontsize=19, weight="bold")
+ax.text(10.5, 11.7, "Luxury Travel Tools: three tools and how they connect", ha="center", fontsize=19, weight="bold")
 row(ax, 10.9, "Inquiry Extractor (English, French, German)", UC22)
 row(ax, 7.4, "Hotel Rate Prediction", UC21)
 row(ax, 3.9, "Special Occasion Journey Planner (uses both tools above)", COMMON)

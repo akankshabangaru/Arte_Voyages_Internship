@@ -198,7 +198,7 @@ channel input adds nothing on this test set.
 
 - **What it does:** gives a reference nightly rate in EUR and a 10-90% range for a booking at one of two hotels.
 - **Data:** European data from two Portuguese hotels (a resort in the Algarve and a city hotel in Lisbon), arrivals July 2015 to August 2017. Not South Asian hotels, and not luxury hotels in particular.
-- **Purpose of this version:** to prove the method and the pipeline (time split, locked test set, baseline, error measures, demo). A real model for Kenexoft needs Kenexoft's own rate data.
+- **Purpose of this version:** to prove the method and the pipeline (time split, locked test set, baseline, error measures, demo). A model for real use needs the company's own rate data.
 - **adr is an average daily rate** over the whole stay, as recorded by the hotel. It is not a live quote and not a price offer.
 - **The 10-90% range is not a guarantee.** The raw range held 63.5% of actual 2017 rates; after conformal calibration it held 71.0%, still below the 80% target (section 10).
 - **Price level:** there is no year input, so predictions are at 2015-2016 price levels.
@@ -285,12 +285,12 @@ numbers, not test numbers. Each idea was tried once, in the form written down be
 (Mean error = actual - predicted; above 0 means the predictions are too low.)
 
 What this shows:
-- Booking pace did not help (19.01 against 18.96 EUR). It would also not be known for a Kenexoft enquiry,
+- Booking pace did not help (19.01 against 18.96 EUR). It would also not be known for a client enquiry,
   because it needs the hotel's live bookings. It is not added.
 - The drift is real: the current model is on average about 11 EUR too low on late 2016. But the simple
   index made it worse: an index from two summer months overshoots for the autumn. It is not added either.
 - The saved model, its locked 2017 results and the calibrated range stay as they are. Fixing the drift
-  properly needs more years of data (or a live price index), which is one more reason to use Kenexoft's own
+  properly needs more years of data (or a live price index), which is one more reason to use the company's own
   rates.
 
 ## 12. Status of this use case
@@ -298,5 +298,5 @@ What this shows:
 This use case is complete: data with licence and attribution, cleaning, time split, a locked test set
 scored once, three models, a calibrated range, "Why this price?" explanations, a demo page, the API
 (`POST /rates/predict`, `GET /rates/options`), the price guide in the occasion planner, and the two
-follow-up experiments above. What is left needs inputs from outside the project: Kenexoft's own rate data
+follow-up experiments above. What is left needs inputs from outside the project: the company's own rate data
 for South Asian luxury hotels, and a new test period that has never been seen.

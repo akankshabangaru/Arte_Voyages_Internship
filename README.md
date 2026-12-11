@@ -1,12 +1,16 @@
-# Kenexoft AI/ML Internship Project
+# Luxury Travel Tools
 
-This repository holds three AI/ML use cases built during an internship at Kenexoft, a luxury South Asia travel company: two specific use cases, kept separate, and one common use case built on top of them.
+Three machine learning tools for a luxury South Asia travel business. The Inquiry Extractor and Hotel Rate Prediction are independent of each other; the Special Occasion Journey Planner is built on top of both. All data used is public or synthetic.
 
-| Use case | Status |
-|---|---|
-| Hotel Rate Prediction | complete |
-| Inquiry Extractor (English, French, German) | built: rules, two CRF taggers and a trained transformer tagger (XLM-RoBERTa) |
-| Special Occasion Journey Planner | done (all 8 steps) |
+A step-by-step user guide for all three tools is in `Help_Guide.pdf`.
+
+| Tool | What it does | Demo page |
+|---|---|---|
+| Inquiry Extractor (English, French, German) | Turns a free-text travel enquiry into a structured client profile (rules, two CRF taggers and an XLM-RoBERTa tagger) | http://localhost:8000 |
+| Hotel Rate Prediction | Estimates a reference nightly hotel rate with a price range | http://localhost:8003 |
+| Special Occasion Journey Planner | Finds birthdays, anniversaries and other milestones in an enquiry and drafts personal experiences for review | http://localhost:8005 |
+
+The home page (`python app/home.py`, then http://localhost:8004) links to all three and shows whether each one is running.
 
 ## Hotel Rate Prediction
 
@@ -23,7 +27,7 @@ python app/uc21_rate_demo.py            (then open http://localhost:8003)
 
 The API below also serves the rate model at `POST /rates/predict`.
 
-Two follow-up ideas were tested on the 2016 validation slice only (`python -m src.uc21_rates.experiments`): booking-pace (demand) signals and a price-level adjustment between years. Neither helped, so the saved model is unchanged; see section 11 of `docs/uc21_results.md`. The next step needs Kenexoft's own rate data.
+Two follow-up ideas were tested on the 2016 validation slice only (`python -m src.uc21_rates.experiments`): booking-pace (demand) signals and a price-level adjustment between years. Neither helped, so the saved model is unchanged; see section 11 of `docs/uc21_results.md`.
 
 ## Inquiry Extractor (English, French, German)
 
@@ -78,17 +82,17 @@ python app/uc2_api.py
 It can also run in Docker (Docker Desktop must be running; models are mounted, data never goes into the image):
 
 ```
-docker build -t kenexoft-api .
-docker run --rm -p 127.0.0.1:8001:8001 -v "${PWD}\models:/app/models:ro" kenexoft-api
+docker build -t travel-tools-api .
+docker run --rm -p 127.0.0.1:8001:8001 -v "${PWD}\models:/app/models:ro" travel-tools-api
 ```
 
 The profile format is frozen as version 1.0 in `docs/uc2_profile_schema_1.0.json` (JSON Schema). A test checks that the code still matches it. How the profiles and reviews could later be stored in PostgreSQL is described in `docs/postgres_design_note.md` (design only, not built).
 
 - `GET /health` says whether the optional model and the trained tagger are loaded.
-- `POST /extract` takes `{"text": "...", "mode": "rules"}`, `"mode": "rules_model"`, `"mode": "rules_tagger"` or `"mode": "rules_tagger_v2"`. It returns the validated client profile: values, flags, the text each value came from, and whether each value came from a rule, the model or a tagger (`crf`).
+- `POST /extract` takes `{"text": "...", "mode": "rules"}`, `"mode": "rules_model"`, `"mode": "rules_tagger"`, `"mode": "rules_tagger_v2"` or `"mode": "rules_xlmr"` (the transformer tagger). It returns the validated client profile: values, flags, the text each value came from, and whether each value came from a rule, the model or a tagger (`crf`).
 - `POST /extract/batch` takes `{"texts": ["...", "..."], "mode": "rules"}` with at most 50 texts, each at most 20,000 characters, and returns one profile per text in the same order.
 - `POST /rates/predict` and `GET /rates/options` serve the Hotel Rate Prediction model (see above).
-- `POST /occasion/plan` takes `{"text": "..."}` (and optionally `occasions` or `destinations` set by hand) and returns the common use case's draft suggestions (see below), with a rough price guide for suggestions linked to a hotel stay.
+- `POST /occasion/plan` takes `{"text": "..."}` (and optionally `occasions` or `destinations` set by hand) and returns the Special Occasion Journey Planner's draft suggestions (see below), with a rough price guide for suggestions linked to a hotel stay.
 - The interactive documentation is at http://127.0.0.1:8001/docs. The page loads its scripts from a public CDN, so it needs internet access.
 
 Example (Git Bash, macOS or Linux):
@@ -111,7 +115,7 @@ It uses the Inquiry Extractor to read the enquiry, then works out the milestone 
 
 Suggestions linked to a hotel stay also show a rough nightly rate and range from Hotel Rate Prediction, built from the enquiry's dates, adults, children and type of stay, with every default listed. The model learned from two Portuguese hotels, so this is a rough guide in EUR, not a quote. Without the model files the planner still works and says "price not available".
 
-The experience list is in `src/common_occasion/catalogue.toml`: generic ideas for every destination and occasion, with no prices or supplier names. On a synthetic test set of 36 enquiries, written after the planner was built and scored once (so not blind), it found the occasion with precision 1.00 and recall 0.88; telling whether the occasion falls during the trip was the weakest part (accuracy 0.43). That part was improved afterwards; it was checked only on new example sentences (new examples, not blind), never on the frozen test set, so the 0.43 is still the only test number. Design, results, limits and open items are in `docs/common_occasion_planner.md`.
+The experience list is in `src/common_occasion/catalogue.toml`: generic ideas for every destination and occasion, with no prices or supplier names. On a synthetic test set of 36 enquiries, written after the planner was built and scored once (so not blind), it found the occasion with precision 1.00 and recall 0.88; telling whether the occasion falls during the trip was the weakest part (accuracy 0.43). That part was improved afterwards; it was checked only on new example sentences (new examples, not blind), never on the frozen test set, so the 0.43 is still the only test number. Design, results and limits are in `docs/common_occasion_planner.md`.
 
 ```
 python app/common_occasion_demo.py        (then open http://localhost:8005)

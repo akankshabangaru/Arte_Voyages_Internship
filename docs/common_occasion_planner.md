@@ -185,7 +185,7 @@ Example output, one enquiry (not a measured result): "My husband turns 50 on 14 
 
 - A blind check of the planner: enquiries written by colleagues (for example together with the Inquiry Extractor's held-out set 2), scored once.
 - Inquiry Extractor: a month or date that belongs to the occasion is still read as the trip date when it is the only date in the enquiry ("part à la retraite en juin").
-- Kenexoft's own hotel rate data, so the price guide can be about South Asian luxury hotels; until then it stays a rough guide.
+- Real hotel rate data from the company, so the price guide can be about South Asian luxury hotels; until then it stays a rough guide.
 - The travel team to check the experience list, the place lookup and the stay-type match.
 - A native French and German check of the word lists.
 

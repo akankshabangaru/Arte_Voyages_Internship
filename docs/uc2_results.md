@@ -295,7 +295,7 @@ Other known problems:
 
 ## 7. Honest limits
 
-- **All the test text is synthetic.** It was written for this project, not taken from real customer messages, so none of these results show performance on real Kenexoft enquiries.
+- **All the test text is synthetic.** It was written for this project, not taken from real customer messages, so none of these results show performance on real client enquiries.
 - **The only fair number is the first held-out run** (0.81 / 0.88 / 0.86). Every later number was produced after looking at that set's errors and is optimistic.
 - **The same person wrote the rules, the example phrases for the model, and both test sets.** That makes all scores likely higher than on text written by others.
 - **The model's example phrases were written after seeing the held-out errors.** Some are close to held-out wording, so its 5 fixes there are not independent evidence (section 4).
@@ -636,8 +636,8 @@ Phases agreed on 6 November 2026:
 Run the API in Docker (PowerShell, from the project root, with Docker Desktop running):
 
 ```
-docker build -t kenexoft-api .
-docker run --rm -p 127.0.0.1:8001:8001 -v "${PWD}\models:/app/models:ro" kenexoft-api
+docker build -t travel-tools-api .
+docker run --rm -p 127.0.0.1:8001:8001 -v "${PWD}\models:/app/models:ro" travel-tools-api
 ```
 
 Held-out set 2 is ready to be used as soon as colleagues send it: label it, then run

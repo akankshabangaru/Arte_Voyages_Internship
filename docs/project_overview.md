@@ -1,6 +1,6 @@
 # Project Overview
 
-Kenexoft AI/ML internship project. Two specific use cases, built separately, and one common use case built on top of them. Public and synthetic data only.
+Three machine learning tools for a luxury South Asia travel business: the Inquiry Extractor and Hotel Rate Prediction, built separately, and the Special Occasion Journey Planner, built on top of both. Public and synthetic data only.
 Last updated: 7 December 2026.
 
 ## 1. The use cases
@@ -68,5 +68,5 @@ See `docs/roadmap.md`. Main ones:
 - Held-out set 2 from colleagues, scored once.
 - Label checks, native French/German check, second annotator.
 - Demand (booking-pace) signals for hotel rates; price-level drift between years.
-- Kenexoft's own data and real budget bands (current bands are placeholders).
-- Special Occasion Journey Planner: a blind check on enquiries written by colleagues; Kenexoft hotel rates for the price guide.
+- Real company data and real budget bands (current bands are placeholders).
+- Special Occasion Journey Planner: a blind check on enquiries written by colleagues; real hotel rates for the price guide.

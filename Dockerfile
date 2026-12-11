@@ -1,8 +1,8 @@
-# The local API (app/uc2_api.py) in a container: UC 2.2 extraction, UC 2.1 hotel rates and the
-# occasion planner. Data and trained models are not in git and not in the image; mount them:
+# The local API (app/uc2_api.py) in a container: the Inquiry Extractor, Hotel Rate Prediction and
+# the Special Occasion Journey Planner. Data and trained models are not in git and not in the image; mount them:
 #
-#   docker build -t kenexoft-api .
-#   docker run --rm -p 127.0.0.1:8001:8001 -v "${PWD}\models:/app/models:ro" kenexoft-api     (PowerShell)
+#   docker build -t travel-tools-api .
+#   docker run --rm -p 127.0.0.1:8001:8001 -v "${PWD}\models:/app/models:ro" travel-tools-api     (PowerShell)
 #
 # Without the models folder the API still runs: extraction falls back to rules only, the rate
 # endpoints answer 503 and the occasion planner says "price not available".
