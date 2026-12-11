@@ -38,10 +38,6 @@ Part 3: Trip Risk Monitoring and Partner Prediction — Charanjeeth
 Monitors relevant travel advisories, hazard alerts, and news for booked trips.
 Scores potential risks and generates Green, Watch, or Act alerts.
 
-3.2 Partner Confirmation Prediction and Sequencing
-
-Estimates partner confirmation outcomes, including confirmed, declined, and no reply.
-Uses booking dependencies and predicted reliability to prioritise requests and backup arrangements.
 
 #Technologies
 
