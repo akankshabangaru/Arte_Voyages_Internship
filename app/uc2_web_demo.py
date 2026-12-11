@@ -362,56 +362,60 @@ def build_batch(texts: list[str], use_model: bool, use_tagger: bool = False) -> 
 
 # Look of the parts only this page has (the shared look is in theme.py).
 PAGE_CSS = """
-  .controls { background: #fbf5ea; border: 1px solid var(--line); border-radius: 16px; padding: 12px 18px;
-              gap: 10px 30px; margin: 0 0 14px; }
-  .controls strong { font-size: 13px; letter-spacing: 0.14em; text-transform: uppercase; color: var(--muted);
-                     margin-right: 6px; }
-  .controls label { padding: 5px 13px; border-radius: 999px; border: 1px solid transparent; font-size: 17px; }
-  .controls label:has(input:checked) { background: var(--accent-soft); border-color: var(--accent);
-                                       color: var(--accent-deep); font-weight: 600; }
-  textarea { height: 170px; font-size: 19px; }
-  .buttons { align-items: center; margin: 16px 0 10px; gap: 10px; }
-  .try { font-family: var(--serif); font-style: italic; color: var(--muted); font-size: 17px; margin: 0 4px 0 8px; }
-  #samples button { font-size: 15px; padding: 7px 15px; margin: 3px 2px; background: #fbf5ea; }
-  #status { color: var(--muted); font-size: 16px; }
-  .legend { display: flex; flex-wrap: wrap; gap: 6px; list-style: none; padding: 0; margin: 4px 0 12px; }
-  .legend li { padding: 2px 11px; border-radius: 999px; font-size: 12px; letter-spacing: 0.1em;
-               text-transform: uppercase; color: #3a3328; }
-  #marked { background: #fffdf8; border: 1px solid var(--line); border-radius: 16px; padding: 20px 24px;
-            font-size: 19px; line-height: 2.05; white-space: pre-wrap;
-            box-shadow: inset 4px 0 0 var(--marigold); }
-  mark { color: var(--ink); padding: 3px 5px; border-radius: 6px; box-shadow: inset 0 -2px 0 rgba(29,36,51,0.12); }
-  td.field { font-weight: 600; width: 16%; white-space: nowrap; }
-  td.source { font-family: var(--serif); font-style: italic; color: #5b5348; }
+  .controls { border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); padding: 12px 0;
+              gap: 10px 36px; margin: 0 0 18px; }
+  .controls strong { font-family: var(--label); font-weight: 400; font-size: 15px; color: var(--muted); margin-right: 8px; }
+  .controls label { font-family: var(--label); font-size: 16px; padding: 5px 12px; border: 1px solid var(--line-strong);
+                    margin-left: -1px; background: var(--sheet); }
+  .controls label:has(input:checked) { background: var(--accent); border-color: var(--accent); color: #fffaf0; }
+  .controls label input[type=radio] { position: absolute; opacity: 0; width: 1px; height: 1px; }
+  .controls label:focus-within { outline: 2px solid var(--marigold); outline-offset: 2px; }
+  textarea { height: 170px; font-size: 18px; }
+  .buttons { align-items: baseline; margin: 16px 0 10px; gap: 6px 4px; }
+  .try { font-style: italic; color: var(--muted); margin: 0 6px 0 18px; }
+  #samples button { border: none; background: none; padding: 2px 4px; font-family: var(--text); font-size: 16px;
+                    color: var(--accent); text-decoration: underline; text-decoration-color: var(--marigold);
+                    text-underline-offset: 4px; }
+  #samples button:hover { color: var(--accent-deep); text-decoration-thickness: 2px; }
+  #samples button + button::before { content: ""; }
+  #status { color: var(--muted); font-size: 15px; font-style: italic; }
+  .legend { display: flex; flex-wrap: wrap; gap: 6px 18px; list-style: none; padding: 0; margin: 4px 0 12px; }
+  .legend li { background: none !important; font-family: var(--label); font-size: 14px; color: var(--muted);
+               display: inline-flex; align-items: center; gap: 7px; padding: 0; }
+  .legend li::before { content: ""; width: 12px; height: 12px; background: var(--swatch); border: 1px solid rgba(31,36,48,0.15); }
+  #marked { background: #fffdf9; border: 1px solid var(--line); border-left: 3px solid var(--marigold); border-radius: 2px;
+            padding: 20px 24px; font-size: 19px; line-height: 2.05; white-space: pre-wrap; }
+  mark { color: var(--ink); padding: 2px 4px; border-radius: 2px; }
+  td.field { font-family: var(--label); font-size: 17px; width: 16%; white-space: nowrap; }
+  td.source { font-style: italic; color: #5d5446; }
   .empty { color: #b3a996; }
-  .tag { font-size: 11px; letter-spacing: 0.08em; text-transform: uppercase; padding: 2px 8px; border-radius: 999px;
-         border: none; margin-left: 5px; font-style: normal; font-weight: 600; }
-  .tag.rule { background: #efe6d6; color: #6a5d48; }
-  .tag.crf { background: var(--jade-soft); color: var(--jade); }
-  .tag.model { background: #e7e9f5; color: #2f3d8f; }
-  .flags { margin-top: 26px; background: var(--marigold-soft); border: none; border-left: 5px solid var(--marigold);
-           border-radius: 16px; padding: 18px 24px; }
-  .flags h3 { font-size: 24px; color: #6e4306; margin: 0 0 8px; }
-  .kind { color: var(--terracotta); font-weight: 700; text-transform: uppercase; font-size: 13px; letter-spacing: 0.08em; }
-  pre { background: var(--ink); color: #f3ead9; border: none; border-radius: 14px; padding: 16px 18px; font-size: 14px; }
-  .review { margin-top: 30px; background: #fbf5ea; border: 1px solid var(--line); border-radius: 20px; padding: 24px 28px; }
-  .review h3 { font-size: 26px; margin: 0 0 4px; }
-  .review table td { border-bottom: 1px solid var(--line); background: transparent; }
-  .review input[type=text], .review select { font-size: 16px; padding: 7px 11px; border-radius: 10px; min-width: 260px; }
-  .chip { background: var(--sheet); border: 1px solid var(--line-strong); border-radius: 999px; padding: 3px 4px 3px 12px; }
-  .chip button { font-size: 13px; padding: 0 7px; margin-left: 4px; }
-  .addbox button { font-size: 14px; padding: 5px 13px; }
-  .hint { color: #8a8174; font-size: 14px; }
-  .saved { color: var(--jade); font-weight: 600; }
-  .score-caption { margin: 6px 0 8px; font-size: 13px; letter-spacing: 0.14em; text-transform: uppercase; color: var(--muted); }
-  .score-tiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 14px; max-width: 900px; }
-  .score-tile { background: #fbf5ea; border: 1px solid var(--line); border-radius: 16px; padding: 16px 20px;
-                display: flex; flex-direction: column; gap: 4px; }
-  .score-lang { font-size: 13px; letter-spacing: 0.14em; text-transform: uppercase; color: var(--muted); }
-  .score-num { font-family: var(--serif); font-size: 46px; line-height: 1.05; color: var(--accent); }
-  .score-track { height: 6px; border-radius: 999px; background: var(--line); overflow: hidden; margin-top: 6px; }
-  .score-bar { display: block; height: 100%; border-radius: 999px;
-               background: linear-gradient(90deg, var(--accent), var(--marigold)); }
+  .tag { font-family: var(--label); font-size: 12px; padding: 0 6px; border-radius: 2px; margin-left: 6px;
+         font-style: normal; border: 1px solid var(--line-strong); color: var(--muted); background: transparent; }
+  .tag.rule { border-color: var(--line-strong); color: var(--muted); }
+  .tag.crf { border-color: #9cc3ae; color: var(--jade); }
+  .tag.model { border-color: #b4bbe0; color: #2f3d8f; }
+  .flags { margin-top: 28px; background: var(--marigold-soft); border: none; border-left: 3px solid var(--marigold);
+           border-radius: 2px; padding: 18px 24px; }
+  .flags h3 { font-size: 26px; color: #6b4208; margin: 0 0 8px; }
+  .kind { color: var(--terracotta); font-family: var(--label); font-weight: 400; font-style: italic; }
+  pre { background: #2a2f3b; color: #efe6d4; border: none; border-radius: 2px; padding: 16px 18px; font-size: 14px; }
+  .review { margin-top: 34px; background: transparent; border: 1px solid var(--line-strong); border-radius: 2px;
+            padding: 24px 28px; }
+  .review h3 { font-size: 28px; margin: 0 0 4px; }
+  .review table td { border-bottom: 1px solid var(--line); }
+  .review input[type=text], .review select { font-size: 16px; padding: 6px 10px; min-width: 260px; }
+  .chip { background: var(--paper); border: 1px solid var(--line-strong); border-radius: 2px; padding: 2px 3px 2px 10px; }
+  .chip button { font-size: 13px; padding: 0 6px; margin-left: 4px; border: none; background: none; }
+  .addbox button { font-size: 14px; padding: 5px 12px; }
+  .hint { color: #8a8174; font-size: 14px; font-style: italic; }
+  .saved { color: var(--jade); font-style: italic; }
+  .score-caption { margin: 6px 0 4px; font-family: var(--label); font-size: 15px; color: var(--muted); }
+  .score-tiles { display: grid; grid-template-columns: repeat(3, minmax(0, 220px)); max-width: 700px;
+                 border-top: 1px solid var(--ink); }
+  .score-tile { padding: 14px 20px 10px 0; display: flex; flex-direction: column; }
+  .score-tile + .score-tile { padding-left: 22px; border-left: 1px solid var(--line); }
+  .score-lang { font-style: italic; color: var(--muted); font-size: 16px; }
+  .score-num { font-family: var(--display); font-size: 56px; line-height: 1.05; color: var(--accent); }
 """
 
 
@@ -696,11 +700,6 @@ for (const [key, cls] of [["real", "real"]]) {
       const tile = el("div", null, "score-tile");
       tile.appendChild(el("span", language, "score-lang"));
       tile.appendChild(el("span", row[i + 1], "score-num"));
-      const track = el("span", null, "score-track");
-      const bar = el("span", null, "score-bar");
-      bar.style.width = Math.max(0, Math.min(100, Number(row[i + 1]) * 100)) + "%";
-      track.appendChild(bar);
-      tile.appendChild(track);
       tiles.appendChild(tile);
     });
     scoreBox.appendChild(tiles);
@@ -723,7 +722,7 @@ function showMarked(segments) {
 const legendList = document.getElementById("legend");
 for (const [name, colour] of Object.values(COLOURS)) {
   const li = el("li", name);
-  li.style.background = colour;
+  li.style.setProperty("--swatch", colour);
   legendList.appendChild(li);
 }
 
@@ -970,7 +969,7 @@ def render_page(samples: list[dict], model_available: bool, model_message: str,
     page = page.replace("__FIELDS__", _script_json(CORRECTION_FIELDS))
     page = page.replace("__COLOURS__", _script_json(COLOURS))
     page = page.replace("__MASTHEAD__", masthead(
-        "Inquiry Extractor", "English &middot; Fran&ccedil;ais &middot; Deutsch",
+        "Inquiry Extractor", "English, Fran&ccedil;ais, Deutsch",
         "Inquiry Extractor",
         "Paste a client's travel email, or try one of the examples. The tool fills in a client profile and "
         "highlights the words each value came from. Anything missing or unclear is listed under "

@@ -2,7 +2,7 @@
 
 Run from the project root:
     python app/home.py            (then open http://localhost:8004)
-
+One card per use case, with a short description, a note if that tool is not running (checked from the browser),
 One card per use case, with a short description, a live status dot (checked from the browser),
 Open buttons and one or two headline numbers. The numbers are read from the project's results
 files each time the page loads, never typed in here; a missing file shows "not available".
@@ -110,53 +110,43 @@ PAGE = """<!doctype html>
 <title>Kenexoft AI/ML</title>
 <style>
 __THEME_CSS__
-  body.t-home main { background: transparent; box-shadow: none; padding: 0; margin-top: -78px; }
-  .hero { padding-bottom: 120px; }
-  .hero h1 { font-size: clamp(44px, 6vw, 76px); margin-bottom: 16px; }
-  .hero .lede { font-size: 20px; max-width: 820px; }
-  .cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 22px; }
-  .card { display: flex; flex-direction: column; background: var(--sheet); border-radius: 22px; overflow: hidden;
-          box-shadow: 0 1px 0 var(--line), 0 28px 50px -34px rgba(29,36,51,0.55);
-          transition: transform 0.2s ease, box-shadow 0.2s ease; }
-  .card:hover { transform: translateY(-4px); box-shadow: 0 1px 0 var(--line), 0 36px 60px -34px rgba(29,36,51,0.6); }
-  .c-extractor { --c: #0e5e63; --c-deep: #08393c; }
-  .c-rates { --c: #2f3d8f; --c-deep: #1a2259; }
-  .c-occasion { --c: #9b3a4c; --c-deep: #5e1f2c; }
-  .band { position: relative; height: 112px; padding: 16px 20px; box-sizing: border-box; color: #fdf8ee;
-          background-color: var(--c-deep);
-          background-image: url("data:image/svg+xml,__JAALI__"), linear-gradient(150deg, var(--c-deep), var(--c));
-          display: flex; justify-content: space-between; align-items: flex-end; }
-  .band::after { content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 4px;
-                 background: repeating-linear-gradient(90deg, var(--marigold) 0 14px, transparent 14px 20px); }
-  .num { font-family: var(--serif); font-size: 64px; line-height: 0.9; color: rgba(253,248,238,0.92); }
-  .status { position: absolute; top: 14px; right: 16px; display: inline-flex; align-items: center; gap: 7px;
-            font-size: 12px; letter-spacing: 0.14em; text-transform: uppercase; padding: 4px 11px;
-            border-radius: 999px; background: rgba(0,0,0,0.22); color: #fdf8ee; }
-  .dot { width: 9px; height: 9px; border-radius: 50%; background: #b9b0a2; flex: none; }
-  .dot.up { background: #7fe0a0; box-shadow: 0 0 0 3px rgba(127,224,160,0.25); }
+  body.t-home main { background: transparent; border: none; box-shadow: none; padding: 0; margin-top: -74px; }
+  .hero { padding-bottom: 116px; }
+  .hero h1 { font-size: clamp(48px, 7vw, 92px); margin-bottom: 14px; }
+  .hero .lede { font-size: 19px; max-width: 800px; }
+  .cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 24px; }
+  .card { display: flex; flex-direction: column; background: var(--sheet); border: 1px solid var(--line);
+          border-radius: 2px; box-shadow: 0 2px 0 var(--line); }
+  .c-extractor { --c: #0e5e63; --c-deep: #0a4447; }
+  .c-rates { --c: #2f3d8f; --c-deep: #222c6b; }
+  .c-occasion { --c: #8f3445; --c-deep: #6a2433; }
+  .band { position: relative; height: 104px; padding: 14px 22px; box-sizing: border-box;
+          background-color: var(--c-deep); background-image: url("data:image/svg+xml,__JAALI__");
+          display: flex; align-items: flex-end; border-bottom: 3px solid var(--marigold); }
+  .num { font-family: var(--display); font-size: 70px; line-height: 0.85; color: #fbf5ea; }
   .body { padding: 20px 24px 24px; display: flex; flex-direction: column; gap: 10px; flex: 1; }
-  .sub { margin: 0; font-size: 12px; letter-spacing: 0.16em; text-transform: uppercase; color: var(--c); font-weight: 700; }
-  .card h2 { margin: 0; font-size: 30px; line-height: 1.15; }
+  .sub { margin: 0; font-family: var(--display); font-style: italic; font-size: 19px; color: var(--c); }
+  .card h2 { margin: 0; font-size: 34px; line-height: 1.1; }
   .card h2::before { display: none; }
   .desc { margin: 0; color: #3e3a33; font-size: 17px; }
-  dl { margin: 6px 0 0; padding-top: 12px; border-top: 1px solid var(--line); }
-  dt { font-size: 12px; letter-spacing: 0.12em; text-transform: uppercase; color: var(--muted); }
-  dd { margin: 2px 0 12px; font-family: var(--serif); font-size: 26px; line-height: 1.2; color: var(--c); }
-  dd.missing { font-family: var(--sans); font-size: 16px; color: #a89f92; }
+  .down { margin: 0; font-style: italic; font-size: 15px; color: var(--terracotta); }
+  dl { margin: 8px 0 0; padding-top: 14px; border-top: 1px solid var(--line); }
+  dt { font-family: var(--label); font-size: 15px; color: var(--muted); }
+  dd { margin: 0 0 14px; font-family: var(--display); font-size: 30px; line-height: 1.15; color: var(--c); }
+  dd.missing { font-family: var(--text); font-style: italic; font-size: 16px; color: #a99f90; }
   .links { margin-top: auto; padding-top: 4px; }
-  a.button { display: inline-block; font-size: 16px; font-weight: 600; padding: 11px 24px; border-radius: 999px;
-             text-decoration: none; background: var(--c); color: #fffaf0; letter-spacing: 0.02em;
-             box-shadow: 0 10px 22px -12px var(--c); transition: background 0.15s, transform 0.15s; }
-  a.button:hover { background: var(--c-deep); transform: translateY(-1px); }
-  .flow { margin: 34px 0 0; background: var(--sheet); border-radius: 22px; padding: 24px 28px;
-          box-shadow: 0 1px 0 var(--line); }
-  .flow h2 { margin: 0 0 16px; font-size: 26px; }
-  .steps { display: grid; grid-template-columns: 1fr auto 1fr auto 1fr; align-items: center; gap: 12px; }
-  .step { border: 1px solid var(--line); border-radius: 16px; padding: 14px 16px; background: #fbf5ea; }
-  .step b { display: block; font-family: var(--serif); font-weight: 400; font-size: 20px; }
-  .step span { font-size: 15px; color: var(--muted); }
-  .step.s1 b { color: #0e5e63; } .step.s2 b { color: #9b3a4c; } .step.s3 b { color: #2f3d8f; }
-  .arrow { font-family: var(--serif); font-size: 30px; color: var(--marigold); }
+  a.button { display: inline-block; font-family: var(--label); font-size: 16px; letter-spacing: 0.06em;
+             padding: 10px 26px; border-radius: 2px; text-decoration: none; background: var(--c); color: #fffaf0;
+             transition: background 0.15s; }
+  a.button:hover { background: var(--c-deep); }
+  .flow { margin: 40px 0 0; background: var(--sheet); border: 1px solid var(--line); border-radius: 2px; padding: 26px 30px; }
+  .flow h2 { margin: 0 0 18px; font-size: 30px; }
+  .steps { display: grid; grid-template-columns: 1fr auto 1fr auto 1fr; align-items: start; gap: 14px; }
+  .step { border-top: 3px solid var(--c); padding-top: 10px; }
+  .step b { display: block; font-family: var(--display); font-weight: 400; font-size: 23px; color: var(--c); }
+  .step span { font-size: 16px; color: var(--muted); font-style: italic; }
+  .step.s1 { --c: #0e5e63; } .step.s2 { --c: #8f3445; } .step.s3 { --c: #2f3d8f; }
+  .arrow { font-family: var(--display); font-size: 34px; color: var(--marigold); padding-top: 8px; }
   @media (max-width: 860px) { .steps { grid-template-columns: 1fr; } .arrow { transform: rotate(90deg); justify-self: center; } }
   footer { text-align: center; border-top: none; }
 </style>
@@ -164,7 +154,7 @@ __THEME_CSS__
 <body class="t-home">
 <div class="toran" aria-hidden="true"></div>
 <header class="masthead hero"><div class="mast-inner">
-  <p class="kicker">Internship project &middot; luxury South Asia travel</p>
+  <p class="kicker">An internship project for luxury South Asia travel</p>
   <h1>Kenexoft AI/ML</h1>
   <p class="lede">Three tools for a luxury South Asia travel company: read a client's email, price a hotel night
     and plan the celebration. Everything runs on this computer.</p>
@@ -183,7 +173,7 @@ __THEME_CSS__
   </section>
   <footer>All three tools are also available to other software through one API:
     <a id="api" target="_blank" rel="noopener">API documentation</a>.
-    Numbers come from test runs recorded in the project's results files. A grey dot means the tool is not running.</footer>
+    Numbers come from test runs recorded in the project's results files.</footer>
 </main>
 <script>
 const CARDS = __CARDS__;
@@ -206,18 +196,14 @@ for (const card of CARDS) {
   const section = el("section", null, "card c-" + card.key);
   const band = el("div", null, "band");
   band.appendChild(el("span", String(CARDS.indexOf(card) + 1).padStart(2, "0"), "num"));
-  const status = el("span", null, "status");
-  const dot = el("span", null, "dot");
-  dot.setAttribute("aria-hidden", "true");
-  const state = el("span", "checking\\u2026", "state");
-  status.appendChild(dot);
-  status.appendChild(state);
-  band.appendChild(status);
   section.appendChild(band);
   const body = el("div", null, "body");
   body.appendChild(el("p", card.subtitle, "sub"));
   body.appendChild(el("h2", card.title));
   body.appendChild(el("p", card.description, "desc"));
+  const state = el("p", "Not running at the moment.", "down");
+  state.hidden = true;
+  body.appendChild(state);
   const list = el("dl");
   for (const n of NUMBERS[card.key] || []) {
     list.appendChild(el("dt", n.label));
@@ -226,7 +212,7 @@ for (const card of CARDS) {
   body.appendChild(list);
   const links = el("div", null, "links");
   card.links.forEach((link, i) => {
-    const a = el("a", link.label + " \\u2192", i ? "button light" : "button");
+    const a = el("a", link.label, i ? "button light" : "button");
     a.href = base(link) + link.path;
     a.target = "_blank";
     a.rel = "noopener";
@@ -235,7 +221,7 @@ for (const card of CARDS) {
   body.appendChild(links);
   section.appendChild(body);
   box.appendChild(section);
-  checks.push({card, dot, state});
+  checks.push({card, state});
 }
 
 // A server counts as up if it answers at all. "no-cors" lets the browser ask without reading the reply.
@@ -254,8 +240,7 @@ async function answers(url) {
 async function refresh() {
   for (const c of checks) {
     const up = await answers(base(c.card) + c.card.check);
-    c.dot.className = "dot" + (up ? " up" : "");
-    c.state.textContent = up ? "running" : "not running";
+    c.state.hidden = up;
   }
 }
 refresh();

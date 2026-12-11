@@ -87,58 +87,61 @@ INFO = {
 
 # Look of the parts only this page has (the shared look is in theme.py).
 PAGE_CSS = """
-  .tag { font-size: 13px; letter-spacing: 0.12em; text-transform: uppercase; padding: 4px 13px; border-radius: 999px;
-         background: var(--marigold-soft); border: 1px solid #efc983; color: #7a4a07; font-weight: 600; }
-  .samples { gap: 8px; margin: 6px 0 14px; }
-  .samples button { font-size: 14px; padding: 7px 14px; background: #fbf5ea; }
-  textarea { min-height: 120px; font-size: 19px; }
+  .tag { font-family: var(--display); font-style: italic; font-size: 19px; padding: 0; border: none;
+         background: none; color: var(--accent); }
+  .samples { gap: 4px 6px; margin: 6px 0 14px; }
+  .samples button { border: none; background: none; padding: 2px 4px; font-family: var(--text); font-size: 16px;
+                    color: var(--accent); text-decoration: underline; text-decoration-color: var(--marigold);
+                    text-underline-offset: 4px; }
+  .samples button:hover { color: var(--accent-deep); text-decoration-thickness: 2px; }
+  textarea { min-height: 120px; font-size: 18px; }
   .row { gap: 14px; margin-top: 14px; }
-  .row > label { font-size: 13px; letter-spacing: 0.12em; text-transform: uppercase; color: var(--muted); font-weight: 700; }
-  .row > label select { text-transform: none; letter-spacing: normal; font-size: 17px; color: var(--ink);
-                        font-weight: 400; margin-left: 8px; }
-  .enquiry { background: #fffdf8; border: 1px solid var(--line); border-radius: 16px; padding: 18px 22px;
-             font-size: 19px; line-height: 2; box-shadow: inset 4px 0 0 var(--marigold); }
-  mark { color: var(--ink); padding: 3px 5px; border-radius: 6px; box-shadow: inset 0 -2px 0 rgba(29,36,51,0.12); }
-  .k-occasion { background: #f9dc9a; } .k-milestone { background: #f3cfa0; } .k-who { background: #d8d5f0; }
-  .k-date { background: #c6e0f0; } .k-place { background: #bfe1dc; } .k-interest { background: #f0c4d1; }
-  .legend { margin: 4px 0 10px; }
-  .legend mark { font-size: 12px; letter-spacing: 0.1em; text-transform: uppercase; padding: 2px 11px;
-                 border-radius: 999px; box-shadow: none; margin-right: 6px; }
+  .row > label { font-family: var(--label); font-size: 16px; color: var(--muted); }
+  .row > label select { font-size: 16px; color: var(--ink); margin-left: 8px; }
+  .enquiry { background: #fffdf9; border: 1px solid var(--line); border-left: 3px solid var(--marigold); border-radius: 2px;
+             padding: 18px 22px; font-size: 19px; line-height: 2; }
+  mark { color: var(--ink); padding: 2px 4px; border-radius: 2px; }
+  .k-occasion { background: #f7d995; } .k-milestone { background: #f1cc9c; } .k-who { background: #d6d3ee; }
+  .k-date { background: #c4def0; } .k-place { background: #bddfd9; } .k-interest { background: #eec2cf; }
+  .legend { display: flex; flex-wrap: wrap; gap: 6px 18px; margin: 4px 0 10px; }
+  .legend mark { background: none !important; padding: 0; font-family: var(--label); font-size: 14px; color: var(--muted);
+                 display: inline-flex; align-items: center; gap: 7px; margin: 0; }
+  .legend mark::before { content: ""; width: 12px; height: 12px; border: 1px solid rgba(31,36,48,0.15); }
+  .legend .k-occasion::before { background: #f7d995; } .legend .k-milestone::before { background: #f1cc9c; }
+  .legend .k-who::before { background: #d6d3ee; } .legend .k-date::before { background: #c4def0; }
+  .legend .k-place::before { background: #bddfd9; } .legend .k-interest::before { background: #eec2cf; }
   .flags { list-style: none; padding: 0; }
-  .flags li { margin: 6px 0; padding: 8px 14px; border-radius: 12px; background: var(--terracotta-soft); font-size: 17px; }
-  .flag-missing, .flag-ambiguous { color: #7d3418; } .flag-check { color: #2f3d8f; background: #e7e9f5 !important; }
-  .card { position: relative; background: #fffdf8; border: 1px solid var(--line); border-radius: 18px;
-          padding: 18px 22px 16px 26px; margin: 14px 0; overflow: hidden;
-          box-shadow: 0 14px 30px -26px rgba(29,36,51,0.5); transition: border-color 0.2s, background 0.2s; }
-  .card::before { content: ""; position: absolute; left: 0; top: 0; bottom: 0; width: 5px;
-                  background: linear-gradient(var(--accent), var(--marigold)); }
-  .card.approved { border-color: var(--jade); background: #f3f9f5; }
-  .card.approved::before { background: var(--jade); }
-  .card.rejected { border-color: var(--line); background: #f6f1e8; opacity: 0.7; }
-  .card.rejected::before { background: var(--line-strong); }
-  .card h3 { font-size: 25px; margin: 0 0 2px; color: var(--ink); }
-  .pts { float: right; font-size: 13px; letter-spacing: 0.1em; text-transform: uppercase; font-weight: 700;
-         color: #fffaf0; background: var(--accent); padding: 4px 12px; border-radius: 999px; }
+  .flags li { margin: 6px 0; padding: 8px 14px; border-left: 3px solid var(--terracotta); background: var(--terracotta-soft);
+              font-size: 16px; font-style: italic; }
+  .flag-missing, .flag-ambiguous { color: #74311a; }
+  .flag-check { color: #2f3d8f; border-left-color: #2f3d8f !important; background: #e8e9f4 !important; }
+  .card { background: #fffdf9; border: 1px solid var(--line); border-top: 3px solid var(--accent); border-radius: 2px;
+          padding: 18px 24px 16px; margin: 16px 0; transition: border-color 0.2s, background 0.2s; }
+  .card.approved { border-color: #b9d5c5; border-top-color: var(--jade); background: #f4f9f6; }
+  .card.rejected { border-top-color: var(--line-strong); background: #f6f0e6; opacity: 0.65; }
+  .card h3 { font-size: 27px; margin: 0 0 2px; color: var(--ink); }
+  .pts { float: right; font-family: var(--display); font-size: 30px; line-height: 1; color: var(--accent);
+         text-align: right; margin: 0 0 6px 16px; }
   .reasons { margin: 10px 0 8px; padding-left: 20px; }
   .reasons li::marker { color: var(--marigold); }
-  .quote { font-family: var(--serif); font-style: italic; color: #6b5f4f; }
+  .quote { font-style: italic; color: #6b5f4f; }
   .note { color: var(--terracotta); font-size: 16px; font-style: italic; }
-  .price { margin-top: 10px; padding: 12px 16px; border-left: 4px solid var(--marigold); background: var(--marigold-soft);
-           border-radius: 0 12px 12px 0; font-size: 16px; }
-  .price strong { color: #6e4306; }
-  .price summary { cursor: pointer; color: var(--accent); margin-top: 4px; }
-  .decide { gap: 6px; margin-top: 12px; }
-  .decide label { padding: 5px 14px; border-radius: 999px; border: 1px solid var(--line-strong); font-size: 15px;
-                  cursor: pointer; background: var(--sheet); }
+  .price { margin-top: 10px; padding: 12px 16px; border-left: 3px solid var(--marigold); background: var(--marigold-soft);
+           border-radius: 0; font-size: 16px; }
+  .price strong { color: #6b4208; font-weight: 600; }
+  .price summary { cursor: pointer; color: var(--accent); margin-top: 4px; font-family: var(--label); }
+  .decide { gap: 0; margin-top: 14px; }
+  .decide label { font-family: var(--label); font-size: 15px; padding: 5px 14px; border: 1px solid var(--line-strong);
+                  margin-right: -1px; cursor: pointer; background: var(--sheet); }
   .decide label:has(input[value="approved"]:checked) { background: var(--jade); border-color: var(--jade); color: #fff; }
   .decide label:has(input[value="rejected"]:checked) { background: var(--terracotta); border-color: var(--terracotta); color: #fff; }
-  .decide label:has(input[value=""]:checked) { background: #efe6d6; }
+  .decide label:has(input[value=""]:checked) { background: #ece2d1; }
   .decide input[type=radio] { position: absolute; opacity: 0; width: 1px; height: 1px; }
-  .decide label:focus-within { outline: 3px solid var(--marigold); outline-offset: 2px; }
-  .decide input[type=text] { font-size: 15px; padding: 7px 12px; }
-  #draft { min-height: 170px; font-family: var(--serif); font-size: 18px; background: #fffdf8; }
-  #results td:first-child { color: var(--muted); width: 36%; }
-  #results td:last-child { font-family: var(--serif); font-size: 19px; }
+  .decide label:focus-within { outline: 2px solid var(--marigold); outline-offset: 2px; }
+  .decide input[type=text] { font-size: 15px; padding: 6px 12px; margin-left: 14px; }
+  #draft { min-height: 170px; font-size: 17px; background: #fffdf9; }
+  #results td:first-child { color: var(--muted); width: 36%; font-family: var(--label); }
+  #results td:last-child { font-family: var(--display); font-size: 20px; }
 """
 
 
@@ -491,7 +494,7 @@ def page_state(reviews_path: Path = R.REVIEWS_FILE, results_path: Path = EV.RESU
 def render_page(reviews_path: Path = R.REVIEWS_FILE, results_path: Path = EV.RESULTS) -> bytes:
     page = PAGE.replace("__STATE__", _script_json(page_state(reviews_path, results_path)))
     page = page.replace("__MASTHEAD__", masthead(
-        "Special Occasion Journey Planner", "Birthdays &middot; Anniversaries &middot; Milestones",
+        "Special Occasion Journey Planner", "For birthdays, anniversaries and other milestones",
         "Special Occasion Journey Planner",
         "Uses the Inquiry Extractor to read the enquiry and Hotel Rate Prediction for a rough price. It finds "
         "birthdays, anniversaries and other milestones in a trip request and drafts personal experiences. "

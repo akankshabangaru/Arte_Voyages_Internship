@@ -23,7 +23,7 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 sys.path.insert(0, str(ROOT / "app"))
 
-from theme import THEME_CSS, masthead  # noqa: E402
+from theme import JAALI, THEME_CSS, masthead  # noqa: E402
 from uc2_info import INFO_CSS, INFO_JS  # noqa: E402
 
 from src.uc21_rates import predict as P  # noqa: E402
@@ -46,34 +46,30 @@ CHANNEL_NAMES = {"TA/TO": "Travel agent / tour operator", "GDS": "Global distrib
 
 # Look of the parts only this page has (the shared look is in theme.py).
 PAGE_CSS = """
-  #booking { background: #fbf5ea; border: 1px solid var(--line); border-radius: 20px; padding: 22px 26px 24px; }
-  .grid { gap: 16px 22px; }
-  label { font-size: 12px; letter-spacing: 0.14em; text-transform: uppercase; color: var(--muted); font-weight: 700; }
-  label input, label select { text-transform: none; letter-spacing: normal; font-size: 18px; font-weight: 400;
-                              color: var(--ink); margin-top: 7px; }
-  button.primary { margin-top: 20px; }
-  .box { margin-top: 26px; border: none; border-radius: 22px; padding: 26px 32px 28px; color: #fdf8ee;
-         background-color: var(--accent-deep);
-         background-image: radial-gradient(circle at 94% 0%, rgba(233,162,59,0.22), transparent 38%),
-                           linear-gradient(150deg, var(--accent-deep), var(--accent));
-         box-shadow: 0 24px 50px -30px var(--accent-deep); }
-  .box > div:first-child { font-size: 13px; letter-spacing: 0.16em; text-transform: uppercase; color: rgba(253,248,238,0.75); }
-  .big { font-family: var(--serif); font-weight: 400; font-size: 72px; line-height: 1.05; margin: 6px 0 10px; color: #fffaf0; }
-  .box strong { color: var(--marigold); font-weight: 600; }
-  .box button.info { border-color: rgba(253,248,238,0.85); color: #fdf8ee; }
-  .box button.info:hover, .box button.info:focus { background: #fdf8ee; color: var(--accent-deep); }
-  #why-box { margin-top: 8px; }
+  #booking { border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); padding: 20px 0 24px; }
+  .grid { gap: 16px 24px; }
+  label { font-family: var(--label); font-size: 15px; font-weight: 400; color: var(--muted); }
+  label input, label select { font-family: var(--text); font-size: 17px; color: var(--ink); margin-top: 6px; }
+  button.primary { margin-top: 22px; }
+  .box { margin-top: 28px; border: none; border-radius: 2px; padding: 26px 32px 28px; color: #fbf5ea;
+         background-color: var(--accent-deep); background-image: url("data:image/svg+xml,__JAALI__"); }
+  .box > div:first-child { font-family: var(--display); font-style: italic; font-size: 22px; color: #f0c467; }
+  .big { font-family: var(--display); font-weight: 400; font-size: 80px; line-height: 1; margin: 6px 0 12px; color: #fffaf0; }
+  .box strong { color: #f3cd73; font-weight: 400; font-family: var(--display); font-size: 24px; }
+  .box button.info { border-color: rgba(251,245,234,0.7); color: #fbf5ea; }
+  .box button.info:hover, .box button.info:focus { background: #fbf5ea; color: var(--accent-deep); }
   .why li { border-bottom: 1px solid var(--line); padding: 9px 0; }
-  .why-track { background: #efe6d6; border-radius: 999px; height: 12px; }
-  .why-bar { height: 12px; border-radius: 999px; }
-  .why-bar.up { background: linear-gradient(90deg, var(--marigold), var(--terracotta)); }
-  .why-bar.down { background: linear-gradient(90deg, #7d89c9, var(--accent)); }
-  .why-num { font-family: var(--serif); font-size: 20px; font-weight: 400; }
-  #chart { background: #fffdf8; border: 1px solid var(--line); border-radius: 18px; padding: 14px 10px 4px; margin-top: 8px; }
-  #overall td:last-child, #overall td:nth-child(2) { font-family: var(--serif); font-size: 21px; }
-  #overall tr:last-child td { color: var(--accent); font-weight: 600; }
-  #coverage { font-family: var(--serif); font-style: italic; font-size: 18px; color: var(--ink); }
-  #drivers td:first-child { font-family: var(--serif); font-size: 22px; color: var(--marigold); width: 40px; }
+  .why-track { background: #efe5d4; border-radius: 0; height: 10px; }
+  .why-bar { height: 10px; border-radius: 0; }
+  .why-bar.up { background: var(--terracotta); }
+  .why-bar.down { background: var(--accent); }
+  .why-num { font-family: var(--display); font-size: 22px; font-weight: 400; }
+  #chart { border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); padding: 12px 0 2px; margin-top: 8px; }
+  #overall td:nth-child(2), #overall td:nth-child(3) { font-family: var(--display); font-size: 22px; }
+  #overall tr:last-child td { color: var(--accent); }
+  #overall tr:last-child td:first-child { font-style: italic; }
+  #coverage { font-style: italic; font-size: 17px; color: var(--ink); }
+  #drivers td:first-child { font-family: var(--display); font-size: 24px; color: var(--marigold); width: 40px; }
 """
 
 
@@ -422,10 +418,10 @@ def render_page(state: dict) -> bytes:
     page = page.replace("__CHANNEL_NAMES__", _script_json(CHANNEL_NAMES))
     info_js = INFO_JS.replace("__INFO__", _script_json(info_texts(state["metrics"])))
     page = page.replace("__MASTHEAD__", masthead(
-        "Hotel Rate Prediction", "Reference nightly rate &middot; EUR", "Hotel Rate Prediction",
+        "Hotel Rate Prediction", "A reference nightly rate, in euros", "Hotel Rate Prediction",
         "Trained on bookings at two hotels in Portugal (2015-2016 arrivals). Rates in EUR. "
         "A reference rate from historical data, not a live quote."))
-    page = page.replace("__THEME_CSS__", THEME_CSS + PAGE_CSS)
+    page = page.replace("__THEME_CSS__", THEME_CSS + PAGE_CSS.replace("__JAALI__", JAALI))
     page = page.replace("__INFO_CSS__", INFO_CSS).replace("__INFO_JS__", info_js)
     return page.encode("utf-8")
 
