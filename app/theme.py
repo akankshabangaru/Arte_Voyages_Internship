@@ -126,7 +126,7 @@ def masthead(page_name: str, kicker: str, title_html: str, lede: str) -> str:
     return (
         '<div class="toran" aria-hidden="true"></div>\n'
         '<header class="masthead"><div class="mast-inner">\n'
-        f'  <nav class="topnav"><a id="home-link" href="http://127.0.0.1:{HOME_PORT}/">Kenexoft AI/ML</a>'
+        f'  <nav class="topnav"><a id="home-link" href="http://127.0.0.1:{HOME_PORT}/">Home</a>'
         f' &nbsp;/&nbsp; {page_name}</nav>\n'
         '  <script>(function () { const a = document.getElementById("home-link");'
         f' a.href = location.protocol + "//" + location.hostname + ":{HOME_PORT}/"; }})();</script>\n'

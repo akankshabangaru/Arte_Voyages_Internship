@@ -107,7 +107,7 @@ PAGE = """<!doctype html>
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Kenexoft AI/ML</title>
+<title>Home: Luxury Travel Tools</title>
 <style>
 __THEME_CSS__
   body.t-home main { background: transparent; border: none; box-shadow: none; padding: 0; margin-top: -74px; }
@@ -155,7 +155,7 @@ __THEME_CSS__
 <div class="toran" aria-hidden="true"></div>
 <header class="masthead hero"><div class="mast-inner">
   <p class="kicker">An internship project for luxury South Asia travel</p>
-  <h1>Kenexoft AI/ML</h1>
+  <h1>Luxury Travel Tools</h1>
   <p class="lede">Three tools for a luxury South Asia travel company: read a client's email, price a hotel night
     and plan the celebration. Everything runs on this computer.</p>
 </div></header>

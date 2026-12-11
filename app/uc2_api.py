@@ -261,7 +261,7 @@ def create_app(load_model: bool = True, embedder: Optional[Callable] = None, loa
         yield
 
     app = FastAPI(
-        title="Kenexoft AI/ML API: Inquiry Extractor, Hotel Rate Prediction, Special Occasion Journey Planner",
+        title="API: Inquiry Extractor, Hotel Rate Prediction, Special Occasion Journey Planner",
         version="1.0",
         description="Inquiry Extractor (/extract, /extract/batch): turns a travel enquiry in English, "
                     "French or German into a validated client profile; rules only by default, a trained tagger "
