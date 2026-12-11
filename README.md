@@ -130,11 +130,9 @@ The demo page shows what the planner understood (highlighted in the enquiry), th
 data/uc21_rates/      Hotel Booking Demand data (not committed)
 data/uc2_inquiries/   Training data and test sets (not committed)
 models/               Downloaded and trained models (not committed)
-notebooks/            Exploration notebooks
 src/uc21_rates/       Hotel Rate Prediction code
 src/uc2_extractor/    Inquiry Extractor code
 src/common_occasion/  Special Occasion Journey Planner code
-src/common/           Shared helpers
 app/                  Home page, web demos and the API
 tests/                pytest tests
 docs/                 Project documents

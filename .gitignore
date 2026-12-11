@@ -20,9 +20,6 @@ models/
 *.bin
 *.safetensors
 
-# Jupyter
-.ipynb_checkpoints/
-
 # Python cache
 __pycache__/
 *.py[cod]
@@ -30,7 +27,6 @@ __pycache__/
 
 # Local settings and secrets
 .env
-.streamlit/secrets.toml
 
 # Editor / OS
 .vscode/

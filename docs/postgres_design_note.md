@@ -33,7 +33,7 @@ JSON columns (`jsonb`) keep the profile exactly as the API returns it, so the sc
 
 ## How the code would change
 
-- One small module (for example `src/common/store.py`) with `save_profile`, `save_correction`, `save_review`, used by the demos and the API instead of the JSONL files. The file version stays for tests and local use.
+- One small module (for example `src/storage.py`) with `save_profile`, `save_correction`, `save_review`, used by the demos and the API instead of the JSONL files. The file version stays for tests and local use.
 - Connection settings from environment variables, never in git.
 - A `docker-compose.yml` could run the API next to a PostgreSQL container for local testing.
 
