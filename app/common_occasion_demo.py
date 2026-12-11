@@ -58,18 +58,6 @@ SAMPLES = [
      "text": "Hello, we would like two weeks in Rajasthan in October, staying in palace hotels."},
 ]
 
-PROGRESS = [
-    ("1. Naming, scope and docs", "done"),
-    ("2. Occasion details: milestone, who, date, trip day", "done"),
-    ("3. Experience list: ideas for every destination and occasion", "done"),
-    ("4. Matching and ranking with reasons", "done"),
-    ("5. Review screen (this page) and API endpoint", "done"),
-    ("6. Evaluation on a synthetic test set, scored once", "done"),
-    ("Better timing and who (checked on new examples, not blind)", "done"),
-    ("7. Price indication from UC 2.1", "done"),
-    ("8. Final docs and hand-over", "done"),
-]
-
 INFO = {
     "results": "Read from the single scoring of 36 synthetic enquiries written after the planner was built (not "
                "blind). The set is frozen and is never scored again. Timing was the weakest part; it was improved "
@@ -140,8 +128,6 @@ PAGE = """<!DOCTYPE html>
   .price details { margin-top: 4px; } .price ul { margin: 4px 0; padding-left: 22px; }
   .decide { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; margin-top: 8px; }
   .decide input[type=text] { flex: 1; min-width: 220px; }
-  .progress li { margin: 2px 0; }
-  .done { color: #15803d; font-weight: bold; } .todo { color: #777; }
   .error { color: #9b1c1c; font-weight: bold; }
 __INFO_CSS__
 </style>
@@ -187,13 +173,8 @@ __INFO_CSS__
     <textarea id="draft" placeholder="Approve suggestions to build a draft"></textarea>
   </div>
 
-  <h2>Test results<span data-info-slot="results"></span></h2>
+  <h2>How well it works<span data-info-slot="results"></span></h2>
   <table id="results"><tbody></tbody></table>
-
-  <h2>Progress of this use case</h2>
-  <ul class="progress" id="progress"></ul>
-  <p class="small">Reviews saved on this computer: <strong id="review-count"></strong>.
-    Experiences in the list: <strong id="catalogue-size"></strong>.</p>
 </main>
 <script>
 const STATE = __STATE__;
@@ -215,14 +196,6 @@ for (const s of STATE.samples) {
 }
 const anyOpt = el("option", "From the enquiry"); anyOpt.value = ""; $("occasion").appendChild(anyOpt);
 for (const o of STATE.occasions) { const opt = el("option", o); opt.value = o; $("occasion").appendChild(opt); }
-for (const [step, status] of STATE.progress) {
-  const li = el("li");
-  li.appendChild(el("span", status === "done" ? "done  " : status + "  ", status === "done" ? "done" : "todo"));
-  li.appendChild(document.createTextNode(step));
-  $("progress").appendChild(li);
-}
-$("review-count").textContent = STATE.review_count;
-$("catalogue-size").textContent = STATE.catalogue_size;
 $("catalogue-tag").textContent = "Experience list: " + STATE.catalogue_size + " ideas";
 const resultsBody = document.querySelector("#results tbody");
 if (!STATE.results) {
@@ -424,7 +397,6 @@ $("save").addEventListener("click", async () => {
   const data = await r.json();
   if (!r.ok) { $("save-status").textContent = data.error || "Could not save."; return; }
   $("save-status").textContent = "Saved on this computer.";
-  $("review-count").textContent = data.review_count;
 });
 __INFO_JS__
 </script>
@@ -442,20 +414,21 @@ def test_results(path: Path = EV.RESULTS) -> list[list[str]] | None:
     """Rows for the results table, read from the single scoring (results.json); None if not scored."""
     try:
         r = json.loads(path.read_text(encoding="utf-8"))
-        rows = [[f"Occasion found ({lang})", f"P {m['precision']:.2f} / R {m['recall']:.2f} / F1 {m['f1']:.2f}"]
-                for lang, m in r["occasion_found"].items()]
-        names = {"milestone": "Milestone", "who": "Who it is for", "date": "Occasion date",
-                 "timing": "During / outside the trip", "trip_day": "Trip day"}
-        rows += [[names[k], f"accuracy {v['accuracy']:.2f}"] for k, v in r["details_on_correct_occasions"].items()]
-        rows.insert(0, ["Test set", f"{r['enquiries']} synthetic enquiries (EN / FR / DE), scored once, not blind"])
+        m = r["occasion_found"]["all"]
+        rows = [["Tested on", f"{r['enquiries']} example enquiries in English, French and German, scored once"],
+                ["Occasion found", f"F1 {m['f1']:.2f} (right when it says so: {m['precision']:.2f}, "
+                                   f"found: {m['recall']:.2f})"]]
+        names = {"milestone": "Milestone (50th, 25th...)", "who": "Who it is for", "date": "Occasion date",
+                 "timing": "During or outside the trip", "trip_day": "Which day of the trip"}
+        rows += [[names[k], f"{v['accuracy']:.2f} correct"] for k, v in r["details_on_correct_occasions"].items()]
         return rows
     except (OSError, ValueError, KeyError, TypeError):
         return None
 
 
 def page_state(reviews_path: Path = R.REVIEWS_FILE, results_path: Path = EV.RESULTS) -> dict:
-    return {"samples": SAMPLES, "occasions": list(lx.OCCASIONS), "progress": PROGRESS,
-            "review_count": R.count_reviews(reviews_path), "catalogue_size": len(default_catalogue().experience),
+    return {"samples": SAMPLES, "occasions": list(lx.OCCASIONS),
+            "catalogue_size": len(default_catalogue().experience),
             "results": test_results(results_path)}
 
 

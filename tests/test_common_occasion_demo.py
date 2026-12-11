@@ -58,15 +58,13 @@ def test_reviews_file_is_inside_the_ignored_data_folder():
 
 # --- demo page --------------------------------------------------------------------------------
 
-def test_page_is_safe_and_lists_samples_and_progress(tmp_path):
+def test_page_is_safe_and_lists_samples(tmp_path):
     page = demo.render_page(tmp_path / "none.jsonl").decode("utf-8")
     assert "innerHTML" not in page and "document.write" not in page and "insertAdjacentHTML" not in page
     assert "Special Occasion Journey Planner" in page and "Experience list" in page
     assert all(s["label"] in page for s in demo.SAMPLES)
     assert "</script>" not in page.split("const STATE = ", 1)[1].split(";\n", 1)[0]
-    # all 8 steps are done
-    assert all(status == "done" for _, status in demo.PROGRESS)
-    assert [step for step, _ in demo.PROGRESS if step[0].isdigit()][-1].startswith("8.")
+    assert "Progress of this use case" not in page and "Reviews saved" not in page
 
 
 def test_results_table_reads_the_single_scoring_and_says_when_there_is_none(tmp_path):
@@ -75,11 +73,11 @@ def test_results_table_reads_the_single_scoring_and_says_when_there_is_none(tmp_
     f.write_text(json.dumps({"enquiries": 3, "occasion_found": {"all": {"precision": 1.0, "recall": 0.5, "f1": 0.667}},
                              "details_on_correct_occasions": {"timing": {"accuracy": 0.25}}}), encoding="utf-8")
     rows = demo.test_results(f)
-    assert rows[0][1].startswith("3 synthetic enquiries") and "not blind" in rows[0][1]
-    assert ["Occasion found (all)", "P 1.00 / R 0.50 / F1 0.67"] in rows
-    assert ["During / outside the trip", "accuracy 0.25"] in rows
+    assert rows[0] == ["Tested on", "3 example enquiries in English, French and German, scored once"]
+    assert ["Occasion found", "F1 0.67 (right when it says so: 1.00, found: 0.50)"] in rows
+    assert ["During or outside the trip", "0.25 correct"] in rows
     page = demo.render_page(tmp_path / "none.jsonl", f).decode("utf-8")
-    assert "P 1.00 / R 0.50 / F1 0.67" in page
+    assert "F1 0.67 (right when it says so: 1.00, found: 0.50)" in page
 
 
 def test_samples_are_not_from_the_test_sets():
