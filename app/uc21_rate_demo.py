@@ -23,7 +23,8 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 sys.path.insert(0, str(ROOT / "app"))
 
-from uc2_info import INFO_CSS, INFO_JS, nav_html  # noqa: E402
+from theme import THEME_CSS, masthead  # noqa: E402
+from uc2_info import INFO_CSS, INFO_JS  # noqa: E402
 
 from src.uc21_rates import predict as P  # noqa: E402
 from src.uc21_rates import explain as E  # noqa: E402
@@ -42,6 +43,39 @@ FEATURE_NAMES = {
 }
 MEAL_NAMES = {"BB": "Bed and breakfast", "HB": "Half board", "FB": "Full board", "SC": "No meals"}
 CHANNEL_NAMES = {"TA/TO": "Travel agent / tour operator", "GDS": "Global distribution system"}
+
+# Look of the parts only this page has (the shared look is in theme.py).
+PAGE_CSS = """
+  #booking { background: #fbf5ea; border: 1px solid var(--line); border-radius: 20px; padding: 22px 26px 24px; }
+  .grid { gap: 16px 22px; }
+  label { font-size: 12px; letter-spacing: 0.14em; text-transform: uppercase; color: var(--muted); font-weight: 700; }
+  label input, label select { text-transform: none; letter-spacing: normal; font-size: 18px; font-weight: 400;
+                              color: var(--ink); margin-top: 7px; }
+  button.primary { margin-top: 20px; }
+  .box { margin-top: 26px; border: none; border-radius: 22px; padding: 26px 32px 28px; color: #fdf8ee;
+         background-color: var(--accent-deep);
+         background-image: radial-gradient(circle at 94% 0%, rgba(233,162,59,0.22), transparent 38%),
+                           linear-gradient(150deg, var(--accent-deep), var(--accent));
+         box-shadow: 0 24px 50px -30px var(--accent-deep); }
+  .box > div:first-child { font-size: 13px; letter-spacing: 0.16em; text-transform: uppercase; color: rgba(253,248,238,0.75); }
+  .big { font-family: var(--serif); font-weight: 400; font-size: 72px; line-height: 1.05; margin: 6px 0 10px; color: #fffaf0; }
+  .box strong { color: var(--marigold); font-weight: 600; }
+  .box button.info { border-color: rgba(253,248,238,0.85); color: #fdf8ee; }
+  .box button.info:hover, .box button.info:focus { background: #fdf8ee; color: var(--accent-deep); }
+  #why-box { margin-top: 8px; }
+  .why li { border-bottom: 1px solid var(--line); padding: 9px 0; }
+  .why-track { background: #efe6d6; border-radius: 999px; height: 12px; }
+  .why-bar { height: 12px; border-radius: 999px; }
+  .why-bar.up { background: linear-gradient(90deg, var(--marigold), var(--terracotta)); }
+  .why-bar.down { background: linear-gradient(90deg, #7d89c9, var(--accent)); }
+  .why-num { font-family: var(--serif); font-size: 20px; font-weight: 400; }
+  #chart { background: #fffdf8; border: 1px solid var(--line); border-radius: 18px; padding: 14px 10px 4px; margin-top: 8px; }
+  #overall td:last-child, #overall td:nth-child(2) { font-family: var(--serif); font-size: 21px; }
+  #overall tr:last-child td { color: var(--accent); font-weight: 600; }
+  #coverage { font-family: var(--serif); font-style: italic; font-size: 18px; color: var(--ink); }
+  #drivers td:first-child { font-family: var(--serif); font-size: 22px; color: var(--marigold); width: 40px; }
+"""
+
 
 PAGE = """<!DOCTYPE html>
 <html lang="en">
@@ -79,14 +113,12 @@ __INFO_CSS__
   .why-bar.up { background: #c2410c; }
   .why-bar.down { background: #1f4e8c; }
   .why-num { text-align: right; font-weight: bold; }
+__THEME_CSS__
 </style>
 </head>
-<body>
+<body class="t-rates">
+__MASTHEAD__
 <main>
-  __NAV__
-  <h1>Hotel Rate Prediction</h1>
-  <p class="small">Trained on bookings at two hotels in Portugal (2015-2016 arrivals). Rates in EUR.
-  A reference rate from historical data, not a live quote.</p>
   <p id="not-ready" class="error" hidden></p>
 
   <form id="booking">
@@ -215,6 +247,8 @@ async function estimate(event) {
   }
 }
 document.getElementById("booking").addEventListener("submit", estimate);
+// show an estimate for the default booking straight away, so the page opens with a result
+if (STATE.ready) estimate({preventDefault() {}});
 
 function showWhy(rows) {
   const list = document.getElementById("why");
@@ -276,23 +310,23 @@ function drawChart(rows, selectedMonth) {
   const y = v => T + (yMax - v) / (yMax - yMin) * (H - T - B);
   const svg = svgEl("svg", {viewBox: "0 0 " + W + " " + H, role: "img",
                             "aria-label": "Predicted nightly rate for each month of 2017 with the 10-90% range"});
-  svg.appendChild(svgEl("text", {x: 8, y: 20, "font-size": 17, fill: "#444"}, "EUR per night"));
+  svg.appendChild(svgEl("text", {x: 8, y: 20, "font-size": 17, fill: "#6a6257"}, "EUR per night"));
   for (let v = yMin; v <= yMax + 1e-9; v += step) {
-    svg.appendChild(svgEl("line", {x1: L, x2: W - R, y1: y(v), y2: y(v), stroke: "#e5e5e5", "stroke-width": 1}));
-    svg.appendChild(svgEl("text", {x: L - 10, y: y(v) + 6, "text-anchor": "end", "font-size": 17, fill: "#444"},
+    svg.appendChild(svgEl("line", {x1: L, x2: W - R, y1: y(v), y2: y(v), stroke: "#e7dccb", "stroke-width": 1}));
+    svg.appendChild(svgEl("text", {x: L - 10, y: y(v) + 6, "text-anchor": "end", "font-size": 17, fill: "#6a6257"},
                           String(Math.round(v))));
   }
   const upper = rows.map((r, i) => x(i) + "," + y(r.high));
   const lower = rows.map((r, i) => x(i) + "," + y(r.low)).reverse();
-  svg.appendChild(svgEl("polygon", {points: upper.concat(lower).join(" "), fill: "#1f4e8c", "fill-opacity": 0.15}));
+  svg.appendChild(svgEl("polygon", {points: upper.concat(lower).join(" "), fill: "#2f3d8f", "fill-opacity": 0.12}));
   svg.appendChild(svgEl("polyline", {points: rows.map((r, i) => x(i) + "," + y(r.rate)).join(" "), fill: "none",
-                                     stroke: "#1f4e8c", "stroke-width": 2.5, "stroke-linejoin": "round"}));
+                                     stroke: "#2f3d8f", "stroke-width": 3, "stroke-linejoin": "round"}));
   rows.forEach((r, i) => {
     const selected = r.month === selectedMonth;
     svg.appendChild(svgEl("circle", {cx: x(i), cy: y(r.rate), r: selected ? 8 : 5,
-                                     fill: selected ? "#f59e0b" : "#1f4e8c", stroke: "#fff", "stroke-width": 2}));
+                                     fill: selected ? "#e9a23b" : "#2f3d8f", stroke: "#fffcf6", "stroke-width": 2}));
     svg.appendChild(svgEl("text", {x: x(i), y: H - B + 28, "text-anchor": "middle", "font-size": 17,
-                                   fill: selected ? "#111" : "#444", "font-weight": selected ? "bold" : "normal"},
+                                   fill: selected ? "#1d2433" : "#6a6257", "font-weight": selected ? "bold" : "normal"},
                           MONTHS[i]));
     const hit = svgEl("rect", {x: x(i) - slot / 2, y: T, width: slot, height: H - T - B, fill: "transparent"});
     hit.appendChild(svgEl("title", {}, MONTHS[i] + " 2017: " + eur(r.rate) + " EUR (range " + eur(r.low) +
@@ -387,7 +421,11 @@ def render_page(state: dict) -> bytes:
     page = page.replace("__MEAL_NAMES__", _script_json(MEAL_NAMES))
     page = page.replace("__CHANNEL_NAMES__", _script_json(CHANNEL_NAMES))
     info_js = INFO_JS.replace("__INFO__", _script_json(info_texts(state["metrics"])))
-    page = page.replace("__NAV__", nav_html("Hotel Rate Prediction"))
+    page = page.replace("__MASTHEAD__", masthead(
+        "Hotel Rate Prediction", "Reference nightly rate &middot; EUR", "Hotel Rate Prediction",
+        "Trained on bookings at two hotels in Portugal (2015-2016 arrivals). Rates in EUR. "
+        "A reference rate from historical data, not a live quote."))
+    page = page.replace("__THEME_CSS__", THEME_CSS + PAGE_CSS)
     page = page.replace("__INFO_CSS__", INFO_CSS).replace("__INFO_JS__", info_js)
     return page.encode("utf-8")
 

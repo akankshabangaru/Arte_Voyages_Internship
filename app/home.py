@@ -20,6 +20,10 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT / "app"))
+
+from theme import JAALI, THEME_CSS  # noqa: E402
+
 NOT_AVAILABLE = "not available"
 
 CARDS = [
@@ -105,35 +109,78 @@ PAGE = """<!doctype html>
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Kenexoft AI/ML</title>
 <style>
-  body { font-family: Arial, Helvetica, sans-serif; font-size: 20px; line-height: 1.45; color: #1a1a1a;
-         background: #ffffff; margin: 0; }
-  main { max-width: 1200px; margin: 0 auto; padding: 24px 20px 40px; }
-  h1 { font-size: 32px; margin: 0 0 6px; }
-  h2 { font-size: 24px; margin: 0; }
-  .small { font-size: 17px; color: #555; }
-  .cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(330px, 1fr)); gap: 18px; }
-  .card { border: 2px solid #ccc; border-radius: 8px; padding: 16px 18px; display: flex; flex-direction: column; gap: 10px; }
-  .title { display: flex; align-items: center; gap: 10px; }
-  .dot { width: 16px; height: 16px; border-radius: 50%; background: #9a9a9a; flex: none; }
-  .dot.up { background: #1d8a3a; }
-  .state { font-size: 16px; color: #555; }
-  dl { margin: 0; }
-  dt { font-size: 16px; color: #555; }
-  dd { margin: 0 0 8px; font-weight: bold; font-size: 22px; }
-  dd.missing { font-weight: normal; color: #9a9a9a; font-size: 18px; }
-  a.button { font-size: 18px; padding: 10px 18px; border-radius: 6px; text-decoration: none;
-             background: #1f4e8c; color: #fff; font-weight: bold; }
-  .sub { font-size: 16px; color: #555; margin: -6px 0 0 26px; }
-  .links { display: flex; gap: 10px; margin-top: auto; }
-  a.button.light { background: #fff; color: #1f4e8c; border: 2px solid #1f4e8c; }
-  footer { margin-top: 32px; padding-top: 12px; border-top: 1px solid #ccc; color: #555; font-size: 17px; }
+__THEME_CSS__
+  body.t-home main { background: transparent; box-shadow: none; padding: 0; margin-top: -78px; }
+  .hero { padding-bottom: 120px; }
+  .hero h1 { font-size: clamp(44px, 6vw, 76px); margin-bottom: 16px; }
+  .hero .lede { font-size: 20px; max-width: 820px; }
+  .cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 22px; }
+  .card { display: flex; flex-direction: column; background: var(--sheet); border-radius: 22px; overflow: hidden;
+          box-shadow: 0 1px 0 var(--line), 0 28px 50px -34px rgba(29,36,51,0.55);
+          transition: transform 0.2s ease, box-shadow 0.2s ease; }
+  .card:hover { transform: translateY(-4px); box-shadow: 0 1px 0 var(--line), 0 36px 60px -34px rgba(29,36,51,0.6); }
+  .c-extractor { --c: #0e5e63; --c-deep: #08393c; }
+  .c-rates { --c: #2f3d8f; --c-deep: #1a2259; }
+  .c-occasion { --c: #9b3a4c; --c-deep: #5e1f2c; }
+  .band { position: relative; height: 112px; padding: 16px 20px; box-sizing: border-box; color: #fdf8ee;
+          background-color: var(--c-deep);
+          background-image: url("data:image/svg+xml,__JAALI__"), linear-gradient(150deg, var(--c-deep), var(--c));
+          display: flex; justify-content: space-between; align-items: flex-end; }
+  .band::after { content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 4px;
+                 background: repeating-linear-gradient(90deg, var(--marigold) 0 14px, transparent 14px 20px); }
+  .num { font-family: var(--serif); font-size: 64px; line-height: 0.9; color: rgba(253,248,238,0.92); }
+  .status { position: absolute; top: 14px; right: 16px; display: inline-flex; align-items: center; gap: 7px;
+            font-size: 12px; letter-spacing: 0.14em; text-transform: uppercase; padding: 4px 11px;
+            border-radius: 999px; background: rgba(0,0,0,0.22); color: #fdf8ee; }
+  .dot { width: 9px; height: 9px; border-radius: 50%; background: #b9b0a2; flex: none; }
+  .dot.up { background: #7fe0a0; box-shadow: 0 0 0 3px rgba(127,224,160,0.25); }
+  .body { padding: 20px 24px 24px; display: flex; flex-direction: column; gap: 10px; flex: 1; }
+  .sub { margin: 0; font-size: 12px; letter-spacing: 0.16em; text-transform: uppercase; color: var(--c); font-weight: 700; }
+  .card h2 { margin: 0; font-size: 30px; line-height: 1.15; }
+  .card h2::before { display: none; }
+  .desc { margin: 0; color: #3e3a33; font-size: 17px; }
+  dl { margin: 6px 0 0; padding-top: 12px; border-top: 1px solid var(--line); }
+  dt { font-size: 12px; letter-spacing: 0.12em; text-transform: uppercase; color: var(--muted); }
+  dd { margin: 2px 0 12px; font-family: var(--serif); font-size: 26px; line-height: 1.2; color: var(--c); }
+  dd.missing { font-family: var(--sans); font-size: 16px; color: #a89f92; }
+  .links { margin-top: auto; padding-top: 4px; }
+  a.button { display: inline-block; font-size: 16px; font-weight: 600; padding: 11px 24px; border-radius: 999px;
+             text-decoration: none; background: var(--c); color: #fffaf0; letter-spacing: 0.02em;
+             box-shadow: 0 10px 22px -12px var(--c); transition: background 0.15s, transform 0.15s; }
+  a.button:hover { background: var(--c-deep); transform: translateY(-1px); }
+  .flow { margin: 34px 0 0; background: var(--sheet); border-radius: 22px; padding: 24px 28px;
+          box-shadow: 0 1px 0 var(--line); }
+  .flow h2 { margin: 0 0 16px; font-size: 26px; }
+  .steps { display: grid; grid-template-columns: 1fr auto 1fr auto 1fr; align-items: center; gap: 12px; }
+  .step { border: 1px solid var(--line); border-radius: 16px; padding: 14px 16px; background: #fbf5ea; }
+  .step b { display: block; font-family: var(--serif); font-weight: 400; font-size: 20px; }
+  .step span { font-size: 15px; color: var(--muted); }
+  .step.s1 b { color: #0e5e63; } .step.s2 b { color: #9b3a4c; } .step.s3 b { color: #2f3d8f; }
+  .arrow { font-family: var(--serif); font-size: 30px; color: var(--marigold); }
+  @media (max-width: 860px) { .steps { grid-template-columns: 1fr; } .arrow { transform: rotate(90deg); justify-self: center; } }
+  footer { text-align: center; border-top: none; }
 </style>
 </head>
-<body>
-<main>
+<body class="t-home">
+<div class="toran" aria-hidden="true"></div>
+<header class="masthead hero"><div class="mast-inner">
+  <p class="kicker">Internship project &middot; luxury South Asia travel</p>
   <h1>Kenexoft AI/ML</h1>
-  <p class="small">Three tools for a luxury South Asia travel company. Everything runs on this computer.</p>
+  <p class="lede">Three tools for a luxury South Asia travel company: read a client's email, price a hotel night
+    and plan the celebration. Everything runs on this computer.</p>
+</div></header>
+<main>
   <div id="cards" class="cards"></div>
+  <section class="flow">
+    <h2>How the three fit together</h2>
+    <div class="steps">
+      <div class="step s1"><b>Inquiry Extractor</b><span>reads the client's email and fills in the profile</span></div>
+      <div class="arrow" aria-hidden="true">&rarr;</div>
+      <div class="step s2"><b>Special Occasion Journey Planner</b><span>finds the occasion and drafts experiences</span></div>
+      <div class="arrow" aria-hidden="true">&larr;</div>
+      <div class="step s3"><b>Hotel Rate Prediction</b><span>adds a rough nightly price to hotel ideas</span></div>
+    </div>
+  </section>
   <footer>All three tools are also available to other software through one API:
     <a id="api" target="_blank" rel="noopener">API documentation</a>.
     Numbers come from test runs recorded in the project's results files. A grey dot means the tool is not running.</footer>
@@ -156,32 +203,37 @@ document.getElementById("api").href = base(API) + API.path;
 const checks = [];
 const box = document.getElementById("cards");
 for (const card of CARDS) {
-  const section = el("section", null, "card");
-  const title = el("div", null, "title");
+  const section = el("section", null, "card c-" + card.key);
+  const band = el("div", null, "band");
+  band.appendChild(el("span", String(CARDS.indexOf(card) + 1).padStart(2, "0"), "num"));
+  const status = el("span", null, "status");
   const dot = el("span", null, "dot");
   dot.setAttribute("aria-hidden", "true");
   const state = el("span", "checking\\u2026", "state");
-  title.appendChild(dot);
-  title.appendChild(el("h2", card.title));
-  title.appendChild(state);
-  section.appendChild(title);
-  section.appendChild(el("p", card.subtitle, "sub"));
-  section.appendChild(el("p", card.description));
+  status.appendChild(dot);
+  status.appendChild(state);
+  band.appendChild(status);
+  section.appendChild(band);
+  const body = el("div", null, "body");
+  body.appendChild(el("p", card.subtitle, "sub"));
+  body.appendChild(el("h2", card.title));
+  body.appendChild(el("p", card.description, "desc"));
   const list = el("dl");
   for (const n of NUMBERS[card.key] || []) {
     list.appendChild(el("dt", n.label));
     list.appendChild(el("dd", n.value, n.value === "not available" ? "missing" : ""));
   }
-  section.appendChild(list);
+  body.appendChild(list);
   const links = el("div", null, "links");
   card.links.forEach((link, i) => {
-    const a = el("a", link.label, i ? "button light" : "button");
+    const a = el("a", link.label + " \\u2192", i ? "button light" : "button");
     a.href = base(link) + link.path;
     a.target = "_blank";
     a.rel = "noopener";
     links.appendChild(a);
   });
-  section.appendChild(links);
+  body.appendChild(links);
+  section.appendChild(body);
   box.appendChild(section);
   checks.push({card, dot, state});
 }
@@ -223,6 +275,7 @@ def render_page(numbers: dict) -> bytes:
     page = PAGE.replace("__CARDS__", _script_json(CARDS))
     page = page.replace("__API__", _script_json(API))
     page = page.replace("__NUMBERS__", _script_json(numbers))
+    page = page.replace("__THEME_CSS__", THEME_CSS).replace("__JAALI__", JAALI)
     return page.encode("utf-8")
 
 

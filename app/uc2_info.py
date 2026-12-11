@@ -33,20 +33,7 @@ INFO_CSS = """
               padding: 12px 16px; border-radius: 6px; background: #111; color: #fff;
               font: normal 21px/1.4 Arial, Helvetica, sans-serif; box-shadow: 0 4px 14px rgba(0, 0, 0, 0.35); }
   #info-pop[hidden] { display: none; }
-  nav.topnav { font-size: 16px; margin: 0 0 14px; color: #555; }
-  nav.topnav a { color: #1f4e8c; text-decoration: none; }
-  nav.topnav a:hover, nav.topnav a:focus { text-decoration: underline; }
 """
-
-HOME_PORT = 8004
-
-
-def nav_html(page_name: str) -> str:
-    """Line at the top of each tool page that leads back to the home page (same host, port 8004)."""
-    return (f'<nav class="topnav"><a id="home-link" href="http://127.0.0.1:{HOME_PORT}/">Kenexoft AI/ML</a>'
-            f' &rsaquo; {page_name}</nav>\n'
-            '<script>(function () { const a = document.getElementById("home-link");'
-            f' a.href = location.protocol + "//" + location.hostname + ":{HOME_PORT}/"; }})();</script>')
 
 INFO_JS = """
 const INFO = __INFO__;

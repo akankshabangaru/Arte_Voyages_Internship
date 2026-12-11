@@ -267,4 +267,4 @@ def test_transformer_mode_shows_only_when_its_files_are_installed():
 
 def test_page_links_back_to_the_home_page():
     page = demo.render_page(demo.SAMPLES, False, "rules only").decode("utf-8")
-    assert 'id="home-link"' in page and ":8004/" in page and "<h1>Inquiry Extractor (English" in page
+    assert 'id="home-link"' in page and ":8004/" in page and "<h1>Inquiry Extractor</h1>" in page

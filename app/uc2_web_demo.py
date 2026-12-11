@@ -32,7 +32,8 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 sys.path.insert(0, str(ROOT / "app"))
 
-from uc2_info import INFO_CSS, info_script, nav_html  # noqa: E402
+from theme import THEME_CSS, masthead  # noqa: E402
+from uc2_info import INFO_CSS, info_script  # noqa: E402
 
 from src.uc2_extractor import lexicon as lx  # noqa: E402
 from src.uc2_extractor.corrections import (  # noqa: E402
@@ -252,18 +253,18 @@ def build_rows(p: ClientProfile) -> list[dict]:
     return rows
 
 
-# field -> (name in the legend, colour)
+# field -> (name in the legend, colour); soft tints of the page inks
 COLOURS = {
-    "destination": ("Destination", "#bfdbfe"),
-    "dates": ("Dates", "#fde68a"),
-    "travellers": ("Travellers", "#bbf7d0"),
-    "budget": ("Budget", "#fecaca"),
-    "accommodation": ("Accommodation", "#ddd6fe"),
-    "flights": ("Flights", "#a5f3fc"),
-    "interests": ("Interests", "#fed7aa"),
-    "dietary": ("Diet", "#d9f99d"),
-    "occasion": ("Occasion", "#fbcfe8"),
-    "special_requests": ("Special requests", "#d6d3d1"),
+    "destination": ("Destination", "#bfe1dc"),
+    "dates": ("Dates", "#f9dc9a"),
+    "travellers": ("Travellers", "#d3e8c6"),
+    "budget": ("Budget", "#f5c7b4"),
+    "accommodation": ("Accommodation", "#d8d5f0"),
+    "flights": ("Flights", "#c6e0f0"),
+    "interests": ("Interests", "#f3cfa0"),
+    "dietary": ("Diet", "#e2ebb4"),
+    "occasion": ("Occasion", "#f0c4d1"),
+    "special_requests": ("Special requests", "#e3d9c9"),
 }
 ORDER = {field: i for i, field in enumerate(COLOURS)}
 
@@ -359,6 +360,61 @@ def build_batch(texts: list[str], use_model: bool, use_tagger: bool = False) -> 
 # Page
 # ---------------------------------------------------------------------------
 
+# Look of the parts only this page has (the shared look is in theme.py).
+PAGE_CSS = """
+  .controls { background: #fbf5ea; border: 1px solid var(--line); border-radius: 16px; padding: 12px 18px;
+              gap: 10px 30px; margin: 0 0 14px; }
+  .controls strong { font-size: 13px; letter-spacing: 0.14em; text-transform: uppercase; color: var(--muted);
+                     margin-right: 6px; }
+  .controls label { padding: 5px 13px; border-radius: 999px; border: 1px solid transparent; font-size: 17px; }
+  .controls label:has(input:checked) { background: var(--accent-soft); border-color: var(--accent);
+                                       color: var(--accent-deep); font-weight: 600; }
+  textarea { height: 170px; font-size: 19px; }
+  .buttons { align-items: center; margin: 16px 0 10px; gap: 10px; }
+  .try { font-family: var(--serif); font-style: italic; color: var(--muted); font-size: 17px; margin: 0 4px 0 8px; }
+  #samples button { font-size: 15px; padding: 7px 15px; margin: 3px 2px; background: #fbf5ea; }
+  #status { color: var(--muted); font-size: 16px; }
+  .legend { display: flex; flex-wrap: wrap; gap: 6px; list-style: none; padding: 0; margin: 4px 0 12px; }
+  .legend li { padding: 2px 11px; border-radius: 999px; font-size: 12px; letter-spacing: 0.1em;
+               text-transform: uppercase; color: #3a3328; }
+  #marked { background: #fffdf8; border: 1px solid var(--line); border-radius: 16px; padding: 20px 24px;
+            font-size: 19px; line-height: 2.05; white-space: pre-wrap;
+            box-shadow: inset 4px 0 0 var(--marigold); }
+  mark { color: var(--ink); padding: 3px 5px; border-radius: 6px; box-shadow: inset 0 -2px 0 rgba(29,36,51,0.12); }
+  td.field { font-weight: 600; width: 16%; white-space: nowrap; }
+  td.source { font-family: var(--serif); font-style: italic; color: #5b5348; }
+  .empty { color: #b3a996; }
+  .tag { font-size: 11px; letter-spacing: 0.08em; text-transform: uppercase; padding: 2px 8px; border-radius: 999px;
+         border: none; margin-left: 5px; font-style: normal; font-weight: 600; }
+  .tag.rule { background: #efe6d6; color: #6a5d48; }
+  .tag.crf { background: var(--jade-soft); color: var(--jade); }
+  .tag.model { background: #e7e9f5; color: #2f3d8f; }
+  .flags { margin-top: 26px; background: var(--marigold-soft); border: none; border-left: 5px solid var(--marigold);
+           border-radius: 16px; padding: 18px 24px; }
+  .flags h3 { font-size: 24px; color: #6e4306; margin: 0 0 8px; }
+  .kind { color: var(--terracotta); font-weight: 700; text-transform: uppercase; font-size: 13px; letter-spacing: 0.08em; }
+  pre { background: var(--ink); color: #f3ead9; border: none; border-radius: 14px; padding: 16px 18px; font-size: 14px; }
+  .review { margin-top: 30px; background: #fbf5ea; border: 1px solid var(--line); border-radius: 20px; padding: 24px 28px; }
+  .review h3 { font-size: 26px; margin: 0 0 4px; }
+  .review table td { border-bottom: 1px solid var(--line); background: transparent; }
+  .review input[type=text], .review select { font-size: 16px; padding: 7px 11px; border-radius: 10px; min-width: 260px; }
+  .chip { background: var(--sheet); border: 1px solid var(--line-strong); border-radius: 999px; padding: 3px 4px 3px 12px; }
+  .chip button { font-size: 13px; padding: 0 7px; margin-left: 4px; }
+  .addbox button { font-size: 14px; padding: 5px 13px; }
+  .hint { color: #8a8174; font-size: 14px; }
+  .saved { color: var(--jade); font-weight: 600; }
+  .score-caption { margin: 6px 0 8px; font-size: 13px; letter-spacing: 0.14em; text-transform: uppercase; color: var(--muted); }
+  .score-tiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 14px; max-width: 900px; }
+  .score-tile { background: #fbf5ea; border: 1px solid var(--line); border-radius: 16px; padding: 16px 20px;
+                display: flex; flex-direction: column; gap: 4px; }
+  .score-lang { font-size: 13px; letter-spacing: 0.14em; text-transform: uppercase; color: var(--muted); }
+  .score-num { font-family: var(--serif); font-size: 46px; line-height: 1.05; color: var(--accent); }
+  .score-track { height: 6px; border-radius: 999px; background: var(--line); overflow: hidden; margin-top: 6px; }
+  .score-bar { display: block; height: 100%; border-radius: 999px;
+               background: linear-gradient(90deg, var(--accent), var(--marigold)); }
+"""
+
+
 PAGE = """<!doctype html>
 <html lang="en">
 <head>
@@ -424,14 +480,12 @@ PAGE = """<!doctype html>
   mark { color: #111; padding: 2px 3px; border-radius: 4px; }
   footer { margin-top: 32px; padding-top: 12px; border-top: 1px solid #ccc; color: #555; font-size: 17px; }
 __INFO_CSS__
+__THEME_CSS__
 </style>
 </head>
-<body>
+<body class="t-extractor">
+__MASTHEAD__
 <main>
-  __NAV__
-  <h1>Inquiry Extractor (English, French, German)</h1>
-  <p class="small">Paste a client's travel email, or try one of the examples. The tool fills in a client profile
-    and highlights the words each value came from. Anything missing or unclear is listed under "Check these".</p>
   <p id="model-status" hidden></p>
 
   <div class="controls">
@@ -451,6 +505,7 @@ __INFO_CSS__
   <textarea id="enquiry" maxlength="20000" aria-label="Enquiry text" placeholder="Paste a travel enquiry in English, French or German"></textarea>
   <div class="buttons">
     <button class="primary" id="extract">Extract</button>
+    <span class="try">or try an example</span>
     <span id="samples"></span>
   </div>
   <p id="status"></p>
@@ -634,16 +689,22 @@ for (const [key, cls] of [["real", "real"]]) {
   const part = SCORES[key];
   scoreBox.appendChild(el("h2", part.title));
   scoreBox.appendChild(el("p", part.note, "small"));
-  const table = el("table", null, cls);
-  const head = el("tr");
-  for (const h of ["", "English", "French", "German"]) head.appendChild(el("th", h));
-  table.appendChild(head);
   for (const row of part.rows) {
-    const tr = el("tr");
-    row.forEach((v, i) => tr.appendChild(el(i === 0 ? "td" : "td", v, i === 0 ? "field" : "")));
-    table.appendChild(tr);
+    scoreBox.appendChild(el("p", row[0], "score-caption"));
+    const tiles = el("div", null, "score-tiles " + cls);
+    ["English", "French", "German"].forEach((language, i) => {
+      const tile = el("div", null, "score-tile");
+      tile.appendChild(el("span", language, "score-lang"));
+      tile.appendChild(el("span", row[i + 1], "score-num"));
+      const track = el("span", null, "score-track");
+      const bar = el("span", null, "score-bar");
+      bar.style.width = Math.max(0, Math.min(100, Number(row[i + 1]) * 100)) + "%";
+      track.appendChild(bar);
+      tile.appendChild(track);
+      tiles.appendChild(tile);
+    });
+    scoreBox.appendChild(tiles);
   }
-  scoreBox.appendChild(table);
 }
 
 function showMarked(segments) {
@@ -908,7 +969,13 @@ def render_page(samples: list[dict], model_available: bool, model_message: str,
     page = page.replace("__TAGGER__", _script_json({"available": tagger_available, "message": tagger_message}))
     page = page.replace("__FIELDS__", _script_json(CORRECTION_FIELDS))
     page = page.replace("__COLOURS__", _script_json(COLOURS))
-    page = page.replace("__NAV__", nav_html("Inquiry Extractor"))
+    page = page.replace("__MASTHEAD__", masthead(
+        "Inquiry Extractor", "English &middot; Fran&ccedil;ais &middot; Deutsch",
+        "Inquiry Extractor",
+        "Paste a client's travel email, or try one of the examples. The tool fills in a client profile and "
+        "highlights the words each value came from. Anything missing or unclear is listed under "
+        "&ldquo;Check these&rdquo;."))
+    page = page.replace("__THEME_CSS__", THEME_CSS + PAGE_CSS)
     page = page.replace("__INFO_CSS__", INFO_CSS).replace("__INFO_JS__", info_script(_script_json))
     page = page.replace("__TAGGER2__", _script_json({"available": tagger2_available, "message": tagger2_message}))
     page = page.replace("__TAGGER2S__", _script_json({"available": tagger2s_available}))

@@ -27,7 +27,8 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 sys.path.insert(0, str(ROOT / "app"))
 
-from uc2_info import INFO_CSS, INFO_JS, nav_html  # noqa: E402
+from theme import THEME_CSS, masthead  # noqa: E402
+from uc2_info import INFO_CSS, INFO_JS  # noqa: E402
 
 from src.common_occasion import evaluate as EV  # noqa: E402
 from src.common_occasion import review as R  # noqa: E402
@@ -84,6 +85,63 @@ INFO = {
              "so it is a rough guide in EUR, not a quote.",
 }
 
+# Look of the parts only this page has (the shared look is in theme.py).
+PAGE_CSS = """
+  .tag { font-size: 13px; letter-spacing: 0.12em; text-transform: uppercase; padding: 4px 13px; border-radius: 999px;
+         background: var(--marigold-soft); border: 1px solid #efc983; color: #7a4a07; font-weight: 600; }
+  .samples { gap: 8px; margin: 6px 0 14px; }
+  .samples button { font-size: 14px; padding: 7px 14px; background: #fbf5ea; }
+  textarea { min-height: 120px; font-size: 19px; }
+  .row { gap: 14px; margin-top: 14px; }
+  .row > label { font-size: 13px; letter-spacing: 0.12em; text-transform: uppercase; color: var(--muted); font-weight: 700; }
+  .row > label select { text-transform: none; letter-spacing: normal; font-size: 17px; color: var(--ink);
+                        font-weight: 400; margin-left: 8px; }
+  .enquiry { background: #fffdf8; border: 1px solid var(--line); border-radius: 16px; padding: 18px 22px;
+             font-size: 19px; line-height: 2; box-shadow: inset 4px 0 0 var(--marigold); }
+  mark { color: var(--ink); padding: 3px 5px; border-radius: 6px; box-shadow: inset 0 -2px 0 rgba(29,36,51,0.12); }
+  .k-occasion { background: #f9dc9a; } .k-milestone { background: #f3cfa0; } .k-who { background: #d8d5f0; }
+  .k-date { background: #c6e0f0; } .k-place { background: #bfe1dc; } .k-interest { background: #f0c4d1; }
+  .legend { margin: 4px 0 10px; }
+  .legend mark { font-size: 12px; letter-spacing: 0.1em; text-transform: uppercase; padding: 2px 11px;
+                 border-radius: 999px; box-shadow: none; margin-right: 6px; }
+  .flags { list-style: none; padding: 0; }
+  .flags li { margin: 6px 0; padding: 8px 14px; border-radius: 12px; background: var(--terracotta-soft); font-size: 17px; }
+  .flag-missing, .flag-ambiguous { color: #7d3418; } .flag-check { color: #2f3d8f; background: #e7e9f5 !important; }
+  .card { position: relative; background: #fffdf8; border: 1px solid var(--line); border-radius: 18px;
+          padding: 18px 22px 16px 26px; margin: 14px 0; overflow: hidden;
+          box-shadow: 0 14px 30px -26px rgba(29,36,51,0.5); transition: border-color 0.2s, background 0.2s; }
+  .card::before { content: ""; position: absolute; left: 0; top: 0; bottom: 0; width: 5px;
+                  background: linear-gradient(var(--accent), var(--marigold)); }
+  .card.approved { border-color: var(--jade); background: #f3f9f5; }
+  .card.approved::before { background: var(--jade); }
+  .card.rejected { border-color: var(--line); background: #f6f1e8; opacity: 0.7; }
+  .card.rejected::before { background: var(--line-strong); }
+  .card h3 { font-size: 25px; margin: 0 0 2px; color: var(--ink); }
+  .pts { float: right; font-size: 13px; letter-spacing: 0.1em; text-transform: uppercase; font-weight: 700;
+         color: #fffaf0; background: var(--accent); padding: 4px 12px; border-radius: 999px; }
+  .reasons { margin: 10px 0 8px; padding-left: 20px; }
+  .reasons li::marker { color: var(--marigold); }
+  .quote { font-family: var(--serif); font-style: italic; color: #6b5f4f; }
+  .note { color: var(--terracotta); font-size: 16px; font-style: italic; }
+  .price { margin-top: 10px; padding: 12px 16px; border-left: 4px solid var(--marigold); background: var(--marigold-soft);
+           border-radius: 0 12px 12px 0; font-size: 16px; }
+  .price strong { color: #6e4306; }
+  .price summary { cursor: pointer; color: var(--accent); margin-top: 4px; }
+  .decide { gap: 6px; margin-top: 12px; }
+  .decide label { padding: 5px 14px; border-radius: 999px; border: 1px solid var(--line-strong); font-size: 15px;
+                  cursor: pointer; background: var(--sheet); }
+  .decide label:has(input[value="approved"]:checked) { background: var(--jade); border-color: var(--jade); color: #fff; }
+  .decide label:has(input[value="rejected"]:checked) { background: var(--terracotta); border-color: var(--terracotta); color: #fff; }
+  .decide label:has(input[value=""]:checked) { background: #efe6d6; }
+  .decide input[type=radio] { position: absolute; opacity: 0; width: 1px; height: 1px; }
+  .decide label:focus-within { outline: 3px solid var(--marigold); outline-offset: 2px; }
+  .decide input[type=text] { font-size: 15px; padding: 7px 12px; }
+  #draft { min-height: 170px; font-family: var(--serif); font-size: 18px; background: #fffdf8; }
+  #results td:first-child { color: var(--muted); width: 36%; }
+  #results td:last-child { font-family: var(--serif); font-size: 19px; }
+"""
+
+
 PAGE = """<!DOCTYPE html>
 <html lang="en">
 <head>
@@ -130,15 +188,12 @@ PAGE = """<!DOCTYPE html>
   .decide input[type=text] { flex: 1; min-width: 220px; }
   .error { color: #9b1c1c; font-weight: bold; }
 __INFO_CSS__
+__THEME_CSS__
 </style>
 </head>
-<body>
+<body class="t-planner">
+__MASTHEAD__
 <main>
-  __NAV__
-  <h1>Special Occasion Journey Planner</h1>
-  <p class="small">Uses the Inquiry Extractor to read the enquiry and Hotel Rate Prediction for a rough price.
-    It finds birthdays, anniversaries and other milestones in a trip request and drafts personal experiences.
-    A travel manager reviews every suggestion before anything reaches the client.</p>
   <p><span class="tag" id="catalogue-tag"></span><span data-info-slot="catalogue"></span></p>
 
   <h2>1. Enquiry</h2>
@@ -435,7 +490,13 @@ def page_state(reviews_path: Path = R.REVIEWS_FILE, results_path: Path = EV.RESU
 
 def render_page(reviews_path: Path = R.REVIEWS_FILE, results_path: Path = EV.RESULTS) -> bytes:
     page = PAGE.replace("__STATE__", _script_json(page_state(reviews_path, results_path)))
-    page = page.replace("__NAV__", nav_html("Special Occasion Journey Planner"))
+    page = page.replace("__MASTHEAD__", masthead(
+        "Special Occasion Journey Planner", "Birthdays &middot; Anniversaries &middot; Milestones",
+        "Special Occasion Journey Planner",
+        "Uses the Inquiry Extractor to read the enquiry and Hotel Rate Prediction for a rough price. It finds "
+        "birthdays, anniversaries and other milestones in a trip request and drafts personal experiences. "
+        "A travel manager reviews every suggestion before anything reaches the client."))
+    page = page.replace("__THEME_CSS__", THEME_CSS + PAGE_CSS)
     page = page.replace("__INFO_CSS__", INFO_CSS).replace("__INFO_JS__", INFO_JS.replace("__INFO__", _script_json(INFO)))
     return page.encode("utf-8")
 
