@@ -34,9 +34,9 @@ def test_page_data_cannot_close_the_script_block():
     assert "</script><script>alert(1)" not in script
 
 
-def test_scores_keep_real_and_optimistic_apart():
-    assert demo.SCORES["real"]["title"].startswith("Real number")
-    assert "optimistic" in demo.SCORES["optimistic"]["title"]
+def test_page_shows_only_the_real_score():
+    assert list(demo.SCORES) == ["real"]
+    assert "scored once" in demo.SCORES["real"]["note"]
     assert demo.SCORES["real"]["rows"] == [["Rules only", "0.81", "0.88", "0.86"]]
 
 
@@ -156,30 +156,21 @@ def tagger_on(monkeypatch):
     monkeypatch.setattr(tagger, "default_tagger", lambda: FakeTagger())
 
 
-def test_page_offers_the_third_mode_and_can_show_the_crf_tag():
+def test_page_shows_two_modes_and_the_tagger_tag():
     page = demo.render_page(demo.SAMPLES, False, "x", True, "Trained tagger available.").decode("utf-8")
-    assert 'value="tagger"' in page and "rules + trained tagger" in page
-    assert '"tag crf"' in page and "Trained tagger available." in page
+    assert 'value="tagger2"> rules + trained tagger' in page and 'value="rules" checked> rules only' in page
+    for hidden in ("tagger-choice", "tagger2s-choice", "model-choice"):
+        assert f'id="{hidden}" hidden' in page
+    assert '"tag crf"' in page and '"tagger "' in page
 
 
-def test_page_shows_every_pipeline_stage_in_order():
-    page = demo.render_page(demo.SAMPLES, False, "x", True, "y").decode("utf-8")
-    assert ">Pipeline<" in page
-    stages = ["Language detection", "Trained tagger", "Rules and normalisers", "Optional embedding model",
-              "Schema output", "Review screen"]
-    assert [s["name"] for s in demo.PIPELINE] == stages
-    assert all(f'"{s}"' in page for s in stages)
+def test_page_has_no_developer_sections():
+    page = demo.render_page(demo.SAMPLES, False, "x", True, "y", True, "z").decode("utf-8")
+    for gone in (">Pipeline<", "Components", ">Model comparison<", "optimistic", "Gold set:", "Pending"):
+        assert gone not in page
 
 
-def test_components_say_what_is_trained_rules_and_pending():
-    kinds = {c["kind"] for c in demo.components(True)}
-    assert {"trained", "rules", "pending"} <= kinds
-    assert demo.components(True)[0]["name"] == "Slot tagger (CRF)"
-    assert all(c["kind"] in demo.KIND_NAMES for c in demo.PIPELINE + demo.components(True))
-
-
-def test_a_missing_tagger_shows_as_pending_and_its_mode_is_off():
-    assert demo.components(False)[0]["kind"] == "pending"
+def test_a_missing_tagger_turns_its_mode_off():
     page = demo.render_page(demo.SAMPLES, False, "x").decode("utf-8")
     assert '"available": false' in page
 
@@ -221,19 +212,11 @@ def test_saved_correction_recomputes_with_the_tagger(tagger_on, tmp_path):
 # --- new tagger, model comparison and export --------------------------------------------------------
 
 
-def test_page_offers_the_new_tagger_comparison_and_export():
+def test_page_offers_export():
     page = demo.render_page(demo.SAMPLES, False, "x", True, "y", True, "New tagger available.").decode("utf-8")
-    assert 'value="tagger2"' in page and "rules + new tagger" in page
-    assert ">Model comparison<" in page and 'id="comparison"' in page
     for button in ("single-json", "single-csv", "batch-json", "batch-csv"):
         assert f'id="{button}"' in page
     assert "createObjectURL" in page and "innerHTML" not in page
-
-
-def test_components_list_both_taggers():
-    names = [c["name"] for c in demo.components(True, True)]
-    assert names[:2] == ["Slot tagger (CRF)", "Slot tagger v2 (CRF, public + synthetic)"]
-    assert demo.components(True, False)[1]["kind"] == "pending"
 
 
 def test_handler_only_uses_a_tagger_that_is_loaded():
@@ -250,13 +233,6 @@ def test_batch_rows_carry_all_values_for_export():
     assert list(row["values"]) == list(ALL_FIELDS) and row["values"]["destination"] == "Kerala"
 
 
-def test_comparison_is_read_from_the_file_not_typed_in(tmp_path, monkeypatch):
-    monkeypatch.setattr(demo, "MODEL_DIR", tmp_path)
-    assert demo.load_comparison() is None
-    (tmp_path / "comparison_v2.json").write_text('{"x": 1}', encoding="utf-8")
-    assert demo.load_comparison() == {"x": 1}
-
-
 def test_page_script_has_no_raw_line_breaks_inside_strings():
     page = demo.render_page(demo.SAMPLES, False, "x", True, "y", True, "z").decode("utf-8")
     script = page.split("<script>", 1)[1]
@@ -266,7 +242,7 @@ def test_page_script_has_no_raw_line_breaks_inside_strings():
 
 def test_page_offers_the_field_selective_mode():
     page = demo.render_page(demo.SAMPLES, False, "x", True, "y", True, "z", True).decode("utf-8")
-    assert 'value="tagger2s"' in page and "rules + new tagger (field-selective)" in page
+    assert 'value="tagger2s"' in page  # kept for the server, hidden on the page
 
 
 def test_handler_field_selective_choice_needs_its_list():

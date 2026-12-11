@@ -32,9 +32,8 @@ def test_every_icon_has_wording():
 
 
 def test_main_page_has_its_icons():
-    assert {"mode", "several", "source", "tag_rule", "tag_model", "tag_crf", "flags", "save", "pipeline",
-            "comparison", "export"} == slots(PAGE_8000)
-    for key in ("real_number", "optimistic", "unclear_dates", "budget_band", "language"):
+    assert {"mode", "several", "source", "tag_rule", "tag_crf", "flags", "save", "export"} == slots(PAGE_8000)
+    for key in ("unclear_dates", "budget_band", "language"):
         assert f'"{key}"' in PAGE_8000
 
 

@@ -5,32 +5,21 @@ keyboard focus and tap. It needs no library and inserts its text with textConten
 """
 
 INFO = {
-    "mode": "Rules only uses hand-written rules. Rules + model adds a small pretrained model that fills gaps, "
-            "only when it is very confident (0.88 or more). Rules + tagger adds a tagger we trained on public "
-            "data to fill gaps. Rules + new tagger uses a tagger also trained on synthetic enquiries, so it knows "
-            "more fields. The field-selective version only lets it fill the fields where it beat the rules on the "
-            "gold set.",
+    "mode": "Rules only uses hand-written rules for every field. Rules + trained tagger also uses a model trained "
+            "on public and synthetic enquiries to fill fields the rules left empty. Rule values always win.",
     "mode_highlight": "This page uses hand-written rules, and a tagger we trained on public data fills gaps the "
                       "rules leave.",
-    "comparison": "Old tagger: trained on public data only. New tagger: also trained on synthetic enquiries. "
-                  "All these scores are optimistic, because the sets were seen before or come from the same "
-                  "generator as the training data.",
     "export": "Download the results shown here as a JSON or CSV file, saved on this computer only.",
     "several": "Paste many enquiries, one per line, and get one results table.",
     "source": "The exact words the value was taken from, so a person can check it.",
     "tag_rule": "Found by hand-written rules.",
-    "tag_model": "Found by the pretrained model. The number is how similar the text is to the label, from 0 to 1.",
     "tag_crf": "Found by the trained tagger. The number is its confidence from 0 to 1. Values below 0.5 are dropped.",
     "flags": "Values that are missing, unclear or assumed. Nothing is guessed, and a person should confirm them.",
     "unclear_dates": "A date like 3/4 can mean 3 April or 4 March, so both readings are kept and flagged.",
-    "budget_band": "Band limits are placeholders until the team confirms the real ranges.",
+    "budget_band": "The budget groups use example limits.",
     "language": "Detected by counting common words. Very short texts can fail.",
     "save": "Saves your fix on this computer as possible training data, after someone checks it. "
             "Do not paste real client enquiries.",
-    "real_number": "Scored once on 45 enquiries written and locked before scoring. This is the most trustworthy number.",
-    "optimistic": "Rules or the model were changed after seeing errors on these same enquiries, so these scores "
-                  "are higher than on new text.",
-    "pipeline": "The stages an enquiry goes through, and which parts are trained, rules or still pending.",
     "highlight": "Each coloured part is text the extractor used for a value. The colour shows which field it belongs to.",
 }
 

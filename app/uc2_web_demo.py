@@ -4,10 +4,11 @@ Run from the project root:
     python app/uc2_web_demo.py            (then open http://localhost:8000)
     python app/uc2_web_demo.py --port 8080
 
-Features: one enquiry or several (one per line), three modes (rules only, rules
-plus the trained tagger, rules plus the optional model layer), a rule/crf/model
-tag with confidence on every value, the pipeline with a status for each
-component, and the evaluation scores.
+Features: one enquiry or several (one per line), two modes (rules only, or rules
+plus the trained tagger), a tag on every value showing where it came from, a
+review form to correct values, CSV/JSON export and the test score. The other
+modes (first tagger, field-selective, model layer) stay available to the server
+and the API but are not shown on the page.
 
 The server only listens on this computer (127.0.0.1). The page inserts all
 results with textContent, never as HTML, so pasted text cannot run as code.
@@ -43,7 +44,7 @@ from src.uc2_extractor.corrections import (  # noqa: E402
 from src.uc2_extractor.extract import extract_profile  # noqa: E402
 from src.uc2_extractor.metrics import ALL_FIELDS, profile_to_values  # noqa: E402
 from src.uc2_extractor.schema import ClientProfile, PartialDate, load_band_config  # noqa: E402
-from src.uc2_extractor.tagger import INFO_FILE, INFO_FILE_V2, MODEL_DIR, check_tagger  # noqa: E402
+from src.uc2_extractor.tagger import check_tagger  # noqa: E402
 
 GOLD_FILE = ROOT / "data" / "uc2_inquiries" / "gold" / "enquiries.csv"
 GOLD_SAMPLE_ID = "P02-en"  # honeymoon enquiry with a GBP budget and an ambiguous date
@@ -57,100 +58,20 @@ SAMPLES = [
      "text": "Nous sommes deux adultes et deux enfants, nous voulons visiter le Rajasthan pendant dix nuits"},
     {"label": "German: 3/4 dates",
      "text": "Wir reisen vom 3/4 bis 10/4, zwei Erwachsene, vegetarisch"},
-    {"label": "English: tagger fills gaps", "mode": "tagger",
+    {"label": "English: trained tagger fills gaps", "mode": "tagger2",
      "text": "We would like to fly to Zanzibar on May 9th in coach, for two people."},
 ]
 
-# Copied from docs/uc2_results.md (F1, all fields pooled, exact match).
+# Copied from docs/uc2_results.md (F1, all fields pooled, exact match). Held-out set 1: enquiries
+# written and frozen before scoring, scored once.
 SCORES = {
     "real": {
-        "title": "Real number: first held-out run, rules only",
-        "note": "45 new enquiries written and frozen before scoring, scored once on 3 November 2026.",
+        "title": "How well it works",
+        "note": "Tested on 45 new enquiries that were written and locked before the test, and scored once. "
+                "F1 combines how many values it found and how many of them were right: 1.00 would be perfect.",
         "rows": [["Rules only", "0.81", "0.88", "0.86"]],
     },
-    "optimistic": {
-        "title": "Tuned on this set, optimistic",
-        "note": "Rules or the model were changed after seeing errors on these same enquiries, "
-                "so these numbers are higher than on new text.",
-        "rows": [
-            ["Held-out set, rules after improvements", "0.87", "0.91", "0.93"],
-            ["Held-out set, rules + model (threshold 0.88)", "0.87", "0.92", "0.94"],
-            ["Held-out set, rules + trained tagger", "0.87", "0.91", "0.93"],
-            ["Gold set (60 enquiries), rules", "0.96", "0.98", "0.98"],
-        ],
-        "tagger": "The tagger never saw this set, but the rules were tuned on it, so the comparison favours the rules. "
-                  "The tagger added 1 correct and 2 wrong values (74 field errors became 75).",
-    },
-    "next": "The next real number will come from a second held-out set written by colleagues, scored once at the end.",
 }
-
-TAGGER_HELD_OUT = "On held-out set 1 it added 1 correct and 2 wrong values."
-
-# What happens to an enquiry, in order.
-PIPELINE = [
-    {"name": "Language detection", "kind": "rules", "detail": "Stopwords and letters: English, French or German."},
-    {"name": "Trained tagger", "kind": "trained", "detail": "A CRF marks spans, each with a probability."},
-    {"name": "Rules and normalisers", "kind": "rules",
-     "detail": "Rule values win. Tagger spans fill only what is empty. Dates, numbers and currency are normalised."},
-    {"name": "Optional embedding model", "kind": "pretrained",
-     "detail": "Off by default. Fills empty label fields in rules + model mode."},
-    {"name": "Schema output", "kind": "built", "detail": "Validated JSON, with the source text of each value."},
-    {"name": "Review screen", "kind": "built", "detail": "A person corrects values. Corrections are saved locally."},
-]
-KIND_NAMES = {"trained": "Trained", "rules": "Rules", "pretrained": "Pretrained", "built": "Built", "pending": "Pending"}
-OTHER_COMPONENTS = [
-    {"name": "Language detection", "kind": "rules", "detail": "Stopword counts and letter hints."},
-    {"name": "Field extractors and word lists", "kind": "rules", "detail": "Hand-written patterns for all fields."},
-    {"name": "Date, number and currency normalisers", "kind": "rules", "detail": "Hand-written; also read the tagger's spans."},
-    {"name": "Budget bands", "kind": "rules", "detail": "Edges are placeholders, not real company bands."},
-    {"name": "Embedding model (MiniLM, ONNX)", "kind": "pretrained",
-     "detail": "Used as downloaded, not trained here. Off by default."},
-    {"name": "Schema, API and review screen", "kind": "built", "detail": "Ordinary software, no learning."},
-    {"name": "Transformer tagger (XLM-RoBERTa)", "kind": "pending", "detail": "Not started. Waiting on the Colab decision."},
-    {"name": "Synthetic training data", "kind": "built",
-     "detail": "900 enquiries from our generator, 300 per language. French and German not yet checked by a native speaker."},
-    {"name": "Held-out set 2", "kind": "pending", "detail": "Colleagues have not written it yet; never scored."},
-    {"name": "Label checks and French and German native review", "kind": "pending", "detail": "Not done."},
-]
-
-
-def tagger_v2_component(available: bool) -> dict:
-    out = {"name": "Slot tagger v2 (CRF, public + synthetic)", "kind": "pending", "detail": "Model file not found."}
-    if available:
-        out.update(kind="trained", detail="Trained here on public data and synthetic enquiries.")
-        try:
-            info = json.loads(INFO_FILE_V2.read_text(encoding="utf-8"))
-            f1 = [info["dev_report"][lang]["ALL"]["f1"] for lang in ("en", "fr", "de")]
-            out["detail"] = (f"Trained here on {info['train_examples']:,} examples (public and synthetic). All 15 labels "
-                             f"in all three languages. Development F1: en {f1[0]:.2f}, fr {f1[1]:.2f}, de {f1[2]:.2f}.")
-        except (OSError, KeyError, ValueError):
-            pass
-    return out
-
-
-def load_comparison() -> Optional[dict]:
-    """Old against new tagger, as written by compare_taggers.py. Never typed in here."""
-    try:
-        return json.loads((MODEL_DIR / "comparison_v2.json").read_text(encoding="utf-8"))
-    except (OSError, ValueError):
-        return None
-
-
-def components(tagger_available: bool, tagger2_available: bool = False) -> list[dict]:
-    """The status list. The tagger's numbers are read from its training report, not typed in here."""
-    tagger = {"name": "Slot tagger (CRF)", "kind": "pending", "detail": "Model file not found."}
-    if tagger_available:
-        tagger.update(kind="trained", detail="Trained here on public data.")
-        try:
-            info = json.loads(INFO_FILE.read_text(encoding="utf-8"))
-            f1 = [info["dev_report"][lang]["ALL"]["f1"] for lang in ("en", "fr", "de")]
-            tagger["detail"] = (f"Trained here on {info['train_examples']:,} public examples. English has 9 labels; "
-                                f"French and German have dates only. Development F1: en {f1[0]:.2f}, fr {f1[1]:.2f}, "
-                                f"de {f1[2]:.2f}. {TAGGER_HELD_OUT}")
-        except (OSError, KeyError, ValueError):
-            pass
-    return [tagger, tagger_v2_component(tagger2_available)] + OTHER_COMPONENTS
-
 
 # Field list and allowed values for the review-and-correct form.
 CORRECTION_FIELDS = [
@@ -199,7 +120,7 @@ LIST_KEYS = ("destination", "accommodation", "flights", "interests", "dietary", 
 
 
 def load_gold_sample() -> dict:
-    sample = {"label": f"Gold set: {GOLD_SAMPLE_ID} (GBP)", "text": None}
+    sample = {"label": "English: honeymoon, GBP budget", "text": None}
     try:
         with open(GOLD_FILE, encoding="utf-8-sig", newline="") as f:
             for row in csv.DictReader(f):
@@ -435,17 +356,6 @@ PAGE = """<!doctype html>
   .tag.rule { background: #e6e6e6; color: #333; }
   .tag.model { background: #dbe8ff; color: #123a7a; border: 1px solid #7a9fd6; }
   .tag.crf { background: #d7f0dc; color: #14532d; border: 1px solid #5fa873; }
-  .stages { display: flex; flex-wrap: wrap; gap: 6px; list-style: none; padding: 0; margin: 10px 0; align-items: stretch; }
-  .stage { flex: 1 1 150px; border: 2px solid #1f4e8c; border-radius: 6px; padding: 8px 10px; background: #f5f8fc;
-           font-size: 16px; line-height: 1.3; }
-  .stage strong { display: block; font-size: 17px; margin-bottom: 2px; }
-  .arrow { align-self: center; font-size: 22px; color: #1f4e8c; }
-  .badge { font-size: 14px; padding: 1px 7px; border-radius: 4px; white-space: nowrap; display: inline-block; }
-  .badge.trained { background: #d7f0dc; color: #14532d; }
-  .badge.rules { background: #e6e6e6; color: #333; }
-  .badge.pretrained { background: #dbe8ff; color: #123a7a; }
-  .badge.built { background: #ece6f7; color: #3f2a78; }
-  .badge.pending { background: #fff4d6; color: #7a5200; }
   .notice { padding: 10px 14px; border-radius: 6px; background: #f2f2f2; border: 1px solid #ccc; }
   .notice.warn { background: #fff4d6; border-color: #e0a100; }
   .flags { margin-top: 22px; padding: 14px 18px; background: #fff4d6; border: 2px solid #e0a100;
@@ -458,7 +368,6 @@ PAGE = """<!doctype html>
   .error { color: #a00000; font-weight: bold; }
   .scores table { max-width: 900px; }
   .scores .real th { background: #dff0d8; }
-  .scores .opt th { background: #f7e7c6; }
   .small { font-size: 17px; color: #555; }
   .review { margin-top: 26px; padding: 16px 18px; border: 2px solid #1f4e8c; border-radius: 6px; }
   .review h3 { margin: 0 0 6px; font-size: 22px; }
@@ -479,7 +388,9 @@ __INFO_CSS__
 <body>
 <main>
   <h1>Travel Enquiry Extractor (English, French, German)</h1>
-  <p id="model-status" class="notice"></p>
+  <p class="small">Paste a client's travel email, or try one of the examples. The tool fills in a client profile
+    and shows the words each value came from. Anything missing or unclear is listed under "Check these".</p>
+  <p id="model-status" hidden></p>
 
   <div class="controls">
     <span><strong>Input:</strong>
@@ -488,10 +399,10 @@ __INFO_CSS__
     </span>
     <span><strong>Mode:</strong><span data-info-slot="mode"></span>
       <label><input type="radio" name="mode" value="rules" checked> rules only</label>
-      <label id="tagger-choice"><input type="radio" name="mode" value="tagger"> rules + trained tagger</label>
-      <label id="tagger2-choice"><input type="radio" name="mode" value="tagger2"> rules + new tagger</label>
-      <label id="tagger2s-choice"><input type="radio" name="mode" value="tagger2s"> rules + new tagger (field-selective)</label>
-      <label id="model-choice"><input type="radio" name="mode" value="model"> rules + model</label>
+      <label id="tagger2-choice"><input type="radio" name="mode" value="tagger2"> rules + trained tagger</label>
+      <label id="tagger-choice" hidden><input type="radio" name="mode" value="tagger"> rules + first tagger</label>
+      <label id="tagger2s-choice" hidden><input type="radio" name="mode" value="tagger2s"> rules + new tagger (field-selective)</label>
+      <label id="model-choice" hidden><input type="radio" name="mode" value="model"> rules + model</label>
     </span>
   </div>
   <textarea id="enquiry" maxlength="20000" aria-label="Enquiry text"></textarea>
@@ -503,8 +414,7 @@ __INFO_CSS__
 
   <div id="single" hidden>
     <p class="small">Tags: <span class="tag rule">rule</span><span data-info-slot="tag_rule"></span>
-      <span class="tag model">model 0.xx</span><span data-info-slot="tag_model"></span>
-      <span class="tag crf">crf 0.xx</span><span data-info-slot="tag_crf"></span></p>
+      <span class="tag crf">tagger 0.xx</span><span data-info-slot="tag_crf"></span></p>
     <table>
       <thead><tr><th>Field</th><th>Value</th><th>Taken from the text<span data-info-slot="source"></span></th></tr></thead>
       <tbody id="rows"></tbody>
@@ -540,30 +450,12 @@ __INFO_CSS__
     <p><button id="batch-json">Download JSON</button> <button id="batch-csv">Download CSV</button></p>
   </div>
 
-  <section>
-    <h2>Pipeline<span data-info-slot="pipeline"></span></h2>
-    <ol id="pipeline" class="stages"></ol>
-    <p class="small">The rules run on every enquiry and their values always win. The tagger only fills what the rules
-      left empty. It knows nine labels in English and only dates in French and German.</p>
-    <h3>Components</h3>
-    <table>
-      <thead><tr><th>Component</th><th>Status</th><th>Detail</th></tr></thead>
-      <tbody id="components"></tbody>
-    </table>
-  </section>
-
-  <section>
-    <h2>Model comparison<span data-info-slot="comparison"></span></h2>
-    <div id="comparison"></div>
-  </section>
-
   <section class="scores">
-    <h2>How well it works</h2>
-    <p class="small">F1 score (1.00 would be perfect), all fields pooled, exact match.</p>
     <div id="scores"></div>
   </section>
 
-  <footer>Rules, a trained tagger and an optional model layer. Scored on our own synthetic sets. Budget bands are placeholders.</footer>
+  <footer>The rules read every enquiry; the trained tagger only fills what the rules left empty. Budget groups are
+    example values. Corrections are saved on this computer only.</footer>
 </main>
 <script>
 __INFO_JS__
@@ -572,15 +464,11 @@ const SCORES = __SCORES__;
 const MODEL = __MODEL__;
 const TAGGER = __TAGGER__;
 const FIELDS = __FIELDS__;
-const PIPELINE = __PIPELINE__;
-const COMPONENTS = __COMPONENTS__;
-const COMPARISON = __COMPARISON__;
 const TAGGER2 = __TAGGER2__;
 const TAGGER2S = __TAGGER2S__;
 const ALL_FIELDS = __ALL_FIELDS__;
 let lastSingle = null;
 let lastBatch = null;
-const KIND_NAMES = __KIND_NAMES__;
 let lastRequest = null;      // {text, mode} of the enquiry shown in the review form
 let originalValues = null;   // values as extracted
 let reviewValues = null;     // values being edited
@@ -596,8 +484,8 @@ function el(tag, text, cls) {
 function choice(name) { return document.querySelector('input[name="' + name + '"]:checked').value; }
 function tag(item) {
   if (item.source === "model") return el("span", "model " + item.confidence.toFixed(2), "tag model");
-  if (item.source === "crf") return el("span", "crf " + item.confidence.toFixed(2), "tag crf");
-  if (item.source === "rule+crf") return el("span", "rule + crf " + item.confidence.toFixed(2), "tag crf");
+  if (item.source === "crf") return el("span", "tagger " + item.confidence.toFixed(2), "tag crf");
+  if (item.source === "rule+crf") return el("span", "rule + tagger " + item.confidence.toFixed(2), "tag crf");
   return el("span", "rule", "tag rule");
 }
 function itemList(items) {
@@ -623,59 +511,6 @@ if (!TAGGER2.available) {
   status.className = "notice warn";
   document.querySelector('#tagger2-choice input').disabled = true;
   document.getElementById("tagger2-choice").title = "New tagger file not found";
-}
-
-// model comparison: old against new tagger
-function simpleTable(head, rows) {
-  const table = el("table");
-  const tr = el("tr");
-  for (const h of head) tr.appendChild(el("th", h));
-  table.appendChild(tr);
-  for (const row of rows) {
-    const r = el("tr");
-    row.forEach((v, i) => r.appendChild(el("td", String(v), i === 0 ? "field" : "")));
-    table.appendChild(r);
-  }
-  return table;
-}
-const MODE_NAMES = {"rules only": "Rules only", "v1 only": "Old tagger only", "v2 only": "New tagger only",
-                    "rules + v1": "Rules + old tagger", "rules + v2": "Rules + new tagger",
-                    "rules + v2 selective": "Rules + new tagger (field-selective)"};
-const compBox = document.getElementById("comparison");
-if (!COMPARISON) {
-  compBox.appendChild(el("p", "No comparison yet. Run: python -m src.uc2_extractor.training.compare_taggers", "small"));
-} else {
-  if (COMPARISON.selection) {
-    const chosen = COMPARISON.selection.chosen;
-    compBox.appendChild(el("p", "Field-selective mode: fields where the new tagger beat the rules on the gold set (" +
-      COMPARISON.selection.decided_on + "): " + (chosen.length ? chosen.join(", ") :
-      "none, so this mode gives the same values as rules only") + ".", "small"));
-  }
-  compBox.appendChild(el("h3", "Training data (examples in the training part)"));
-  const t = COMPARISON.training;
-  const keys = [...new Set(Object.keys(t.v1.train).concat(Object.keys(t.v2.train)))].sort();
-  compBox.appendChild(simpleTable(["Source and language", "Old tagger", "New tagger"],
-                                  keys.map(k => [k, t.v1.train[k] || 0, t.v2.train[k] || 0])));
-  for (const key of ["gold", "heldout"]) {
-    const r = COMPARISON[key];
-    compBox.appendChild(el("h3", COMPARISON.titles[key]));
-    const modes = Object.keys(MODE_NAMES);
-    compBox.appendChild(simpleTable(["Mode", "English", "French", "German", "Field errors"],
-      modes.map(m => [MODE_NAMES[m], r.languages.en[m], r.languages.fr[m], r.languages.de[m], r.errors[m]])));
-    const details = el("details");
-    details.appendChild(el("summary", "F1 per field"));
-    details.appendChild(simpleTable(["Field"].concat(modes.map(m => MODE_NAMES[m])),
-      Object.keys(r.fields).map(f => [f].concat(modes.map(m => r.fields[f][m])))));
-    compBox.appendChild(details);
-  }
-  compBox.appendChild(el("h3", COMPARISON.titles.synthetic));
-  const labels = [...new Set(["en", "fr", "de"].flatMap(l => Object.keys(COMPARISON.synthetic[l])))].sort();
-  const cell = (l, label, v) => COMPARISON.synthetic[l][label] ? COMPARISON.synthetic[l][label][v].toFixed(2) : "-";
-  const details = el("details");
-  details.appendChild(el("summary", "Span F1 per label, old against new"));
-  details.appendChild(simpleTable(["Label", "en old", "en new", "fr old", "fr new", "de old", "de new"],
-    labels.map(label => [label].concat(["en", "fr", "de"].flatMap(l => [cell(l, label, "v1"), cell(l, label, "v2")])))));
-  compBox.appendChild(details);
 }
 
 // export
@@ -719,35 +554,13 @@ if (!TAGGER.available) {
   document.getElementById("tagger-choice").title = "Tagger file not found: rules only";
 }
 
-// pipeline and component status
-function badge(kind) { return el("span", KIND_NAMES[kind], "badge " + kind); }
-const stages = document.getElementById("pipeline");
-PIPELINE.forEach((s, i) => {
-  if (i) stages.appendChild(el("li", "→", "arrow"));
-  const li = el("li", null, "stage");
-  li.appendChild(el("strong", (i + 1) + ". " + s.name));
-  li.appendChild(badge(s.kind));
-  li.appendChild(el("div", s.detail));
-  stages.appendChild(li);
-});
-const componentRows = document.getElementById("components");
-for (const c of COMPONENTS) {
-  const tr = el("tr");
-  tr.appendChild(el("td", c.name, "field"));
-  const td = el("td");
-  td.appendChild(badge(c.kind));
-  tr.appendChild(td);
-  tr.appendChild(el("td", c.detail));
-  componentRows.appendChild(tr);
-}
-
 // sample buttons
 const sampleSpan = document.getElementById("samples");
 for (const s of SAMPLES) {
   const b = el("button", s.label);
   if (s.text === null) {
     b.disabled = true;
-    b.title = "Gold set file not found in data/uc2_inquiries/gold/";
+    b.title = "Example file not found";
   } else {
     b.addEventListener("click", () => {
       document.querySelector('input[name="input"][value="one"]').checked = true;
@@ -762,13 +575,10 @@ for (const s of SAMPLES) {
 
 // scores
 const scoreBox = document.getElementById("scores");
-for (const [key, cls] of [["real", "real"], ["optimistic", "opt"]]) {
+for (const [key, cls] of [["real", "real"]]) {
   const part = SCORES[key];
-  const heading = el("h3", part.title);
-  heading.appendChild(infoButton(key === "real" ? "real_number" : "optimistic"));
-  scoreBox.appendChild(heading);
+  scoreBox.appendChild(el("h2", part.title));
   scoreBox.appendChild(el("p", part.note, "small"));
-  if (part.tagger) scoreBox.appendChild(el("p", part.tagger, "small"));
   const table = el("table", null, cls);
   const head = el("tr");
   for (const h of ["", "English", "French", "German"]) head.appendChild(el("th", h));
@@ -780,7 +590,6 @@ for (const [key, cls] of [["real", "real"], ["optimistic", "opt"]]) {
   }
   scoreBox.appendChild(table);
 }
-scoreBox.appendChild(el("p", SCORES.next, "small"));
 
 function showSingle(data) {
   const tbody = document.getElementById("rows");
@@ -1029,13 +838,9 @@ def render_page(samples: list[dict], model_available: bool, model_message: str,
     page = page.replace("__TAGGER__", _script_json({"available": tagger_available, "message": tagger_message}))
     page = page.replace("__FIELDS__", _script_json(CORRECTION_FIELDS))
     page = page.replace("__INFO_CSS__", INFO_CSS).replace("__INFO_JS__", info_script(_script_json))
-    page = page.replace("__PIPELINE__", _script_json(PIPELINE))
-    page = page.replace("__COMPONENTS__", _script_json(components(tagger_available, tagger2_available)))
-    page = page.replace("__COMPARISON__", _script_json(load_comparison()))
     page = page.replace("__TAGGER2__", _script_json({"available": tagger2_available, "message": tagger2_message}))
     page = page.replace("__TAGGER2S__", _script_json({"available": tagger2s_available}))
     page = page.replace("__ALL_FIELDS__", _script_json(list(ALL_FIELDS)))
-    page = page.replace("__KIND_NAMES__", _script_json(KIND_NAMES))
     return page.encode("utf-8")
 
 
