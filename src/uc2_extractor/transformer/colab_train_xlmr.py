@@ -8,7 +8,7 @@ On the project laptop (CPU, about 25 minutes per epoch), with a separate environ
     .venv-train/Scripts/pip install torch --index-url https://download.pytorch.org/whl/cpu
     .venv-train/Scripts/pip install transformers accelerate onnx onnxruntime
     .venv-train/Scripts/python src/uc2_extractor/transformer/colab_train_xlmr.py
-        --data data/uc2_inquiries/training/transformer --out models/uc2_xlmr --epochs 4
+        --data data/uc2_inquiries/training/transformer --out models/uc2_xlmr --epochs 3 --max-length 128
 
 Colab steps (GPU, faster):
     1. Runtime -> Change runtime type -> GPU.
@@ -115,7 +115,7 @@ def main(argv=None) -> int:
         with torch.no_grad():
             for r in rows:
                 enc = tokenizer(r["words"], is_split_into_words=True, truncation=True,
-                                max_length=args.max_length, return_tensors="pt").to(model.device)
+                                max_length=MAX_PIECES, return_tensors="pt").to(model.device)
                 logits = model(**enc).logits[0].cpu().numpy()
                 out.append(word_tags(logits, enc.word_ids(), len(r["words"]), tags))
         return out
@@ -134,11 +134,14 @@ def main(argv=None) -> int:
     import inspect
 
     # transformers 4 calls the warm-up share warmup_ratio; transformers 5 takes it as a float warmup_steps
-    warmup = ({"warmup_ratio": 0.1} if "warmup_ratio" in inspect.signature(TrainingArguments.__init__).parameters
-              else {"warmup_steps": 0.1})
+    params = inspect.signature(TrainingArguments.__init__).parameters
+    warmup = {"warmup_ratio": 0.1} if "warmup_ratio" in params else {"warmup_steps": 0.1}
+    # batches of similar length waste far less work on padding (it matters a lot on a CPU)
+    grouping = ({"train_sampling_strategy": "group_by_length"} if "train_sampling_strategy" in params
+                else {"group_by_length": True})
     training_args = TrainingArguments(
         output_dir=str(args.checkpoints or args.out / "checkpoints"), num_train_epochs=args.epochs,
-        learning_rate=args.lr, per_device_train_batch_size=args.batch, weight_decay=0.01, **warmup,
+        learning_rate=args.lr, per_device_train_batch_size=args.batch, weight_decay=0.01, **warmup, **grouping,
         eval_strategy="epoch", save_strategy="epoch", save_total_limit=2, save_only_model=True,
         load_best_model_at_end=True, metric_for_best_model="span_f1", greater_is_better=True,
         fp16=torch.cuda.is_available(), seed=args.seed, report_to=[], logging_steps=100)
