@@ -1,6 +1,6 @@
 """Info icons for the demo pages: the wording, and the plain CSS and JS behind the popups.
 
-Both pages use this file, so the wording stays the same on each. A popup shows on hover,
+All tool pages use this file, so the look stays the same on each. A popup shows on hover,
 keyboard focus and tap. It needs no library and inserts its text with textContent.
 """
 
@@ -9,8 +9,6 @@ INFO = {
             "on public and synthetic enquiries to fill fields the rules left empty. Rules + transformer tagger does the "
             "same with a larger multilingual model (XLM-RoBERTa), shown when its files are installed. Rule values "
             "always win.",
-    "mode_highlight": "This page uses hand-written rules, and a tagger trained on public and synthetic enquiries fills gaps the "
-                      "rules leave.",
     "export": "Download the results shown here as a JSON or CSV file, saved on this computer only.",
     "several": "Paste many enquiries, one per line, and get one results table.",
     "source": "The exact words the value was taken from, so a person can check it.",

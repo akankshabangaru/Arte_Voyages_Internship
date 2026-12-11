@@ -1,7 +1,7 @@
-"""Price indication for hotel-linked suggestions, from UC 2.1 Hotel Rate Prediction (step 7).
+"""Price indication for hotel-linked suggestions, from Hotel Rate Prediction (step 7).
 
 For a suggestion tied to a type of stay (an experience with an accommodation type in the catalogue,
-for example a dinner at a heritage hotel or a night at a tented camp), the planner asks the UC 2.1
+for example a dinner at a heritage hotel or a night at a tented camp), the planner asks the Hotel Rate Prediction
 model for a reference nightly rate and its range. The inputs come from the enquiry:
 
 - arrival date: the trip start date
@@ -57,7 +57,7 @@ class PriceEstimate(BaseModel):
     low: Optional[float] = None
     high: Optional[float] = None
     currency: str = "EUR"
-    range_method: Optional[str] = None                 # "calibrated" or "raw", from UC 2.1
+    range_method: Optional[str] = None                 # "calibrated" or "raw", from Hotel Rate Prediction
     stay_type: Optional[str] = None
     hotel_model: Optional[str] = None                  # "City Hotel" or "Resort Hotel"
     inputs: dict[str, Any] = Field(default_factory=dict)

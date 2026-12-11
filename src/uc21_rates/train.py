@@ -203,7 +203,7 @@ def print_results(metrics: dict) -> None:
 
 
 def main(argv=None) -> int:
-    parser = argparse.ArgumentParser(description="Train the UC 2.1 hotel rate models.")
+    parser = argparse.ArgumentParser(description="Train the hotel rate models.")
     parser.add_argument("--data", default=str(D.RAW_CSV))
     parser.add_argument("--model-dir", default=str(D.MODEL_DIR))
     parser.add_argument("--validate-only", action="store_true", help="stop before the test set is touched")

@@ -18,9 +18,9 @@ GREY, BLUE, GREEN, PURPLE, ORANGE = "#eeeeee", "#dbe8ff", "#d7f0dc", "#ece6f7", 
 UC22 = [
     ("1. Data", ["MASSIVE (CC BY 4.0)", "Taskmaster-2 (CC BY 4.0)", "900 synthetic enquiries", "test sets kept out"], GREY),
     ("2. Rules", ["regex + word lists", "date / number / currency", "normalisers, flags", "language detection"], BLUE),
-    ("3. Trained taggers", ["CRF v1: public data", "CRF v2: + synthetic", "15 labels x 3 languages", "span-to-label classifier"], GREEN),
-    ("4. Profile", ["validated JSON schema", "evidence for each value", "rule / crf / model tags", "missing & unclear flags"], PURPLE),
-    ("5. Evaluation", ["held-out 1 (real): F1", "en 0.81 / fr 0.88 / de 0.86", "old vs new tagger", "later runs optimistic"], ORANGE),
+    ("3. Trained taggers", ["CRF v2: public + synthetic", "XLM-RoBERTa transformer", "15 labels x 3 languages", "fill only empty fields"], GREEN),
+    ("4. Profile", ["validated JSON schema", "evidence for each value", "rule / tagger tags", "missing & unclear flags"], PURPLE),
+    ("5. Evaluation", ["held-out 1 (real): F1", "en 0.81 / fr 0.88 / de 0.86", "taggers compared", "later runs optimistic"], ORANGE),
 ]
 UC21 = [
     ("1. Data", ["Hotel Booking Demand", "(CC BY 4.0), 119,390 rows", "73,280 after cleaning", "booking-time features only"], GREY),
@@ -30,11 +30,11 @@ UC21 = [
     ("5. Explain + demo", ["rate + price range", "12-month seasonality", "Why this price? what-if", "top drivers"], PURPLE),
 ]
 COMMON = [
-    ("1. Input from UC 2.2", ["client profile", "occasion, places, dates", "travellers, interests", "evidence for each value"], GREY),
+    ("1. Input from the extractor", ["client profile", "occasion, places, dates", "travellers, interests", "evidence for each value"], GREY),
     ("2. Occasion details", ["milestone (50th, 25th)", "who it is for", "date of the occasion", "during the trip? which day"], BLUE),
-    ("3. Experience list", ["checked format", "labels from UC 2.2", "ideas for every", "destination and occasion"], GREEN),
+    ("3. Experience list", ["checked format", "labels from the extractor", "ideas for every", "destination and occasion"], GREEN),
     ("4. Match + rank", ["occasion + place", "fixed points, not tuned", "reasons quote the enquiry", "draft for travel manager"], PURPLE),
-    ("5. Review, price, results", ["review page + API", "price guide from UC 2.1", "test, scored once: F1 0.94",
+    ("5. Review, price, results", ["review page + API", "price guide (rate model)", "test, scored once: F1 0.94",
                                    "timing 0.43 (improved later)"], ORANGE),
 ]
 
@@ -63,9 +63,9 @@ ax.set_xlim(0, 21)
 ax.set_ylim(0, 12)
 ax.axis("off")
 ax.text(10.5, 11.7, "Kenexoft AI/ML: two specific use cases and one common use case", ha="center", fontsize=19, weight="bold")
-row(ax, 10.9, "UC 2.2  Inquiry Extractor (EN / FR / DE)", UC22)
-row(ax, 7.4, "UC 2.1  Hotel Rate Prediction", UC21)
-row(ax, 3.9, "Common Use Case  Special Occasion Journey Planner (C2), built on UC 2.2 and UC 2.1, all 8 steps done", COMMON)
+row(ax, 10.9, "Inquiry Extractor (English, French, German)", UC22)
+row(ax, 7.4, "Hotel Rate Prediction", UC21)
+row(ax, 3.9, "Special Occasion Journey Planner (uses both tools above)", COMMON)
 ax.text(10.5, 0.2, "Public and synthetic data only, no client messages. Numbers come from the project's results files.",
         ha="center", fontsize=11, color="#555")
 fig.savefig(OUT, dpi=150, bbox_inches="tight", facecolor="white")

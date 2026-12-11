@@ -1,4 +1,4 @@
-"""Tests for UC 2.1 hotel rate prediction.
+"""Tests for hotel rate prediction.
 
 Covers temporal leakage, metric correctness, the baseline fallback, input checks in predict.py,
 the derived nights and week number, the seasonality output and the demo page. Tests that need

@@ -4,11 +4,11 @@ This repository holds three AI/ML use cases built during an internship at Kenexo
 
 | Use case | Status |
 |---|---|
-| UC 2.1 Hotel Rate Prediction | complete |
-| UC 2.2 Inquiry Extractor (EN / FR / DE) | built: rules, two CRF taggers and a trained transformer tagger (XLM-RoBERTa) |
-| Common Use Case: Special Occasion Journey Planner (C2) | done (all 8 steps) |
+| Hotel Rate Prediction | complete |
+| Inquiry Extractor (English, French, German) | built: rules, two CRF taggers and a trained transformer tagger (XLM-RoBERTa) |
+| Special Occasion Journey Planner | done (all 8 steps) |
 
-## UC 2.1 Hotel Rate Prediction
+## Hotel Rate Prediction
 
 Builds a reference hotel nightly rate from historical booking data and tests whether booking-demand signals make that reference rate more accurate. It uses the public Hotel Booking Demand dataset, which covers two hotels in Portugal from 2015 to 2017.
 
@@ -25,7 +25,7 @@ The API below also serves the rate model at `POST /rates/predict`.
 
 Two follow-up ideas were tested on the 2016 validation slice only (`python -m src.uc21_rates.experiments`): booking-pace (demand) signals and a price-level adjustment between years. Neither helped, so the saved model is unchanged; see section 11 of `docs/uc21_results.md`. The next step needs Kenexoft's own rate data.
 
-## UC 2.2 Inquiry Extractor (EN / FR / DE)
+## Inquiry Extractor (English, French, German)
 
 Pulls key details out of travel inquiries written in English, French or German: destination, dates or duration, travellers, budget, accommodation preferences, flight requirements and special requests. It shows the text that supports each value and flags information that is missing or unclear.
 
@@ -87,7 +87,7 @@ The profile format is frozen as version 1.0 in `docs/uc2_profile_schema_1.0.json
 - `GET /health` says whether the optional model and the trained tagger are loaded.
 - `POST /extract` takes `{"text": "...", "mode": "rules"}`, `"mode": "rules_model"`, `"mode": "rules_tagger"` or `"mode": "rules_tagger_v2"`. It returns the validated client profile: values, flags, the text each value came from, and whether each value came from a rule, the model or a tagger (`crf`).
 - `POST /extract/batch` takes `{"texts": ["...", "..."], "mode": "rules"}` with at most 50 texts, each at most 20,000 characters, and returns one profile per text in the same order.
-- `POST /rates/predict` and `GET /rates/options` serve the hotel rate model of UC 2.1 (see above).
+- `POST /rates/predict` and `GET /rates/options` serve the Hotel Rate Prediction model (see above).
 - `POST /occasion/plan` takes `{"text": "..."}` (and optionally `occasions` or `destinations` set by hand) and returns the common use case's draft suggestions (see below), with a rough price guide for suggestions linked to a hotel stay.
 - The interactive documentation is at http://127.0.0.1:8001/docs. The page loads its scripts from a public CDN, so it needs internet access.
 
@@ -103,13 +103,13 @@ If the model files or the tagger are missing, `rules_model` and `rules_tagger` f
 
 Good English results do not show that the extractor works in French or German.
 
-## Common Use Case: Special Occasion Journey Planner (C2)
+## Special Occasion Journey Planner
 
 Finds birthdays, anniversaries and other milestones in a trip request and suggests personal experiences for them, for example a private anniversary dinner at a heritage property during a Rajasthan stay. A travel manager reviews every suggestion before it goes to the client.
 
-It uses the UC 2.2 extractor to read the enquiry, then works out the milestone (for example a 50th birthday), who the occasion is for, its date and whether it falls during the trip (also from words like "we'll celebrate it in Goa", a proposal or surprise on the trip, a family reunion, or Christmas and New Year inside the trip dates). It matches experiences from a catalogue by occasion and place, leaves out adults-only experiences when children travel, and gives each suggestion its reasons, quoting the enquiry.
+It uses the Inquiry Extractor to read the enquiry, then works out the milestone (for example a 50th birthday), who the occasion is for, its date and whether it falls during the trip (also from words like "we'll celebrate it in Goa", a proposal or surprise on the trip, a family reunion, or Christmas and New Year inside the trip dates). It matches experiences from a catalogue by occasion and place, leaves out adults-only experiences when children travel, and gives each suggestion its reasons, quoting the enquiry.
 
-Suggestions linked to a hotel stay also show a rough nightly rate and range from UC 2.1 Hotel Rate Prediction, built from the enquiry's dates, adults, children and type of stay, with every default listed. The model learned from two Portuguese hotels, so this is a rough guide in EUR, not a quote. Without the model files the planner still works and says "price not available".
+Suggestions linked to a hotel stay also show a rough nightly rate and range from Hotel Rate Prediction, built from the enquiry's dates, adults, children and type of stay, with every default listed. The model learned from two Portuguese hotels, so this is a rough guide in EUR, not a quote. Without the model files the planner still works and says "price not available".
 
 The experience list is in `src/common_occasion/catalogue.toml`: generic ideas for every destination and occasion, with no prices or supplier names. On a synthetic test set of 36 enquiries, written after the planner was built and scored once (so not blind), it found the occasion with precision 1.00 and recall 0.88; telling whether the occasion falls during the trip was the weakest part (accuracy 0.43). That part was improved afterwards; it was checked only on new example sentences (new examples, not blind), never on the frozen test set, so the 0.43 is still the only test number. Design, results, limits and open items are in `docs/common_occasion_planner.md`.
 
@@ -127,9 +127,9 @@ data/uc21_rates/      Hotel Booking Demand data (not committed)
 data/uc2_inquiries/   Training data and test sets (not committed)
 models/               Downloaded and trained models (not committed)
 notebooks/            Exploration notebooks
-src/uc21_rates/       UC 2.1 hotel rate code
-src/uc2_extractor/    UC 2.2 inquiry extractor code
-src/common_occasion/  Common use case: special occasion journey planner
+src/uc21_rates/       Hotel Rate Prediction code
+src/uc2_extractor/    Inquiry Extractor code
+src/common_occasion/  Special Occasion Journey Planner code
 src/common/           Shared helpers
 app/                  Home page, web demos and the API
 tests/                pytest tests

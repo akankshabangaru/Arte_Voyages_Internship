@@ -1,4 +1,4 @@
-# Experience catalogue for the Special Occasion Journey Planner (Common Use Case, C2).
+# Experience catalogue for the Special Occasion Journey Planner.
 #
 # Ideas written for this project: generic experiences for each destination and occasion.
 # There are no supplier names, prices or opening times here; availability is always
@@ -8,10 +8,10 @@
 #   id            short unique name
 #   title         one line, as staff would read it
 #   summary       one or two plain sentences
-#   occasions     occasion labels from the UC 2.2 extractor, or "any" for any celebration
-#   places        destination labels from the UC 2.2 extractor
-#   interests     interest labels from the UC 2.2 extractor (optional)
-#   accommodation accommodation labels from the UC 2.2 extractor (optional)
+#   occasions     occasion labels from the Inquiry Extractor, or "any" for any celebration
+#   places        destination labels from the Inquiry Extractor
+#   interests     interest labels from the Inquiry Extractor (optional)
+#   accommodation accommodation labels from the Inquiry Extractor (optional)
 #   adults_only   true if it is not suitable for children
 #   on_the_day    true if it should be booked for the day of the occasion
 

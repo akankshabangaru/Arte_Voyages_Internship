@@ -1,4 +1,4 @@
-"""Tests for the Common Use Case: Special Occasion Journey Planner (C2).
+"""Tests for the Special Occasion Journey Planner.
 
 All enquiries here are written for these tests; none comes from the gold or held-out sets.
 """
@@ -26,7 +26,7 @@ def details(text):
     return occasion_details(text, extract_profile(text))
 
 
-# --- UC 2.2 helpers used by the planner ----------------------------------------------------
+# --- Inquiry Extractor helpers used by the planner ----------------------------------------------------
 
 def test_find_date_mentions_lists_every_date_with_true_offsets():
     text = "We arrive 10 March 2027; the birthday is 3/4 and we leave in April."

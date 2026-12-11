@@ -1,4 +1,4 @@
-# UC 2.2 Inquiry Extractor (EN / FR / DE): Results
+# Inquiry Extractor (English, French, German): Results
 
 First version: 30 October 2026. Last updated: 7 December 2026 (last two sections).
 

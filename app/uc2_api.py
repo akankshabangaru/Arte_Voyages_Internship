@@ -2,7 +2,7 @@
 
 Run from the project root:
     python app/uc2_api.py                 (then open http://127.0.0.1:8001/docs)
-    python app/uc2_api.py --port 8002 --no-model
+    python app/uc2_api.py --port 8010 --no-model
 
 Endpoints:
     POST /extract         {"text": "...", "mode": "rules" | "rules_model" | "rules_tagger" | ...}
@@ -10,7 +10,7 @@ Endpoints:
     POST /rates/predict   one hotel booking -> reference nightly rate (EUR) and a 10-90% range
     GET  /rates/options   allowed values and defaults for /rates/predict
     POST /occasion/plan   {"text": "..."} -> draft special-occasion suggestions (common use case),
-                          with a rough UC 2.1 price for suggestions linked to a hotel stay
+                          with a rough price from the rate model for suggestions linked to a hotel stay
     GET  /health          whether the model files, the trained taggers and the rate model are loaded
 
 Privacy: the API never logs or echoes enquiry text. Error messages describe
@@ -346,9 +346,9 @@ def create_app(load_model: bool = True, embedder: Optional[Callable] = None, loa
 
     @app.post("/occasion/plan", response_model=OccasionPlan)
     def plan_occasion(req: OccasionRequest):
-        """Common use case (Special Occasion Journey Planner): draft experiences for the occasion in an
+        """Special Occasion Journey Planner: draft experiences for the occasion in an
         enquiry, with reasons and flags. Always a draft for a travel manager. Suggestions linked to a hotel
-        stay carry a "price": a rough nightly rate and range in EUR from UC 2.1 Hotel Rate Prediction, with
+        stay carry a "price": a rough nightly rate and range in EUR from Hotel Rate Prediction, with
         the defaults used for inputs missing from the enquiry. The model learned from two Portuguese hotels,
         so it is a rough guide, not a quote; without the model files the price says "price not available".
         No text is logged or echoed in errors."""

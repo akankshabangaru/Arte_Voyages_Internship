@@ -21,7 +21,7 @@ EDGE, DARK = "#1f4e8c", "#10305a"
 
 DIAGRAMS = {
     "final_uc22_extractor.png": {
-        "title": "UC 2.2  Inquiry Extractor (EN / FR / DE): final implementation",
+        "title": "Inquiry Extractor (English, French, German): final implementation",
         "flow": [
             ("Client enquiry", ["free text email", "English, French", "or German"], GREY),
             ("Rules", ["dates, numbers, money", "word lists per language", "unclear dates flagged"], BLUE),
@@ -38,7 +38,7 @@ DIAGRAMS = {
                                             "Public + synthetic data only"], ORANGE),
     },
     "final_uc21_rates.png": {
-        "title": "UC 2.1  Hotel Rate Prediction: final implementation",
+        "title": "Hotel Rate Prediction: final implementation",
         "flow": [
             ("Booking details", ["hotel, room, meal", "arrival week, nights", "guests, market segment"], GREY),
             ("Prepare", ["booking-time features only", "119,390 -> 73,280 rows", "train 2015-16, test 2017"], BLUE),
@@ -55,12 +55,12 @@ DIAGRAMS = {
                                                                 "Top drivers: arrival week, hotel, room type"], ORANGE),
     },
     "final_c2_occasion.png": {
-        "title": "Common Use Case  Special Occasion Journey Planner (C2): final implementation",
+        "title": "Special Occasion Journey Planner: final implementation",
         "flow": [
-            ("Enquiry -> UC 2.2", ["client profile", "occasion words found", "places, dates, travellers"], GREY),
+            ("Enquiry -> extractor", ["client profile", "occasion words found", "places, dates, travellers"], GREY),
             ("Occasion details", ["milestone (50th, 25th)", "who it is for", "date and trip day"], BLUE),
             ("Match ideas", ["51 experience ideas", "fixed points, reasons", "quote the enquiry"], GREEN),
-            ("Price from UC 2.1", ["hotel-linked ideas", "rough nightly rate", "inputs and caveat shown"], PURPLE),
+            ("Price guide", ["hotel-linked ideas", "rough nightly rate", "inputs and caveat shown"], PURPLE),
         ],
         "use": ("Where it runs", ["Planner + review page (port 8005)",
                                   "Travel manager approves before the client sees it",

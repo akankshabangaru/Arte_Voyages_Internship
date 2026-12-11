@@ -54,7 +54,7 @@ def freeze(folder: Path = HELDOUT2, training_texts=None, today: str | None = Non
         raise SystemExit(f"enquiries also in the training data: {overlap}")
     hashes = {name: sha256(folder / name) for name in FILES}
     today = today or datetime.now(timezone.utc).date().isoformat()
-    lines = [f"Held-out set 2 for UC 2.2. FROZEN on {today} before any scoring.",
+    lines = [f"Held-out set 2 for the Inquiry Extractor. FROZEN on {today} before any scoring.",
              "Do not edit these files. Score once with: python -m src.uc2_extractor.heldout2 score",
              ""] + [f"SHA-256 {name:<14} {h}" for name, h in hashes.items()]
     (folder / FROZEN).write_text("\n".join(lines) + "\n", encoding="utf-8")

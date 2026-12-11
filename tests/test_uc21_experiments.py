@@ -1,4 +1,4 @@
-"""Tests for the UC 2.1 follow-up experiments (booking pace, price level). No 2017 row is ever used."""
+"""Tests for the hotel rate follow-up experiments (booking pace, price level). No 2017 row is ever used."""
 
 import pandas as pd
 import pytest

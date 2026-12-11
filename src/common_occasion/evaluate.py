@@ -13,7 +13,7 @@ Steps:
 
 Scoring refuses to run if the test set changed after freezing, or if results.json already exists.
 What is measured:
-- occasion found: precision, recall and F1 over (enquiry, occasion) pairs, end to end (UC 2.2
+- occasion found: precision, recall and F1 over (enquiry, occasion) pairs, end to end (Inquiry Extractor
   rules find the occasion; an occasion found in an enquiry without one is a false alarm)
 - for each occasion found correctly: milestone, who, date, timing and trip day, exact match.
   A value given where the label is empty counts as invented; an empty value where the label

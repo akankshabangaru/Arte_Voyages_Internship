@@ -1,4 +1,4 @@
-# UC 2.1 Hotel Rate Prediction: Results
+# Hotel Rate Prediction: Results
 
 Date: 13 November 2026 (sections 11 and 12 added 7 December 2026)
 

@@ -1,13 +1,13 @@
-"""Special Occasion Journey Planner (Common Use Case, C2): from an enquiry to draft suggestions.
+"""Special Occasion Journey Planner: from an enquiry to draft suggestions.
 
 Steps:
-1. the UC 2.2 extractor reads the enquiry (rules only, its best mode so far)
+1. the Inquiry Extractor reads the enquiry (rules only, its best mode so far)
 2. occasion details: milestone, who it is for, its date and whether it falls during the trip
 3. every catalogue experience for that occasion is checked against the destinations,
    children in the party, interests and accommodation, and given points
 4. the best ones are returned with the reasons for each, pointing at the enquiry text
-5. a suggestion linked to a hotel stay gets a rough nightly rate and range from UC 2.1 Hotel
-   Rate Prediction (see price.py): a guide in EUR from two Portuguese hotels, not a quote
+5. a suggestion linked to a hotel stay gets a rough nightly rate and range from Hotel Rate
+   Prediction (see price.py): a guide in EUR from two Portuguese hotels, not a quote
 
 The points below were fixed before any testing and are not tuned. The result is always a
 draft: a travel manager reviews it before anything reaches the client.
@@ -179,7 +179,7 @@ def plan(text: str, occasions: Optional[list[str]] = None, destinations: Optiona
 
     `occasions` and `destinations` let the travel manager set them by hand (the extractor
     misses some occasions); otherwise they come from the enquiry. With `prices`, suggestions
-    linked to a hotel stay get a rough rate from UC 2.1 (`rate_model_dir` defaults to its models).
+    linked to a hotel stay get a rough rate from Hotel Rate Prediction (`rate_model_dir` defaults to its models).
     """
     catalogue = catalogue or default_catalogue()
     profile = extract_profile(text)

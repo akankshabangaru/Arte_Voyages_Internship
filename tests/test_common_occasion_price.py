@@ -1,4 +1,4 @@
-"""Tests for step 7 of the occasion planner: the price indication from UC 2.1 Hotel Rate Prediction.
+"""Tests for step 7 of the occasion planner: the price indication from Hotel Rate Prediction.
 
 The enquiries here are written for these tests (checked against the test sets in
 test_common_occasion_demo.py). Tests that need the trained rate model are skipped when the
@@ -18,7 +18,7 @@ from src.uc2_extractor.extract import extract_profile
 ROOT = Path(__file__).resolve().parents[1]
 MODEL_DIR = ROOT / "models" / "uc21_rates"
 HAS_MODEL = (MODEL_DIR / "hgb.joblib").exists() and (MODEL_DIR / "typical.json").exists()
-needs_model = pytest.mark.skipif(not HAS_MODEL, reason="UC 2.1 model files are not on this computer")
+needs_model = pytest.mark.skipif(not HAS_MODEL, reason="Hotel rate model files are not on this computer")
 
 CAMP = ("We celebrate our 25th anniversary in Jaisalmer from 4 to 9 November 2027, two adults and one child, "
         "and would love a tented camp.")
@@ -75,7 +75,7 @@ def test_price_comes_from_the_uc21_model_with_inputs_from_the_enquiry():
     assert pr.stay_type == "tented camp" and pr.hotel_model == "Resort Hotel"
     assert pr.inputs["arrival_date"] == "2027-11-04" and pr.inputs["nights"] == 5
     assert pr.inputs["adults"] == 2 and pr.inputs["children"] == 1
-    # the number is exactly what UC 2.1 gives for these inputs: nothing is made up
+    # the number is exactly what the rate model gives for these inputs: nothing is made up
     r = predict_rate(pr.inputs)
     assert (pr.rate, pr.low, pr.high, pr.range_method) == (r["rate"], r["low"], r["high"], r["range_method"])
     assert any("room type" in d for d in pr.defaults_used)

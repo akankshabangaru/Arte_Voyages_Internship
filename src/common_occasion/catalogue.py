@@ -1,6 +1,6 @@
 """The experience catalogue: one checked format, loaded from catalogue.toml.
 
-Every label in the catalogue must be one the UC 2.2 extractor can produce, so a suggestion
+Every label in the catalogue must be one the Inquiry Extractor can produce, so a suggestion
 can always be traced back to a value found in the enquiry.
 """
 

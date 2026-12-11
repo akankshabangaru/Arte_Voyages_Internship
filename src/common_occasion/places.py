@@ -1,4 +1,4 @@
-"""Which destination lies inside which, for the destination labels of the UC 2.2 extractor.
+"""Which destination lies inside which, for the destination labels of the Inquiry Extractor.
 
 A simple hand-written lookup (city -> region -> country). "Golden Triangle" and "Himalayas"
 are travel regions, not states: the Himalayas cross several countries, so they have no

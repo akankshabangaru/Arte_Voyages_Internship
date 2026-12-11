@@ -1,7 +1,7 @@
 """Details of each occasion in an enquiry: milestone, who it is for, its date, and whether that
 date falls during the trip.
 
-Same principles as the UC 2.2 extractor: only what is written is used, nothing is guessed.
+Same principles as the Inquiry Extractor: only what is written is used, nothing is guessed.
 A detail that is not in the text stays empty. Every detail keeps the slice of the enquiry it
 came from (start and end are character offsets into the enquiry).
 """

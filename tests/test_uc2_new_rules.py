@@ -1,4 +1,4 @@
-"""Tests for the UC 2.2 date and occasion rules added in December 2026.
+"""Tests for the Inquiry Extractor date and occasion rules added in December 2026.
 
 Month-to-month trip ranges, trip dates chosen over another date written earlier (a birthday),
 and occasion wordings that were missed. All texts are new and are checked against the test sets
@@ -95,7 +95,7 @@ def test_milestone_is_the_number_after_a_date():
     text = "Mein Vater wird am 3. Mai 80 und wir fahren nach Goa."
     d = occasion_details(text, extract_profile(text))[0]
     assert d.milestone == 80     # not 3: the last number in "wird am 3. Mai 80"
-    # known limit: the only date in this text is read as the trip date by UC 2.2, so it is not
+    # known limit: the only date in this text is read as the trip date by the extractor, so it is not
     # also the birthday's date
 
 

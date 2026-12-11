@@ -9,7 +9,7 @@ File: data/common_occasion/new_examples/examples.jsonl (git-ignored), same forma
     {"id": "N-en-01", "lang": "en", "text": "...",
      "occasions": [{"occasion": "birthday", "who": "partner", "timing": "during the trip", "trip_day": null}]}
 
-Before scoring, every example is checked against the UC 2.2 gold, held-out and corrections sets and
+Before scoring, every example is checked against the Inquiry Extractor's gold, held-out and corrections sets and
 against the frozen test set (hashes only, with the same rules as for training data). An example
 that is too close to any of them stops the run.
 
@@ -38,7 +38,7 @@ CHECKED = ("who", "timing", "trip_day")
 
 
 def protected_index(testset: Path = TESTSET) -> tuple[ProtectedIndex, dict[str, int]]:
-    """UC 2.2 gold, held-out and corrections texts, plus the frozen occasion test set (hashes only)."""
+    """Inquiry Extractor gold, held-out and corrections texts, plus the frozen occasion test set (hashes only)."""
     index, counts = ProtectedIndex(), {}
     texts = list(protected_texts())
     if testset.exists():

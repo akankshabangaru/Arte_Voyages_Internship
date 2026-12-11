@@ -1,4 +1,4 @@
-"""Special Occasion Journey Planner demo page (Common Use Case, C2). Standard library only.
+"""Special Occasion Journey Planner demo page. Standard library only.
 
 Run from the project root:
     python app/common_occasion_demo.py      (then open http://localhost:8005)
