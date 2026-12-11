@@ -154,7 +154,6 @@ __THEME_CSS__
 <body class="t-home">
 <div class="toran" aria-hidden="true"></div>
 <header class="masthead hero"><div class="mast-inner">
-  <p class="kicker">An internship project for luxury South Asia travel</p>
   <h1>Luxury Travel Tools</h1>
   <p class="lede">Three tools for a luxury South Asia travel company: read a client's email, price a hotel night
     and plan the celebration. Everything runs on this computer.</p>
