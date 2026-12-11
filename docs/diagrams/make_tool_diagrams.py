@@ -1,10 +1,10 @@
-"""Draw one final-implementation diagram per use case:
-    docs/diagrams/final_uc22_extractor.png
-    docs/diagrams/final_uc21_rates.png
-    docs/diagrams/final_c2_occasion.png
+"""Draw one overview diagram per tool:
+    docs/diagrams/extractor_overview.png
+    docs/diagrams/hotel_rates_overview.png
+    docs/diagrams/occasion_planner_overview.png
 
 Run from the project root:
-    python docs/diagrams/make_final_diagrams.py
+    python docs/diagrams/make_tool_diagrams.py
 """
 
 from pathlib import Path
@@ -20,8 +20,8 @@ GREY, BLUE, GREEN, PURPLE, ORANGE, YELLOW = "#eeeeee", "#dbe8ff", "#d7f0dc", "#e
 EDGE, DARK = "#1f4e8c", "#10305a"
 
 DIAGRAMS = {
-    "final_uc22_extractor.png": {
-        "title": "Inquiry Extractor (English, French, German): final implementation",
+    "extractor_overview.png": {
+        "title": "Inquiry Extractor (English, French, German): overview",
         "flow": [
             ("Client enquiry", ["free text email", "English, French", "or German"], GREY),
             ("Rules", ["dates, numbers, money", "word lists per language", "unclear dates flagged"], BLUE),
@@ -37,8 +37,8 @@ DIAGRAMS = {
                                             "15 labels, 3 languages",
                                             "Public + synthetic data only"], ORANGE),
     },
-    "final_uc21_rates.png": {
-        "title": "Hotel Rate Prediction: final implementation",
+    "hotel_rates_overview.png": {
+        "title": "Hotel Rate Prediction: overview",
         "flow": [
             ("Booking details", ["hotel, room, meal", "arrival week, nights", "guests, market segment"], GREY),
             ("Prepare", ["booking-time features only", "119,390 -> 73,280 rows", "train 2015-16, test 2017"], BLUE),
@@ -54,8 +54,8 @@ DIAGRAMS = {
                                                                 "Calibrated range held 71.0% of 2017 rates",
                                                                 "Top drivers: arrival week, hotel, room type"], ORANGE),
     },
-    "final_c2_occasion.png": {
-        "title": "Special Occasion Journey Planner: final implementation",
+    "occasion_planner_overview.png": {
+        "title": "Special Occasion Journey Planner: overview",
         "flow": [
             ("Enquiry -> extractor", ["client profile", "occasion words found", "places, dates, travellers"], GREY),
             ("Occasion details", ["milestone (50th, 25th)", "who it is for", "date and trip day"], BLUE),

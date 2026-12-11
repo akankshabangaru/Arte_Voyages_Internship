@@ -15,14 +15,14 @@ from matplotlib.patches import FancyBboxPatch  # noqa: E402
 OUT = Path(__file__).with_name("use_cases_diagram.png")
 GREY, BLUE, GREEN, PURPLE, ORANGE = "#eeeeee", "#dbe8ff", "#d7f0dc", "#ece6f7", "#fde7c8"
 
-UC22 = [
+EXTRACTOR = [
     ("1. Data", ["MASSIVE (CC BY 4.0)", "Taskmaster-2 (CC BY 4.0)", "900 synthetic enquiries", "test sets kept out"], GREY),
     ("2. Rules", ["regex + word lists", "date / number / currency", "normalisers, flags", "language detection"], BLUE),
     ("3. Trained taggers", ["CRF v2: public + synthetic", "XLM-RoBERTa transformer", "15 labels x 3 languages", "fill only empty fields"], GREEN),
     ("4. Profile", ["validated JSON schema", "evidence for each value", "rule / tagger tags", "missing & unclear flags"], PURPLE),
     ("5. Evaluation", ["held-out 1 (real): F1", "en 0.81 / fr 0.88 / de 0.86", "taggers compared", "later runs optimistic"], ORANGE),
 ]
-UC21 = [
+RATES = [
     ("1. Data", ["Hotel Booking Demand", "(CC BY 4.0), 119,390 rows", "73,280 after cleaning", "booking-time features only"], GREY),
     ("2. Time split", ["train 2015-2016", "test 2017, locked", "SHA-256 fingerprint", "scored once"], BLUE),
     ("3. Models", ["median baseline", "Ridge", "gradient boosting", "10% / 90% quantiles"], GREEN),
@@ -63,8 +63,8 @@ ax.set_xlim(0, 21)
 ax.set_ylim(0, 12)
 ax.axis("off")
 ax.text(10.5, 11.7, "Luxury Travel Tools: three tools and how they connect", ha="center", fontsize=19, weight="bold")
-row(ax, 10.9, "Inquiry Extractor (English, French, German)", UC22)
-row(ax, 7.4, "Hotel Rate Prediction", UC21)
+row(ax, 10.9, "Inquiry Extractor (English, French, German)", EXTRACTOR)
+row(ax, 7.4, "Hotel Rate Prediction", RATES)
 row(ax, 3.9, "Special Occasion Journey Planner (uses both tools above)", COMMON)
 ax.text(10.5, 0.2, "Public and synthetic data only, no client messages. Numbers come from the project's results files.",
         ha="center", fontsize=11, color="#555")
