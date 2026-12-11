@@ -262,3 +262,21 @@ def test_api_uses_the_transformer_when_it_is_loaded():
         body = c.post("/extract", json={"text": "We fly to Zanzibar in May", "mode": "rules_xlmr"}).json()
     assert body["mode_used"] == "rules_xlmr" and body["note"] is None
     assert body["profile"]["destination"] == ["Zanzibar"]
+
+
+# --- comparison on labelled sets (tiny made-up set, fake tagger) --------------------------------
+
+
+def test_compare_scores_each_mode_on_each_set(tmp_path):
+    from src.uc2_extractor.transformer import compare
+
+    (tmp_path / "enquiries.csv").write_text("id,language,text\nT1-en,en,We fly to Zanzibar in May\n", encoding="utf-8")
+    (tmp_path / "labels.csv").write_text("id,field,gold_value\nT1-en,language,en\nT1-en,destination,Zanzibar\n",
+                                         encoding="utf-8")
+    result = compare.compare({"tiny": tmp_path}, {"rules only": False, "rules + transformer": onnx_tagger()})
+    modes = result["sets"]["tiny"]
+    assert "optimistic" in result["note"]
+    assert modes["rules only"]["f1_by_field"]["destination"] in (None, 0.0)  # found nothing
+    assert modes["rules + transformer"]["f1_by_field"]["destination"] == 1.0
+    assert modes["rules + transformer"]["field_errors"] < modes["rules only"]["field_errors"]
+    assert modes["rules only"]["f1_by_language"]["fr"] is None

@@ -261,7 +261,7 @@ def build_response(text: str, use_model: bool, use_tagger: bool = False) -> dict
 
 def handle_save(data: Optional[dict], model_available: bool, path: Path = CORRECTIONS_FILE,
                 tagger_available: bool = False, tagger2_available: bool = False,
-                tagger2s_available: bool = False) -> tuple[int, dict]:
+                tagger2s_available: bool = False, xlmr_available: bool = False) -> tuple[int, dict]:
     """Save one correction. The extracted profile is recomputed from the text on
     the server, so the saved 'extracted' part cannot be altered in the browser."""
     if not isinstance(data, dict):
@@ -273,7 +273,8 @@ def handle_save(data: Optional[dict], model_available: bool, path: Path = CORREC
     if not isinstance(corrected, dict) or not all(isinstance(v, str) for v in corrected.values()):
         return 400, {"error": "'corrected' must map field names to text values"}
     use_model = data.get("mode") == "model" and model_available
-    use_tagger = ("v2_selective" if data.get("mode") == "tagger2s" and tagger2s_available
+    use_tagger = ("xlmr" if data.get("mode") == "xlmr" and xlmr_available
+                  else "v2_selective" if data.get("mode") == "tagger2s" and tagger2s_available
                   else "v2" if data.get("mode") == "tagger2" and tagger2_available
                   else data.get("mode") == "tagger" and tagger_available)
     extracted = extract_profile(text, model=use_model, tagger=use_tagger)
@@ -400,6 +401,7 @@ __INFO_CSS__
     <span><strong>Mode:</strong><span data-info-slot="mode"></span>
       <label><input type="radio" name="mode" value="rules" checked> rules only</label>
       <label id="tagger2-choice"><input type="radio" name="mode" value="tagger2"> rules + trained tagger</label>
+      <label id="xlmr-choice" hidden><input type="radio" name="mode" value="xlmr"> rules + transformer tagger</label>
       <label id="tagger-choice" hidden><input type="radio" name="mode" value="tagger"> rules + first tagger</label>
       <label id="tagger2s-choice" hidden><input type="radio" name="mode" value="tagger2s"> rules + new tagger (field-selective)</label>
       <label id="model-choice" hidden><input type="radio" name="mode" value="model"> rules + model</label>
@@ -466,6 +468,8 @@ const TAGGER = __TAGGER__;
 const FIELDS = __FIELDS__;
 const TAGGER2 = __TAGGER2__;
 const TAGGER2S = __TAGGER2S__;
+const XLMR = __XLMR__;
+if (XLMR.available) document.getElementById("xlmr-choice").hidden = false;
 const ALL_FIELDS = __ALL_FIELDS__;
 let lastSingle = null;
 let lastBatch = null;
@@ -787,7 +791,8 @@ async function extract() {
   const text = box.value.trim();
   if (!text) { statusLine.textContent = "Please paste an enquiry first."; return; }
   const useModel = choice("mode") === "model" && MODEL.available;
-  const useTagger = choice("mode") === "tagger" && TAGGER.available ? "v1"
+  const useTagger = choice("mode") === "xlmr" && XLMR.available ? "xlmr"
+                  : choice("mode") === "tagger" && TAGGER.available ? "v1"
                   : choice("mode") === "tagger2" && TAGGER2.available ? "v2"
                   : choice("mode") === "tagger2s" && TAGGER2S.available ? "v2_selective" : false;
   statusLine.textContent = "Extracting\\u2026";
@@ -798,12 +803,14 @@ async function extract() {
       showBatch((await post("/extract_batch", {texts, model: useModel, tagger: useTagger})).rows);
     } else {
       const data = await post("/extract", {text, model: useModel, tagger: useTagger});
-      lastRequest = {text, mode: useTagger === "v2_selective" ? "tagger2s" : useTagger === "v2" ? "tagger2"
+      lastRequest = {text, mode: useTagger === "xlmr" ? "xlmr" : useTagger === "v2_selective" ? "tagger2s"
+                                 : useTagger === "v2" ? "tagger2"
                                  : useTagger ? "tagger" : useModel ? "model" : "rules"};
       showSingle(data);
     }
-    statusLine.textContent = "Mode used: " + (useTagger === "v2_selective" ? "rules + new tagger (field-selective)"
-                                               : useTagger === "v2" ? "rules + new tagger" : useTagger ? "rules + trained tagger"
+    statusLine.textContent = "Mode used: " + (useTagger === "xlmr" ? "rules + transformer tagger"
+                                               : useTagger === "v2_selective" ? "rules + new tagger (field-selective)"
+                                               : useTagger === "v2" ? "rules + trained tagger" : useTagger ? "rules + first tagger"
                                                : useModel ? "rules + model" : "rules only");
   } catch (err) {
     statusLine.textContent = "Error: " + err.message;
@@ -831,7 +838,7 @@ def _script_json(data) -> str:
 def render_page(samples: list[dict], model_available: bool, model_message: str,
                 tagger_available: bool = False, tagger_message: str = "Trained tagger not loaded.",
                 tagger2_available: bool = False, tagger2_message: str = "New tagger not loaded.",
-                tagger2s_available: bool = False) -> bytes:
+                tagger2s_available: bool = False, xlmr_available: bool = False) -> bytes:
     page = PAGE.replace("__SAMPLES__", _script_json(samples))
     page = page.replace("__SCORES__", _script_json(SCORES))
     page = page.replace("__MODEL__", _script_json({"available": model_available, "message": model_message}))
@@ -840,6 +847,7 @@ def render_page(samples: list[dict], model_available: bool, model_message: str,
     page = page.replace("__INFO_CSS__", INFO_CSS).replace("__INFO_JS__", info_script(_script_json))
     page = page.replace("__TAGGER2__", _script_json({"available": tagger2_available, "message": tagger2_message}))
     page = page.replace("__TAGGER2S__", _script_json({"available": tagger2s_available}))
+    page = page.replace("__XLMR__", _script_json({"available": xlmr_available}))
     page = page.replace("__ALL_FIELDS__", _script_json(list(ALL_FIELDS)))
     return page.encode("utf-8")
 
@@ -850,6 +858,7 @@ class Handler(BaseHTTPRequestHandler):
     tagger_available: bool = False
     tagger2_available: bool = False
     tagger2s_available: bool = False
+    xlmr_available: bool = False
     corrections_path: Path = CORRECTIONS_FILE
 
     def tagger_choice(self, value):
@@ -858,6 +867,8 @@ class Handler(BaseHTTPRequestHandler):
             return "v2" if self.tagger2_available else False
         if value == "v2_selective":
             return "v2_selective" if self.tagger2s_available else False
+        if value == "xlmr":
+            return "xlmr" if self.xlmr_available else False
         return bool(value) and self.tagger_available
 
     def _send(self, status: int, body: bytes, content_type: str) -> None:
@@ -915,7 +926,8 @@ class Handler(BaseHTTPRequestHandler):
             self._json(200, {"rows": build_batch(texts, use_model, self.tagger_choice(data.get("tagger")))})
         elif self.path == "/save_correction":
             status, body = handle_save(self._read_json(MAX_CHARS * 8), self.model_available, self.corrections_path,
-                                       self.tagger_available, self.tagger2_available, self.tagger2s_available)
+                                       self.tagger_available, self.tagger2_available, self.tagger2s_available,
+                                       self.xlmr_available)
             self._json(status, body)
         else:
             self._json(404, {"error": "not found"})
@@ -942,19 +954,21 @@ def main(argv=None) -> int:
     if args.no_tagger:
         tagger_available, tagger_message = False, "Trained tagger switched off (--no-tagger)."
         tagger2_available, tagger2_message = False, "New tagger switched off (--no-tagger)."
-        tagger2s_available = False
+        tagger2s_available = xlmr_available = False
     else:
         tagger_available, tagger_message = check_tagger()
         tagger2_available, tagger2_message = check_tagger("v2")
         tagger2s_available = check_tagger("v2_selective")[0]
+        xlmr_available = check_tagger("xlmr")[0]
     gold = load_gold_sample()
     Handler.model_available = model_available
     Handler.tagger_available = tagger_available
     Handler.tagger2_available = tagger2_available
     Handler.tagger2s_available = tagger2s_available
+    Handler.xlmr_available = xlmr_available
     Handler.corrections_path = args.corrections
     Handler.page = render_page(SAMPLES + [gold], model_available, model_message, tagger_available, tagger_message,
-                               tagger2_available, tagger2_message, tagger2s_available)
+                               tagger2_available, tagger2_message, tagger2s_available, xlmr_available)
     server = ThreadingHTTPServer(("127.0.0.1", args.port), Handler)
     print(f"Travel Enquiry Extractor demo running at http://localhost:{args.port}")
     print(model_message)

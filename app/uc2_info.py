@@ -6,7 +6,9 @@ keyboard focus and tap. It needs no library and inserts its text with textConten
 
 INFO = {
     "mode": "Rules only uses hand-written rules for every field. Rules + trained tagger also uses a model trained "
-            "on public and synthetic enquiries to fill fields the rules left empty. Rule values always win.",
+            "on public and synthetic enquiries to fill fields the rules left empty. Rules + transformer tagger does the "
+            "same with a larger multilingual model (XLM-RoBERTa), shown when its files are installed. Rule values "
+            "always win.",
     "mode_highlight": "This page uses hand-written rules, and a tagger we trained on public data fills gaps the "
                       "rules leave.",
     "export": "Download the results shown here as a JSON or CSV file, saved on this computer only.",

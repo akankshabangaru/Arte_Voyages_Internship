@@ -551,32 +551,74 @@ im März 60"); and "Fly out on 3 May and back on 17 May 2027" does not give the 
 
 Run the check: `python -m src.uc2_extractor.new_examples`.
 
-## Transformer tagger (phase 3): prepared, not trained
+## Transformer tagger (phase 3): trained
 
-Training needs a GPU, so it waits for Colab approval. Everything around it is ready, so that training is
-one run once approval comes:
+The XLM-RoBERTa tagger was trained on this computer (CPU only, no GPU) on 11 December 2026, with the
+same public and synthetic data as the CRF taggers. Nothing from the gold set, the held-out sets or the
+corrections was used.
 
-1. `python -m src.uc2_extractor.transformer.export_data` writes the only folder that may be uploaded:
+How it is built:
+
+1. `python -m src.uc2_extractor.transformer.export_data` writes the training data to
    `data/uc2_inquiries/training/transformer/` (git-ignored). It holds MASSIVE 1.0, Taskmaster-2 and the
    synthetic enquiries, in the same splits as the CRF taggers. Every example is checked again against
    the gold set, both held-out sets, the corrections and the occasion test set (hashes only); one that
    is too close is dropped and counted. Run on 7 December 2026: train 14,679, dev 2,851, test 101
    examples; all 15 labels in all three languages; 7 dropped (all close to the occasion test set).
-2. `src/uc2_extractor/transformer/colab_train_xlmr.py` fine-tunes xlm-roberta-base on Colab. The label of
-   a word goes on its first sub-word piece only. The epoch is chosen on dev span F1, the synthetic test
-   split is scored once (the script refuses a second run into the same folder), and it exports
-   `model.onnx`, `tokenizer.json` and `labels.json`. It also checks that ONNX and PyTorch give the same
-   tags on 50 dev examples. The steps are at the top of the file. **Not run yet.**
-3. Copy the result to `models/uc2_xlmr/`. The ONNX tagger (`transformer/onnx_tagger.py`) runs it here
-   with onnxruntime only, no PyTorch. Long enquiries are split between words to fit the model.
-4. API mode `rules_xlmr`: rules first, the transformer fills only what the rules left empty (the same
-   pipeline as the CRF taggers). Without the model files it falls back to rules only and says so;
-   `/health` has `xlmr_loaded`. In schema 1.0 tagger values are marked source `crf`; a separate source
-   name for the transformer would need schema 1.1.
+2. `src/uc2_extractor/transformer/colab_train_xlmr.py` fine-tunes xlm-roberta-base (it runs on a CPU or
+   on Colab). The label of a word goes on its first sub-word piece only. Settings: 3 epochs, learning
+   rate 3e-5, batch 16, pieces cut at 128 during training (batches grouped by length to save time),
+   seed 20261106. The epoch is chosen on dev span F1; the synthetic test split is scored once (the
+   script refuses a second run into the same folder). It exports `model.onnx`, `tokenizer.json` and
+   `labels.json`, and checks that ONNX and PyTorch give the same tags on 50 dev examples.
+3. The result is in `models/uc2_xlmr/` (git-ignored, about 1.1 GB). The ONNX tagger
+   (`transformer/onnx_tagger.py`) runs it with onnxruntime only, no PyTorch. Long enquiries are split
+   between words to fit the model.
+4. Mode "rules + transformer": rules first, the transformer fills only what the rules left empty (the
+   same pipeline as the CRF taggers). It is in the API (`rules_xlmr`) and on the extractor page (shown
+   only when the model files are there). Without the model files the API falls back to rules only and
+   says so; `/health` has `xlmr_loaded`. In schema 1.0 tagger values are marked source `crf`; a
+   separate source name for the transformer would need schema 1.1.
 
-Tests (`tests/test_uc2_transformer.py`, 23) use a small tokenizer and a fake ONNX session, so they need
-no trained model. There are no transformer numbers yet. Once trained, the first real number is held-out
-set 2, scored once.
+Results of the training run (`models/uc2_xlmr/results.json`):
+
+| | Span F1 |
+|---|---|
+| Dev, after epoch 1 / 2 / 3 | 0.795 / 0.836 / 0.845 (epoch 3 kept) |
+| Synthetic test split, scored once (optimistic: same generator as the training text) | 0.857 |
+| ONNX and PyTorch give the same tags | 50 of 50 dev examples |
+
+Same splits, transformer against CRF tagger v2 (span F1, `models/uc2_xlmr/span_comparison.json`):
+
+| Split | Tagger | English | French | German | All |
+|---|---|---|---|---|---|
+| Dev | CRF tagger v2 | 0.847 | 0.830 | 0.877 | 0.849 |
+| Dev | Transformer | 0.853 | 0.782 | 0.859 | 0.845 |
+| Synthetic test | CRF tagger v2 (this split was looked at before) | 0.946 | 0.970 | 0.969 | 0.959 |
+| Synthetic test | Transformer | 0.829 | 0.852 | 0.917 | 0.857 |
+
+Whole pipeline on the gold set and held-out set 1 (`python -m src.uc2_extractor.transformer.compare`,
+`models/uc2_xlmr/comparison.json`). Both sets were seen before, so these numbers are **optimistic**, not
+real. Nothing was changed after this run.
+
+| Set | Mode | F1 en / fr / de | Field errors |
+|---|---|---|---|
+| Gold | Rules only | 0.96 / 0.98 / 0.98 | 42 |
+| Gold | Rules + CRF tagger v2 | 0.96 / 0.97 / 0.98 | 48 |
+| Gold | Rules + transformer | 0.96 / 0.98 / 0.98 | 47 |
+| Held-out 1 | Rules only | 0.87 / 0.92 / 0.93 | 73 |
+| Held-out 1 | Rules + CRF tagger v2 | 0.87 / 0.91 / 0.94 | 75 |
+| Held-out 1 | Rules + transformer | 0.87 / 0.93 / 0.94 | 69 |
+
+What this means: on its own the transformer is about as good as CRF tagger v2 on dev, and weaker in
+French. Inside the pipeline it is the only tagger that did not add errors on these two sets, but the
+sets were seen before and the differences are small (a few fields out of hundreds). It was not made the
+default because of this: choosing by held-out set 1 would be tuning on it. The page keeps "rules + trained
+tagger" (CRF tagger v2) as the trained option and shows the transformer as an extra choice. Its real
+number will come from held-out set 2, scored once together with the other modes.
+
+Tests (`tests/test_uc2_transformer.py`, 24) use a small tokenizer and a fake ONNX session, so they need
+no trained model.
 
 ## Status: what is finished and what is left (7 December 2026)
 
@@ -586,7 +628,7 @@ Phases agreed on 6 November 2026:
 |---|---|---|
 | 0-1 | Audit and inventory | done |
 | 2 | Labels and data (label scheme, datasheet, converters, synthetic generator) | done |
-| 3 | Fine-tuned multilingual transformer tagger (XLM-RoBERTa) | **prepared, not trained: training waits for Colab approval** (no GPU here, PyTorch not installed). Data export, training script, ONNX tagger and API mode are ready and tested (see the section above). The two CRF taggers are the trained-model baselines. |
+| 3 | Fine-tuned multilingual transformer tagger (XLM-RoBERTa) | done: trained on this computer's CPU (3 epochs), dev span F1 0.845 (CRF tagger v2: 0.849). Optional mode in the API and on the extractor page; see the section above. |
 | 4 | Hybrid pipeline: rules first, trained tagger fills gaps; schema 1.0 frozen | done. `docs/uc2_profile_schema_1.0.json` (written by `python -m src.uc2_extractor.export_schema`); a test fails if the profile model changes without a new version. |
 | 5 | Service | done: the API (`app/uc2_api.py`), a `Dockerfile` for it (code only; models are mounted, data never goes in), a test workflow for GitHub (`.github/workflows/tests.yml`; tests that need data or models are skipped there), and a PostgreSQL design note (`docs/postgres_design_note.md`, not built). The image was built and tried on this computer: with the models folder mounted it gives the same rate as the local API; without it the API answers rules only. |
 | 6 | Evaluation and docs | done for everything that can be measured now. The next real number needs held-out set 2. |
@@ -606,4 +648,4 @@ same run, writes SCORED_ONCE.json and refuses to run again. It prints no enquiry
 
 What is left needs people or approvals from outside the project (section 8): held-out set 2 from
 colleagues, scored once; label checks; a native French and German check; a second annotator; agreed
-budget bands; Colab approval for phase 3; and an agreement on how real enquiries may be stored.
+budget bands; and an agreement on how real enquiries may be stored.

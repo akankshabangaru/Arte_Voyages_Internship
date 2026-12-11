@@ -11,7 +11,7 @@ Last updated: 7 December 2026.
 | Code | `src/uc2_extractor/` | `src/uc21_rates/` | `src/common_occasion/` |
 | Data | MASSIVE, Taskmaster-2 (both CC BY 4.0), 900 synthetic enquiries | Hotel Booking Demand (CC BY 4.0) | Uses UC 2.2's output; its own experience list |
 | Results | `docs/uc2_results.md` | `docs/uc21_results.md` | `docs/common_occasion_planner.md` |
-| Status | built (transformer tagger waits for Colab approval) | first version complete | done (all 8 steps) |
+| Status | built | first version complete | done (all 8 steps) |
 
 Attribution for all datasets is in `NOTICE`. Data and trained models are never stored in git.
 
@@ -34,12 +34,12 @@ Diagrams: `python docs/diagrams/make_use_cases.py` and `python docs/diagrams/mak
 
 - Rules and word lists for every field, a multilingual date parser, flags for missing or unclear values.
 - Two trained CRF taggers: v1 on public data, v2 also on synthetic enquiries (all 15 labels, 3 languages).
-- Modes: rules only, rules + model, rules + tagger, rules + new tagger, rules + new tagger (field-selective).
+- Modes on the extractor page: rules only, rules + trained tagger (CRF v2) and rules + transformer (shown when its model files are installed). The API also keeps the older modes.
 - Real number (held-out set 1, rules only, scored once): F1 en 0.81 / fr 0.88 / de 0.86.
 - All later results on the gold set and held-out set 1 are optimistic. Adding the taggers did not reduce errors (held-out set 1: rules 74, rules + v2 76 field errors).
 - December 2026: trip dates across months ("from March to May", "28 March to 6 April" next to a birthday date) and missed occasion wordings ("noces de perle", "aura 18 ans"). Gold set unchanged; checked on 22 new example sentences (new examples, not blind): trip start 9 -> 18, trip end 13 -> 22, occasion 14 -> 22 of 22. Held-out set 1 was not used.
 - Profile format frozen as schema 1.0 (`docs/uc2_profile_schema_1.0.json`); API Dockerfile; test workflow for GitHub; PostgreSQL design note (not built).
-- Not done: training the XLM-RoBERTa tagger (data export, training script, ONNX tagger and API mode are ready; training needs Colab approval) and held-out set 2 (needs colleagues).
+- XLM-RoBERTa transformer tagger, trained on a CPU (3 epochs): dev span F1 0.845, about the same as CRF tagger v2 (0.849). Optional mode "rules + transformer" in the API and on the extractor page. On the seen sets (optimistic) it did not add errors: held-out set 1 rules 73, rules + v2 75, rules + transformer 69 field errors.
 
 ## 4. UC 2.1 Hotel Rate Prediction
 
@@ -68,7 +68,6 @@ Diagrams: `python docs/diagrams/make_use_cases.py` and `python docs/diagrams/mak
 See `docs/roadmap.md`. Main ones:
 - Held-out set 2 from colleagues, scored once.
 - Label checks, native French/German check, second annotator.
-- XLM-RoBERTa tagger on Colab (waiting for approval).
 - Demand (booking-pace) signals for hotel rates; price-level drift between years.
 - Kenexoft's own data and real budget bands (current bands are placeholders).
 - Common use case: a blind check on enquiries written by colleagues; Kenexoft hotel rates for the price guide.

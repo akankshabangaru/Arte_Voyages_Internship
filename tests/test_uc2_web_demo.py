@@ -251,3 +251,15 @@ def test_handler_field_selective_choice_needs_its_list():
     assert handler.tagger_choice("v2_selective") is False
     handler.tagger2s_available = True
     assert handler.tagger_choice("v2_selective") == "v2_selective"
+
+
+def test_transformer_mode_shows_only_when_its_files_are_installed():
+    off = demo.render_page(demo.SAMPLES, False, "x").decode("utf-8")
+    on = demo.render_page(demo.SAMPLES, False, "x", xlmr_available=True).decode("utf-8")
+    assert 'id="xlmr-choice" hidden' in off and '"available": false' in off.split("const XLMR = ", 1)[1][:30]
+    assert '"available": true' in on.split("const XLMR = ", 1)[1][:30]
+    handler = object.__new__(demo.Handler)
+    handler.xlmr_available = False
+    assert handler.tagger_choice("xlmr") is False
+    handler.xlmr_available = True
+    assert handler.tagger_choice("xlmr") == "xlmr"
