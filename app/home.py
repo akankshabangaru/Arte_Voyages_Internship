@@ -29,7 +29,7 @@ CARDS = [
                     "travelling, budget, hotel wishes, food needs and special occasions.",
      "links": [{"label": "Open", "port": 8000, "path": "/"},
                {"label": "Highlighter", "port": 8002, "path": "/"}]},
-    {"key": "rates", "title": "UC 2.1 Hotel Rate Prediction", "subtitle": "first version",
+    {"key": "rates", "title": "UC 2.1 Hotel Rate Prediction", "subtitle": "nightly rate and price range",
      "port": 8003, "check": "/",
      "description": "Estimates a nightly hotel rate and a likely price range for a booking, and explains "
                     "what drives the price.",

@@ -4,17 +4,17 @@ This repository holds three AI/ML use cases built during an internship at Kenexo
 
 | Use case | Status |
 |---|---|
-| UC 2.1 Hotel Rate Prediction (first version) | first version complete |
+| UC 2.1 Hotel Rate Prediction | complete |
 | UC 2.2 Inquiry Extractor (EN / FR / DE) | built: rules, two CRF taggers and a trained transformer tagger (XLM-RoBERTa) |
 | Common Use Case: Special Occasion Journey Planner (C2) | done (all 8 steps) |
 
-## UC 2.1 Hotel Rate Prediction (first version)
+## UC 2.1 Hotel Rate Prediction
 
 Builds a reference hotel nightly rate from historical booking data and tests whether booking-demand signals make that reference rate more accurate. It uses the public Hotel Booking Demand dataset, which covers two hotels in Portugal from 2015 to 2017.
 
 The recorded rate (adr) is not a live quote. Results on this dataset say nothing about how the model would perform on South Asian luxury hotels.
 
-The first version (code in `src/uc21_rates/`) trains a baseline, Ridge and gradient boosting on arrivals in 2015-2016 and scores them once on a locked 2017 test set, with a 10-90% price range. Results, cleaning steps and a short model card are in `docs/uc21_results.md`. The data goes in `data/uc21_rates/raw/` and the models in `models/uc21_rates/`; neither is committed.
+The code (in `src/uc21_rates/`) trains a baseline, Ridge and gradient boosting on arrivals in 2015-2016 and scores them once on a locked 2017 test set, with a 10-90% price range. Results, cleaning steps and a short model card are in `docs/uc21_results.md`. The data goes in `data/uc21_rates/raw/` and the models in `models/uc21_rates/`; neither is committed.
 
 ```
 python -m src.uc21_rates.train          (refuses to score the test set a second time)
@@ -29,7 +29,7 @@ Two follow-up ideas were tested on the 2016 validation slice only (`python -m sr
 
 Pulls key details out of travel inquiries written in English, French or German: destination, dates or duration, travellers, budget, accommodation preferences, flight requirements and special requests. It shows the text that supports each value and flags information that is missing or unclear.
 
-The first version is rule-based. It returns a validated JSON profile with the fields destination, dates or duration, travellers, budget (band plus original amount and currency), accommodation, flights, interests, dietary needs, occasion, special requests and language. Fields that are not found stay empty, and missing or ambiguous details are flagged.
+The base layer is rule-based. It returns a validated JSON profile with the fields destination, dates or duration, travellers, budget (band plus original amount and currency), accommodation, flights, interests, dietary needs, occasion, special requests and language. Fields that are not found stay empty, and missing or ambiguous details are flagged.
 
 It is evaluated on a small synthetic gold set written for this project (60 enquiries, 20 per language). Results and limits are in `docs/uc2_results.md`. The labelling rules are in `docs/uc2_labelling_guide.md`. The budget bands in `src/uc2_extractor/budget_bands.toml` are placeholders.
 

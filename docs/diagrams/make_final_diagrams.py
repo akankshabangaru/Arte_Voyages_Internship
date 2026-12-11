@@ -38,7 +38,7 @@ DIAGRAMS = {
                                             "Public + synthetic data only"], ORANGE),
     },
     "final_uc21_rates.png": {
-        "title": "UC 2.1  Hotel Rate Prediction (first version): final implementation",
+        "title": "UC 2.1  Hotel Rate Prediction: final implementation",
         "flow": [
             ("Booking details", ["hotel, room, meal", "arrival week, nights", "guests, market segment"], GREY),
             ("Prepare", ["booking-time features only", "119,390 -> 73,280 rows", "train 2015-16, test 2017"], BLUE),

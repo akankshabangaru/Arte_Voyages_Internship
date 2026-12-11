@@ -5,13 +5,13 @@ Last updated: 7 December 2026.
 
 ## 1. The use cases
 
-| | UC 2.2 Inquiry Extractor (EN / FR / DE) | UC 2.1 Hotel Rate Prediction (first version) | Common Use Case: Special Occasion Journey Planner (C2) |
+| | UC 2.2 Inquiry Extractor (EN / FR / DE) | UC 2.1 Hotel Rate Prediction | Common Use Case: Special Occasion Journey Planner (C2) |
 |---|---|---|---|
 | What it does | Turns a travel enquiry (English, French, German) into a checked client profile | Gives a reference nightly rate (EUR) and a price range for a hotel booking | Finds the occasion in an enquiry (birthday, anniversary...) and drafts matching experiences for the travel manager to review |
 | Code | `src/uc2_extractor/` | `src/uc21_rates/` | `src/common_occasion/` |
 | Data | MASSIVE, Taskmaster-2 (both CC BY 4.0), 900 synthetic enquiries | Hotel Booking Demand (CC BY 4.0) | Uses UC 2.2's output; its own experience list |
 | Results | `docs/uc2_results.md` | `docs/uc21_results.md` | `docs/common_occasion_planner.md` |
-| Status | built | first version complete | done (all 8 steps) |
+| Status | built | complete | done (all 8 steps) |
 
 Attribution for all datasets is in `NOTICE`. Data and trained models are never stored in git.
 
@@ -49,7 +49,7 @@ Diagrams: `python docs/diagrams/make_use_cases.py` and `python docs/diagrams/mak
 - "Why this price?" what-if shows how each input moves a prediction.
 - European data from two Portuguese hotels: this proves the method, not South Asian luxury prices.
 - Follow-up tests on the 2016 validation slice only (not the 2017 test set): booking-pace signals (MAE 19.01 against 18.96 EUR) and a price-level adjustment between years (23.73 EUR) did not help, so the model is unchanged.
-- The first version is complete. Used by the occasion planner for its price guide.
+- Complete. Used by the occasion planner for its price guide.
 
 ## 5. Common Use Case: Special Occasion Journey Planner (C2)
 

@@ -1,10 +1,10 @@
-# UC 2.1 Hotel Rate Prediction (first version): Results
+# UC 2.1 Hotel Rate Prediction: Results
 
 Date: 13 November 2026 (sections 11 and 12 added 7 December 2026)
 
 ## 1. What this is
 
-A first version of a model that gives a reference nightly rate (in EUR) for a hotel booking,
+A model that gives a reference nightly rate (in EUR) for a hotel booking,
 plus a 10-90% price range. It is trained on public data from two hotels in Portugal. The aim is
 to prove the method and the pipeline. It is not a model of South Asian luxury hotels.
 
@@ -295,7 +295,7 @@ What this shows:
 
 ## 12. Status of this use case
 
-The first version is complete: data with licence and attribution, cleaning, time split, a locked test set
+This use case is complete: data with licence and attribution, cleaning, time split, a locked test set
 scored once, three models, a calibrated range, "Why this price?" explanations, a demo page, the API
 (`POST /rates/predict`, `GET /rates/options`), the price guide in the occasion planner, and the two
 follow-up experiments above. What is left needs inputs from outside the project: Kenexoft's own rate data

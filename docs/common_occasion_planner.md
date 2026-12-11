@@ -9,7 +9,7 @@ It finds birthdays, anniversaries and other milestones in a trip request, then s
 It is called the common use case because it is built on top of the two specific use cases:
 
 - **UC 2.2 Inquiry Extractor (EN / FR / DE)** reads the enquiry and finds the occasion, the destinations, the dates, the travellers, interests, dietary needs and special requests. The planner uses its output as it is.
-- **UC 2.1 Hotel Rate Prediction (first version)** gives a rough nightly rate and price range for suggestions linked to a hotel stay (step 7).
+- **UC 2.1 Hotel Rate Prediction** gives a rough nightly rate and price range for suggestions linked to a hotel stay (step 7).
 
 Code: `src/common_occasion/`, demo page `app/common_occasion_demo.py` (port 8005), API endpoint `POST /occasion/plan` in `app/uc2_api.py`. Tests: `tests/test_common_occasion.py`, `tests/test_common_occasion_demo.py`, `tests/test_common_occasion_evaluate.py`, `tests/test_common_occasion_timing.py` and `tests/test_common_occasion_price.py`.
 

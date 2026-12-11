@@ -64,7 +64,7 @@ ax.set_ylim(0, 12)
 ax.axis("off")
 ax.text(10.5, 11.7, "Kenexoft AI/ML: two specific use cases and one common use case", ha="center", fontsize=19, weight="bold")
 row(ax, 10.9, "UC 2.2  Inquiry Extractor (EN / FR / DE)", UC22)
-row(ax, 7.4, "UC 2.1  Hotel Rate Prediction (first version)", UC21)
+row(ax, 7.4, "UC 2.1  Hotel Rate Prediction", UC21)
 row(ax, 3.9, "Common Use Case  Special Occasion Journey Planner (C2), built on UC 2.2 and UC 2.1, all 8 steps done", COMMON)
 ax.text(10.5, 0.2, "Public and synthetic data only, no client messages. Numbers come from the project's results files.",
         ha="center", fontsize=11, color="#555")

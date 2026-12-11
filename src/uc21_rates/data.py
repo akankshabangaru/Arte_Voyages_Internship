@@ -38,7 +38,7 @@ FEATURES = CATEGORICAL + NUMERIC
 # Known only after the booking was made, or the outcome itself: never used as features.
 LEAK_COLUMNS = ["assigned_room_type", "reservation_status", "reservation_status_date",
                 "booking_changes", "days_in_waiting_list", "is_canceled"]
-# Not in the agreed feature list for this first version.
+# Not in the agreed feature list.
 NOT_USED_COLUMNS = ["country", "agent", "company", "deposit_type",
                     "previous_cancellations", "previous_bookings_not_canceled"]
 
