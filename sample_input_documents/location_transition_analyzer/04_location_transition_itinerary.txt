@@ -1,0 +1,52 @@
+ARTE VOYAGES - LOCATION TRANSITION QUALITY ANALYZER
+Sample itinerary upload
+Fictional data for testing. Review and edit all extracted fields in the app.
+
+Party type: family
+Number of travellers: 3
+
+Destinations:
+1. Kathmandu
+2. Pokhara
+3. Thimphu
+
+Traveller 1:
+Age: 42
+Mobility: good
+Fitness: moderate
+Rest preference: normal
+Altitude experience: some_experience
+
+Traveller 2:
+Age: 39
+Mobility: good
+Fitness: moderate
+Rest preference: frequent
+Altitude experience: no_experience
+
+Traveller 3:
+Age: 16
+Mobility: good
+Fitness: moderate
+Rest preference: normal
+Altitude experience: no_experience
+
+Transition: Kathmandu -> Pokhara
+Transfer duration: 7
+Transport mode: road
+Rest time: 8
+Transfer difficulty: moderate
+Origin elevation: 1400
+Destination elevation: 822
+Origin travel style: busy_city
+Destination travel style: relaxed_city
+
+Transition: Pokhara -> Thimphu
+Transfer duration: 5
+Transport mode: flight
+Rest time: 10
+Transfer difficulty: easy
+Origin elevation: 822
+Destination elevation: 2334
+Origin travel style: relaxed_city
+Destination travel style: busy_city
