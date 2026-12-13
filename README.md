@@ -44,15 +44,11 @@ Depending on the module, the project uses:
 - Git and GitHub
 - Additional libraries and data sources selected according to individual module requirements.
 
-# Running Integrated Application
+---
 
-This project contains three integrated Streamlit modules:
+# Running the Integrated Application
 
-1. **Multi-Country Itinerary Compatibility Checker**
-2. **Location Transition Quality Analyzer**
-3. **Itinerary Redundancy Detector**
-
-All three modules are accessible through a single Streamlit application.
+This project contains three integrated Streamlit modules, accessible through a single application.
 
 ## 1. Prerequisites
 
@@ -88,11 +84,13 @@ python3 -m venv .venv
 Activate the environment:
 
 **macOS / Linux:**
+
 ```bash
 source .venv/bin/activate
 ```
 
 **Windows:**
+
 ```bash
 .venv\Scripts\activate
 ```
@@ -121,7 +119,35 @@ http://localhost:8501
 
 Use the application's navigation to switch between the three modules.
 
-## 5. Sabre API Credentials (Optional)
+## 5. Sample Input Documents
+
+Sample input files are provided in the `sample_input_documents/` directory to help users test the application with example traveller information, travel history, and itineraries.
+
+The directory is organised as follows:
+
+```text
+sample_input_documents/
+│
+├── compatibility_checker/
+│   └── 01_compatibility_existing_itinerary.docx
+│
+├── location_transition_analyzer/
+│   └── 04_location_transition_itinerary.txt
+│
+└── redundancy_detector/
+    ├── 02_redundancy_previous_experience_history.csv
+    └── 03_redundancy_proposed_itinerary_experiences.csv
+```
+
+### How to Use the Sample Files
+
+- **Compatibility Checker:** Upload `01_compatibility_existing_itinerary.docx` as an example itinerary.
+- **Location Transition Quality Analyzer:** Upload `04_location_transition_itinerary.txt` as an example itinerary containing destination and transition information.
+- **Itinerary Redundancy Detector:** Use `02_redundancy_previous_experience_history.csv` as the traveller's previous experience history and `03_redundancy_proposed_itinerary_experiences.csv` as the proposed itinerary experiences.
+
+These files contain sample data intended for demonstration and testing purposes.
+
+## 6. Sabre API Credentials (Optional)
 
 Sabre API credentials are required only for accessing live flight offers in the Multi-Country Itinerary Compatibility Checker.
 
@@ -129,9 +155,12 @@ The application can be launched and the itinerary analysis functionality can be 
 
 For live flight searches, authorised Sabre CERT API credentials must be configured locally using the environment variables documented in the module's `.env.example` file.
 
-## 6. Notes
+**Note:** Actual API credentials should never be committed to or shared through GitHub.
+
+## 7. Notes
 
 - Run the launch command from the root `Arte_Voyages_Internship` directory.
 - The application runs locally on the machine where it is launched.
 - Keep the virtual environment activated while running the application.
 - Git LFS is required to download the large Parquet dataset used by the project.
+- Sample input documents are available in the `sample_input_documents/` directory for testing the individual modules.
