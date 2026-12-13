@@ -43,3 +43,97 @@ Depending on the module, the project uses:
 - Flight data APIs and route datasets
 - Git and GitHub
 - Additional libraries and data sources selected according to individual module requirements.
+
+# Running Integrated Application
+
+This project contains three integrated Streamlit modules:
+
+1. **Multi-Country Itinerary Compatibility Checker**
+2. **Location Transition Quality Analyzer**
+3. **Itinerary Redundancy Detector**
+
+All three modules are accessible through a single Streamlit application.
+
+## 1. Prerequisites
+
+Make sure the following are installed:
+
+- Python 3
+- Git
+- Git LFS
+
+## 2. Clone the Repository
+
+Clone the branch containing Akanksha's modules:
+
+```bash
+git lfs install
+git clone --branch akanksha/arte-voyages-final --single-branch https://github.com/akankshabangaru/Arte_Voyages_Internship.git
+```
+
+Navigate to the project directory:
+
+```bash
+cd Arte_Voyages_Internship
+```
+
+## 3. Set Up the Environment
+
+Create a Python virtual environment:
+
+```bash
+python3 -m venv .venv
+```
+
+Activate the environment:
+
+**macOS / Linux:**
+```bash
+source .venv/bin/activate
+```
+
+**Windows:**
+```bash
+.venv\Scripts\activate
+```
+
+Install the required dependencies:
+
+```bash
+pip install -r requirements.txt
+```
+
+## 4. Launch the Application
+
+From the root directory of the project, execute:
+
+```bash
+PYTHONPATH=akanksha/compatibility_checker streamlit run app.py
+```
+
+This launches the integrated Streamlit application containing all three modules.
+
+Once the application starts, open the local URL displayed in the terminal:
+
+```text
+http://localhost:8501
+```
+
+Use the application's navigation to switch between the three modules.
+
+## 5. Sabre API Credentials (Optional)
+
+Sabre API credentials are required only for accessing live flight offers in the Multi-Country Itinerary Compatibility Checker.
+
+The application can be launched and the itinerary analysis functionality can be tested without Sabre credentials.
+
+For live flight searches, authorised Sabre CERT API credentials must be configured locally using the environment variables documented in the module's `.env.example` file.
+
+**Note:** Never commit or share actual API credentials through GitHub.
+
+## 6. Notes
+
+- Run the launch command from the root `Arte_Voyages_Internship` directory.
+- The application runs locally on the machine where it is launched.
+- Keep the virtual environment activated while running the application.
+- Git LFS is required to download the large Parquet dataset used by the project.
