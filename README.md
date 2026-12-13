@@ -129,8 +129,6 @@ The application can be launched and the itinerary analysis functionality can be 
 
 For live flight searches, authorised Sabre CERT API credentials must be configured locally using the environment variables documented in the module's `.env.example` file.
 
-**Note:** Never commit or share actual API credentials through GitHub.
-
 ## 6. Notes
 
 - Run the launch command from the root `Arte_Voyages_Internship` directory.
